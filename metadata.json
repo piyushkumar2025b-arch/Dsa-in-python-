@@ -1,0 +1,6 @@
+{
+  "name": "PyDSA Notes",
+  "description": "Simple Python DSA study notes builder, progressive hints, pattern roadmap, and spaced-repetition tracker for 149 core problems.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
