@@ -7,29 +7,30 @@ export const SOLUTIONS_PART_1: Record<string, SolutionApproach[]> = {
       title: 'Way 1: Hash Set (Optimal)',
       complexity: 'Time O(n) · Space O(n)',
       code: `def containsDuplicate(nums: list[int]) -> bool:
-    seen = set()  # track values seen so far
+    seen = set()  # store values already visited in O(1) lookup set
     for n in nums:
-        if n in seen:
-            return True  # found a duplicate
-        seen.add(n)
-    return False`,
+        if n in seen:  # duplicate found immediately
+            return True
+        seen.add(n)    # record n for future checks
+    return False       # all elements were distinct`,
     },
     {
       title: 'Way 2: Set Length (Easiest One-Liner)',
       complexity: 'Time O(n) · Space O(n)',
       code: `def containsDuplicate(nums: list[int]) -> bool:
-    # A set drops duplicates, so shorter length means duplicate existed
+    # Converting to a set removes all duplicate values
+    # Shorter set length proves at least one value repeated
     return len(set(nums)) < len(nums)`,
     },
     {
       title: 'Way 3: Sort & Check Neighbors',
       complexity: 'Time O(n log n) · Space O(1)',
       code: `def containsDuplicate(nums: list[int]) -> bool:
-    nums.sort()  # duplicates become adjacent
+    nums.sort()  # sorting places equal numbers side-by-side
     for i in range(1, len(nums)):
-        if nums[i] == nums[i - 1]:
+        if nums[i] == nums[i - 1]:  # adjacent match means duplicate
             return True
-    return False`,
+    return False  # no adjacent duplicates found`,
     },
   ],
 
@@ -40,14 +41,16 @@ export const SOLUTIONS_PART_1: Record<string, SolutionApproach[]> = {
       code: `from collections import Counter
 
 def isAnagram(s: str, t: str) -> bool:
-    # Compare character frequency dictionaries directly
+    # Count frequency of every letter in both strings
+    # Two dicts are equal iff all keys and counts match
     return Counter(s) == Counter(t)`,
     },
     {
       title: 'Way 2: Sorting (Easiest)',
       complexity: 'Time O(n log n) · Space O(n)',
       code: `def isAnagram(s: str, t: str) -> bool:
-    # Anagrams produce identical character lists when sorted
+    # sorted(str) returns characters in ascending alphabetical order
+    # Anagrams always sort to the exact same character list
     return sorted(s) == sorted(t)`,
     },
   ],
@@ -57,36 +60,36 @@ def isAnagram(s: str, t: str) -> bool:
       title: 'Way 1: Hash Map (Optimal)',
       complexity: 'Time O(n) · Space O(n)',
       code: `def twoSum(nums: list[int], target: int) -> list[int]:
-    seen = {}  # value -> index
+    seen = {}  # maps value -> its index in nums
     for i, n in enumerate(nums):
-        diff = target - n  # partner needed to reach target
-        if diff in seen:
+        diff = target - n          # partner value needed to reach target
+        if diff in seen:           # O(1) lookup for earlier complement
             return [seen[diff], i]
-        seen[n] = i  # store after checking so we never reuse index i`,
+        seen[n] = i                # store after check so index i is never reused`,
     },
     {
       title: 'Way 2: Brute Force Loops (Easiest)',
       complexity: 'Time O(n²) · Space O(1)',
       code: `def twoSum(nums: list[int], target: int) -> list[int]:
-    # Try every pair (i, j) with i < j
+    # Check every pair (i, j) with i < j to avoid using same index twice
     for i in range(len(nums)):
         for j in range(i + 1, len(nums)):
-            if nums[i] + nums[j] == target:
+            if nums[i] + nums[j] == target:  # found valid target pair
                 return [i, j]`,
     },
     {
       title: 'Way 3: Sort Pairs + Two Pointers',
       complexity: 'Time O(n log n) · Space O(n)',
       code: `def twoSum(nums: list[int], target: int) -> list[int]:
-    # Keep original indices alongside values before sorting
+    # Attach original indices before sorting so answer indices stay accurate
     pairs = sorted((n, i) for i, n in enumerate(nums))
-    l, r = 0, len(pairs) - 1
+    l, r = 0, len(pairs) - 1  # start at smallest and largest values
     while l < r:
         total = pairs[l][0] + pairs[r][0]
         if total < target:
-            l += 1
+            l += 1  # sum too small -> move left pointer right
         elif total > target:
-            r -= 1
+            r -= 1  # sum too large -> move right pointer left
         else:
             return [pairs[l][1], pairs[r][1]]`,
     },
@@ -99,10 +102,10 @@ def isAnagram(s: str, t: str) -> bool:
       code: `from collections import defaultdict
 
 def groupAnagrams(strs: list[str]) -> list[list[str]]:
-    groups = defaultdict(list)  # sorted tuple -> matching words
+    groups = defaultdict(list)  # signature tuple -> list of matching words
     for word in strs:
-        key = tuple(sorted(word))  # anagrams sort to the same tuple
-        groups[key].append(word)
+        key = tuple(sorted(word))  # lists aren't hashable, so convert to tuple
+        groups[key].append(word)   # append word to its anagram bucket
     return list(groups.values())`,
     },
     {
@@ -113,10 +116,10 @@ def groupAnagrams(strs: list[str]) -> list[list[str]]:
 def groupAnagrams(strs: list[str]) -> list[list[str]]:
     groups = defaultdict(list)
     for word in strs:
-        counts = [0] * 26  # frequency of 'a'..'z'
+        counts = [0] * 26  # frequency array for 'a'..'z'
         for ch in word:
-            counts[ord(ch) - ord("a")] += 1
-        groups[tuple(counts)].append(word)
+            counts[ord(ch) - ord("a")] += 1  # map 'a'->0 .. 'z'->25
+        groups[tuple(counts)].append(word)   # tuple(counts) is hashable key
     return list(groups.values())`,
     },
   ],
@@ -128,7 +131,8 @@ def groupAnagrams(strs: list[str]) -> list[list[str]]:
       code: `from collections import Counter
 
 def topKFrequent(nums: list[int], k: int) -> list[int]:
-    counts = Counter(nums)  # frequency of every number
+    counts = Counter(nums)  # build {num: frequency} dictionary
+    # most_common(k) returns top k (num, count) pairs sorted descending
     return [num for num, _ in counts.most_common(k)]`,
     },
     {
@@ -138,15 +142,15 @@ def topKFrequent(nums: list[int], k: int) -> list[int]:
 
 def topKFrequent(nums: list[int], k: int) -> list[int]:
     counts = Counter(nums)
-    buckets = [[] for _ in range(len(nums) + 1)]  # freq -> numbers
+    buckets = [[] for _ in range(len(nums) + 1)]  # index = frequency count
     for num, freq in counts.items():
-        buckets[freq].append(num)
+        buckets[freq].append(num)  # place each number into its frequency bucket
 
     res = []
-    for freq in range(len(buckets) - 1, 0, -1):  # walk highest freq down
+    for freq in range(len(buckets) - 1, 0, -1):  # iterate highest frequency -> 1
         for num in buckets[freq]:
             res.append(num)
-            if len(res) == k:
+            if len(res) == k:  # stop once k elements are collected
                 return res
     return res`,
     },
@@ -157,14 +161,14 @@ def topKFrequent(nums: list[int], k: int) -> list[int]:
       title: 'Way 1: O(1) Extra Space Prefix/Suffix (Optimal)',
       complexity: 'Time O(n) · Space O(1)',
       code: `def productExceptSelf(nums: list[int]) -> list[int]:
-    res = [1] * len(nums)
-    prefix = 1  # product of elements strictly to the left
+    res = [1] * len(nums)  # output array does not count as extra space
+    prefix = 1  # running product of elements strictly left of i
     for i in range(len(nums)):
         res[i] = prefix
         prefix *= nums[i]
-    suffix = 1  # multiply by product strictly to the right
+    suffix = 1  # running product of elements strictly right of i
     for i in range(len(nums) - 1, -1, -1):
-        res[i] *= suffix
+        res[i] *= suffix  # combine left product * right product
         suffix *= nums[i]
     return res`,
     },
@@ -173,12 +177,12 @@ def topKFrequent(nums: list[int], k: int) -> list[int]:
       complexity: 'Time O(n) · Space O(n)',
       code: `def productExceptSelf(nums: list[int]) -> list[int]:
     n = len(nums)
-    left = [1] * n
-    right = [1] * n
+    left = [1] * n   # left[i] = product of nums[0..i-1]
+    right = [1] * n  # right[i] = product of nums[i+1..n-1]
     for i in range(1, n):
-        left[i] = left[i - 1] * nums[i - 1]    # product before i
+        left[i] = left[i - 1] * nums[i - 1]    # multiply all values left of i
     for i in range(n - 2, -1, -1):
-        right[i] = right[i + 1] * nums[i + 1]  # product after i
+        right[i] = right[i + 1] * nums[i + 1]  # multiply all values right of i
     return [left[i] * right[i] for i in range(n)]`,
     },
   ],
@@ -192,16 +196,16 @@ def topKFrequent(nums: list[int], k: int) -> list[int]:
 def isValidSudoku(board: list[list[str]]) -> bool:
     rows = defaultdict(set)
     cols = defaultdict(set)
-    boxes = defaultdict(set)  # key = (r // 3, c // 3)
+    boxes = defaultdict(set)  # key = (r // 3, c // 3) for each 3x3 sub-box
 
     for r in range(9):
         for c in range(9):
             val = board[r][c]
-            if val == ".":
+            if val == ".":  # ignore empty cells
                 continue
             box = (r // 3, c // 3)
             if val in rows[r] or val in cols[c] or val in boxes[box]:
-                return False
+                return False  # duplicate digit in row, col, or 3x3 box
             rows[r].add(val)
             cols[c].add(val)
             boxes[box].add(val)
@@ -211,16 +215,16 @@ def isValidSudoku(board: list[list[str]]) -> bool:
       title: 'Way 2: Single Seen Set of Tuples',
       complexity: 'Time O(1) · Space O(1)',
       code: `def isValidSudoku(board: list[list[str]]) -> bool:
-    seen = set()  # encode row, col, and 3x3 box checks as tuples
+    seen = set()  # encode row, col, and 3x3 box uniqueness tags as tuples
     for r in range(9):
         for c in range(9):
             val = board[r][c]
-            if val == ".":
+            if val == ".":  # skip blank squares
                 continue
             tags = [("r", r, val), ("c", c, val), ("b", r // 3, c // 3, val)]
-            if any(t in seen for t in tags):
+            if any(t in seen for t in tags):  # collision means invalid board
                 return False
-            seen.update(tags)
+            seen.update(tags)  # add all 3 constraint tags at once
     return True`,
     },
   ],
@@ -230,37 +234,37 @@ def isValidSudoku(board: list[list[str]]) -> bool:
       title: 'Way 1: Length Prefix (Optimal)',
       complexity: 'Time O(n) · Space O(n)',
       code: `def encode(strs: list[str]) -> str:
-    # Prefix every string with "<len>#" so "#" inside text never breaks decode
+    # Prefix each string with "<length>#" so "#" inside text never breaks decoding
     return "".join(f"{len(s)}#{s}" for s in strs)
 
 def decode(s: str) -> list[str]:
     res, i = [], 0
     while i < len(s):
-        j = s.find("#", i)  # end of length digits
-        length = int(s[i:j])
-        res.append(s[j + 1 : j + 1 + length])
-        i = j + 1 + length
+        j = s.find("#", i)            # locate delimiter after length digits
+        length = int(s[i:j])          # parse exact character count
+        res.append(s[j + 1 : j + 1 + length])  # slice exact payload
+        i = j + 1 + length            # jump to start of next header
     return res`,
     },
     {
       title: 'Way 2: Escaped Separator (Simple Alternative)',
       complexity: 'Time O(n) · Space O(n)',
       code: `def encode(strs: list[str]) -> str:
-    # Escape "/" as "//" and join strings with "/;"
+    # Escape "/" as "//" first, then mark word end with "/;"
     return "".join(s.replace("/", "//") + "/;" for s in strs)
 
 def decode(s: str) -> list[str]:
     res, cur, i = [], [], 0
     while i < len(s):
-        if s[i] == "/" and s[i + 1] == ";":
+        if s[i] == "/" and s[i + 1] == ";":    # reached end of current string
             res.append("".join(cur))
             cur = []
             i += 2
-        elif s[i] == "/" and s[i + 1] == "/":
+        elif s[i] == "/" and s[i + 1] == "/":  # unescape literal "/"
             cur.append("/")
             i += 2
         else:
-            cur.append(s[i])
+            cur.append(s[i])  # normal character
             i += 1
     return res`,
     },
@@ -271,12 +275,12 @@ def decode(s: str) -> list[str]:
       title: 'Way 1: Hash Set Streak Starts (Optimal)',
       complexity: 'Time O(n) · Space O(n)',
       code: `def longestConsecutive(nums: list[int]) -> int:
-    num_set = set(nums)
+    num_set = set(nums)  # O(1) membership checks
     best = 0
     for n in num_set:
-        if n - 1 not in num_set:  # only start at the beginning of a streak
+        if n - 1 not in num_set:  # only start counting at sequence start
             length = 1
-            while n + length in num_set:
+            while n + length in num_set:  # extend consecutive streak
                 length += 1
             best = max(best, length)
     return best`,
@@ -285,18 +289,18 @@ def decode(s: str) -> list[str]:
       title: 'Way 2: Sort & Count Streaks (Easiest)',
       complexity: 'Time O(n log n) · Space O(1)',
       code: `def longestConsecutive(nums: list[int]) -> int:
-    if not nums:
+    if not nums:  # empty list has streak 0
         return 0
     nums.sort()
     best = cur = 1
     for i in range(1, len(nums)):
         if nums[i] == nums[i - 1]:
-            continue  # skip duplicates
+            continue  # ignore duplicate values without breaking streak
         if nums[i] == nums[i - 1] + 1:
-            cur += 1
+            cur += 1  # extends consecutive sequence
             best = max(best, cur)
         else:
-            cur = 1  # reset streak
+            cur = 1   # gap found -> reset current streak
     return best`,
     },
   ],
@@ -307,21 +311,22 @@ def decode(s: str) -> list[str]:
       title: 'Way 1: Clean List & Reverse (Easiest)',
       complexity: 'Time O(n) · Space O(n)',
       code: `def isPalindrome(s: str) -> bool:
-    # Filter alphanumeric chars, lowercase, and compare with reverse
+    # Keep only letters and digits, normalized to lowercase
     clean = [ch.lower() for ch in s if ch.isalnum()]
+    # Compare cleaned list against its reverse copy
     return clean == clean[::-1]`,
     },
     {
       title: 'Way 2: In-Place Two Pointers (Optimal Space)',
       complexity: 'Time O(n) · Space O(1)',
       code: `def isPalindrome(s: str) -> bool:
-    l, r = 0, len(s) - 1
+    l, r = 0, len(s) - 1  # pointers at opposite ends
     while l < r:
         while l < r and not s[l].isalnum():
-            l += 1  # skip punctuation on left
+            l += 1  # skip non-alphanumeric chars on left
         while l < r and not s[r].isalnum():
-            r -= 1  # skip punctuation on right
-        if s[l].lower() != s[r].lower():
+            r -= 1  # skip non-alphanumeric chars on right
+        if s[l].lower() != s[r].lower():  # mismatch found
             return False
         l += 1
         r -= 1
@@ -334,15 +339,15 @@ def decode(s: str) -> list[str]:
       title: 'Way 1: Converging Two Pointers (Optimal)',
       complexity: 'Time O(n) · Space O(1)',
       code: `def twoSum(numbers: list[int], target: int) -> list[int]:
-    l, r = 0, len(numbers) - 1
+    l, r = 0, len(numbers) - 1  # array is already sorted ascending
     while l < r:
         total = numbers[l] + numbers[r]
         if total < target:
-            l += 1  # need a larger sum
+            l += 1  # sum too small -> increase left value
         elif total > target:
-            r -= 1  # need a smaller sum
+            r -= 1  # sum too large -> decrease right value
         else:
-            return [l + 1, r + 1]  # 1-indexed result`,
+            return [l + 1, r + 1]  # problem expects 1-indexed positions`,
     },
     {
       title: 'Way 2: Binary Search for Complement',
@@ -351,9 +356,10 @@ def decode(s: str) -> list[str]:
 
 def twoSum(numbers: list[int], target: int) -> list[int]:
     for i, a in enumerate(numbers):
-        need = target - a
-        j = bisect.bisect_left(numbers, need, i + 1)  # binary search after i
-        if j < len(numbers) and numbers[j] == need:
+        need = target - a  # complement required for numbers[i]
+        # Search only to the right of i so we never reuse index i
+        j = bisect.bisect_left(numbers, need, i + 1)
+        if j < len(numbers) and numbers[j] == need:  # exact complement found
             return [i + 1, j + 1]`,
     },
   ],
@@ -367,9 +373,9 @@ def twoSum(numbers: list[int], target: int) -> list[int]:
     res = []
     for i, a in enumerate(nums):
         if a > 0:
-            break  # sorted: no remaining sum can be 0
+            break     # sorted: three positive numbers cannot sum to 0
         if i > 0 and a == nums[i - 1]:
-            continue  # skip duplicate first element
+            continue  # skip duplicate first value
         l, r = i + 1, len(nums) - 1
         while l < r:
             total = a + nums[l] + nums[r]
@@ -381,7 +387,7 @@ def twoSum(numbers: list[int], target: int) -> list[int]:
                 res.append([a, nums[l], nums[r]])
                 l += 1
                 while l < r and nums[l] == nums[l - 1]:
-                    l += 1  # skip duplicate second element
+                    l += 1  # skip duplicate second value
     return res`,
     },
     {
@@ -389,15 +395,15 @@ def twoSum(numbers: list[int], target: int) -> list[int]:
       complexity: 'Time O(n²) · Space O(n)',
       code: `def threeSum(nums: list[int]) -> list[list[int]]:
     nums.sort()
-    res = set()
+    res = set()  # store sorted tuples to automatically deduplicate triplets
     for i, a in enumerate(nums):
         if a > 0:
-            break
+            break  # sorted: remaining values are positive, sum > 0
         seen = set()
         for b in nums[i + 1 :]:
-            c = -(a + b)
-            if c in seen:  # found pair (c, b) summing to -a
-                res.add((a, c, b))
+            c = -(a + b)  # third value needed so a + b + c == 0
+            if c in seen:
+                res.add((a, c, b))  # tuple order (a, c, b) keeps triplet sorted
             seen.add(b)
     return [list(triplet) for triplet in res]`,
     },
@@ -408,12 +414,12 @@ def twoSum(numbers: list[int], target: int) -> list[int]:
       title: 'Way 1: Greedy Two Pointers (Optimal)',
       complexity: 'Time O(n) · Space O(1)',
       code: `def maxArea(height: list[int]) -> int:
-    l, r = 0, len(height) - 1
+    l, r = 0, len(height) - 1  # start at widest possible container
     best = 0
     while l < r:
-        area = (r - l) * min(height[l], height[r])
+        area = (r - l) * min(height[l], height[r])  # width * shorter wall
         best = max(best, area)
-        # Only moving the shorter wall can increase water height
+        # Only moving the shorter wall can possibly find a taller height
         if height[l] < height[r]:
             l += 1
         else:
@@ -424,10 +430,11 @@ def twoSum(numbers: list[int], target: int) -> list[int]:
       title: 'Way 2: Brute Force All Pairs (Easiest)',
       complexity: 'Time O(n²) · Space O(1)',
       code: `def maxArea(height: list[int]) -> int:
-    best = 0
+    best = 0  # maximum water area seen across all wall pairs
     for l in range(len(height)):
         for r in range(l + 1, len(height)):
-            best = max(best, (r - l) * min(height[l], height[r]))  # test every pair
+            # Area between walls l and r = width * limiting shorter height
+            best = max(best, (r - l) * min(height[l], height[r]))
     return best`,
     },
   ],
@@ -440,15 +447,15 @@ def twoSum(numbers: list[int], target: int) -> list[int]:
     n = len(height)
     if n == 0:
         return 0
-    left_max = [0] * n
-    right_max = [0] * n
+    left_max = [0] * n   # tallest bar at or left of i
+    right_max = [0] * n  # tallest bar at or right of i
     left_max[0] = height[0]
     for i in range(1, n):
         left_max[i] = max(left_max[i - 1], height[i])
     right_max[-1] = height[-1]
     for i in range(n - 2, -1, -1):
         right_max[i] = max(right_max[i + 1], height[i])
-    # Water above index i = min(left wall, right wall) - height[i]
+    # Water trapped at i equals min(left_max, right_max) minus bar height
     return sum(min(left_max[i], right_max[i]) - height[i] for i in range(n))`,
     },
     {
@@ -458,14 +465,14 @@ def twoSum(numbers: list[int], target: int) -> list[int]:
     if not height:
         return 0
     l, r = 0, len(height) - 1
-    left_max, right_max = height[l], height[r]
+    left_max, right_max = height[l], height[r]  # tallest walls seen from each side
     water = 0
     while l < r:
-        if left_max < right_max:  # left wall is the bottleneck
+        if left_max < right_max:  # left side is guaranteed bottleneck
             l += 1
             left_max = max(left_max, height[l])
-            water += left_max - height[l]
-        else:
+            water += left_max - height[l]  # water trapped above height[l]
+        else:                     # right side is guaranteed bottleneck
             r -= 1
             right_max = max(right_max, height[r])
             water += right_max - height[r]
@@ -479,24 +486,24 @@ def twoSum(numbers: list[int], target: int) -> list[int]:
       title: 'Way 1: Track Min Price So Far (Optimal)',
       complexity: 'Time O(n) · Space O(1)',
       code: `def maxProfit(prices: list[int]) -> int:
-    min_buy = prices[0]  # cheapest price seen before today
+    min_buy = prices[0]  # lowest buying price seen up to today
     best = 0
     for price in prices:
-        min_buy = min(min_buy, price)
-        best = max(best, price - min_buy)
+        min_buy = min(min_buy, price)          # update cheapest entry
+        best = max(best, price - min_buy)      # profit if selling today
     return best`,
     },
     {
       title: 'Way 2: Two Pointers Buy/Sell',
       complexity: 'Time O(n) · Space O(1)',
       code: `def maxProfit(prices: list[int]) -> int:
-    buy = 0
+    buy = 0  # index of candidate buy day
     best = 0
     for sell in range(1, len(prices)):
         if prices[sell] < prices[buy]:
-            buy = sell  # found a cheaper buying day
+            buy = sell  # move buy pointer to this cheaper day
         else:
-            best = max(best, prices[sell] - prices[buy])
+            best = max(best, prices[sell] - prices[buy])  # update max profit
     return best`,
     },
   ],
@@ -506,14 +513,14 @@ def twoSum(numbers: list[int], target: int) -> list[int]:
       title: 'Way 1: Sliding Window + Set (Easiest & Optimal)',
       complexity: 'Time O(n) · Space O(n)',
       code: `def lengthOfLongestSubstring(s: str) -> int:
-    seen = set()  # characters inside current window [l..r]
+    seen = set()  # characters currently inside window [l..r]
     l = 0
     best = 0
     for r, ch in enumerate(s):
-        while ch in seen:  # shrink from left until ch is unique
+        while ch in seen:  # shrink left until duplicate is removed
             seen.remove(s[l])
             l += 1
-        seen.add(ch)
+        seen.add(ch)       # include new unique right char
         best = max(best, r - l + 1)
     return best`,
     },
@@ -521,13 +528,13 @@ def twoSum(numbers: list[int], target: int) -> list[int]:
       title: 'Way 2: Last-Seen Index Jump',
       complexity: 'Time O(n) · Space O(n)',
       code: `def lengthOfLongestSubstring(s: str) -> int:
-    last_pos = {}  # char -> most recent index
+    last_pos = {}  # char -> most recent index seen
     l = 0
     best = 0
     for r, ch in enumerate(s):
         if ch in last_pos and last_pos[ch] >= l:
-            l = last_pos[ch] + 1  # jump left directly past duplicate
-        last_pos[ch] = r
+            l = last_pos[ch] + 1  # jump left directly past old copy
+        last_pos[ch] = r          # refresh latest position of ch
         best = max(best, r - l + 1)
     return best`,
     },
@@ -542,14 +549,14 @@ def twoSum(numbers: list[int], target: int) -> list[int]:
 def characterReplacement(s: str, k: int) -> int:
     count = defaultdict(int)
     l = 0
-    max_freq = 0
+    max_freq = 0  # highest single-char count seen in a window
     best = 0
     for r, ch in enumerate(s):
-        count[ch] += 1
+        count[ch] += 1  # expand window with s[r]
         max_freq = max(max_freq, count[ch])
-        # Replacements needed = window length - most frequent char count
+        # Edits needed = window size - count of dominant character
         while (r - l + 1) - max_freq > k:
-            count[s[l]] -= 1
+            count[s[l]] -= 1  # shrink left edge until <= k edits needed
             l += 1
         best = max(best, r - l + 1)
     return best`,
@@ -560,15 +567,16 @@ def characterReplacement(s: str, k: int) -> int:
       code: `from collections import Counter
 
 def characterReplacement(s: str, k: int) -> int:
-    count = Counter()
+    count = Counter()  # character frequencies in current window
     l = 0
     best = 0
     for r, ch in enumerate(s):
-        count[ch] += 1
-        while (r - l + 1) - max(count.values()) > k:  # shrink if > k edits needed
+        count[ch] += 1  # add incoming right character
+        # Shrink from left whenever > k character replacements are needed
+        while (r - l + 1) - max(count.values()) > k:
             count[s[l]] -= 1
             l += 1
-        best = max(best, r - l + 1)
+        best = max(best, r - l + 1)  # record longest valid window
     return best`,
     },
   ],
@@ -581,16 +589,16 @@ def characterReplacement(s: str, k: int) -> int:
 
 def checkInclusion(s1: str, s2: str) -> bool:
     k = len(s1)
-    need = Counter(s1)
-    window = Counter(s2[:k])
+    need = Counter(s1)        # target character counts
+    window = Counter(s2[:k])  # initial k-length window
     if window == need:
         return True
     for i in range(k, len(s2)):
-        window[s2[i]] += 1
+        window[s2[i]] += 1    # add entering right char
         left_ch = s2[i - k]
-        window[left_ch] -= 1
+        window[left_ch] -= 1  # remove leaving left char
         if window[left_ch] == 0:
-            del window[left_ch]  # clean zero counts before comparing
+            del window[left_ch]  # keep zero counts out before == check
         if window == need:
             return True
     return False`,
@@ -601,10 +609,11 @@ def checkInclusion(s1: str, s2: str) -> bool:
       code: `from collections import Counter
 
 def checkInclusion(s1: str, s2: str) -> bool:
-    need = Counter(s1)
+    need = Counter(s1)  # required frequencies for s1
     k = len(s1)
+    # Test every substring of length k inside s2
     for i in range(len(s2) - k + 1):
-        if Counter(s2[i : i + k]) == need:  # compare k-length slice frequency
+        if Counter(s2[i : i + k]) == need:  # permutation has identical counts
             return True
     return False`,
     },
@@ -619,21 +628,21 @@ def checkInclusion(s1: str, s2: str) -> bool:
 def minWindow(s: str, t: str) -> str:
     need = Counter(t)
     window = defaultdict(int)
-    have, required = 0, len(need)
-    best = (float("inf"), 0, 0)
+    have, required = 0, len(need)  # distinct chars meeting target count
+    best = (float("inf"), 0, 0)    # (length, start, end)
     l = 0
 
     for r, ch in enumerate(s):
         window[ch] += 1
         if ch in need and window[ch] == need[ch]:
             have += 1
-        while have == required:  # valid window -> shrink from left
+        while have == required:  # window is valid -> shrink from left
             if r - l + 1 < best[0]:
                 best = (r - l + 1, l, r)
             left_ch = s[l]
             window[left_ch] -= 1
             if left_ch in need and window[left_ch] < need[left_ch]:
-                have -= 1
+                have -= 1  # lost required frequency
             l += 1
 
     return "" if best[0] == float("inf") else s[best[1] : best[2] + 1]`,
@@ -644,17 +653,17 @@ def minWindow(s: str, t: str) -> str:
       code: `from collections import Counter
 
 def minWindow(s: str, t: str) -> str:
-    need = Counter(t)
+    need = Counter(t)  # target counts required from t
     window = Counter()
     best = ""
     l = 0
     for r, ch in enumerate(s):
         window[ch] += 1
-        # window >= need checks all counts in Python 3.10+
+        # Shrink left while every needed char count is still satisfied
         while all(window[c] >= need[c] for c in need):
             if not best or r - l + 1 < len(best):
-                best = s[l : r + 1]
-            window[s[l]] -= 1
+                best = s[l : r + 1]  # found a shorter valid window
+            window[s[l]] -= 1        # pop left char from window
             l += 1
     return best`,
     },
@@ -667,15 +676,15 @@ def minWindow(s: str, t: str) -> str:
       code: `from collections import deque
 
 def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
-    dq = deque()  # indices in decreasing value order; dq[0] is max
+    dq = deque()  # indices in decreasing value order; dq[0] is window max
     res = []
     for r, n in enumerate(nums):
         while dq and nums[dq[-1]] <= n:
-            dq.pop()  # smaller elements can never win
+            dq.pop()        # smaller values can never beat n
         dq.append(r)
         if dq[0] < r - k + 1:
-            dq.popleft()  # drop index outside left edge
-        if r >= k - 1:
+            dq.popleft()    # drop index that slid out of left edge
+        if r >= k - 1:      # start recording once first k items are seen
             res.append(nums[dq[0]])
     return res`,
     },
@@ -685,14 +694,14 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
       code: `import heapq
 
 def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
-    heap = []  # (-value, index)
+    heap = []  # (-value, index) simulates a max-heap
     res = []
     for r, n in enumerate(nums):
         heapq.heappush(heap, (-n, r))
         if r >= k - 1:
             while heap[0][1] < r - k + 1:
-                heapq.heappop(heap)  # discard expired max
-            res.append(-heap[0][0])
+                heapq.heappop(heap)  # discard expired elements outside window
+            res.append(-heap[0][0])  # top of heap is current window max
     return res`,
     },
   ],
@@ -703,23 +712,24 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
       title: 'Way 1: Stack + Closing Map (Optimal)',
       complexity: 'Time O(n) · Space O(n)',
       code: `def isValid(s: str) -> bool:
-    pairs = {")": "(", "]": "[", "}": "{"}
+    pairs = {")": "(", "]": "[", "}": "{"}  # closing -> matching opener
     stack = []
     for ch in s:
         if ch in pairs:
             if not stack or stack.pop() != pairs[ch]:
-                return False  # mismatch or empty stack
+                return False  # unmatched closer or wrong bracket type
         else:
-            stack.append(ch)
-    return not stack`,
+            stack.append(ch)  # push opening bracket
+    return not stack          # valid only if all openers were closed`,
     },
     {
       title: 'Way 2: Repeated Pair Removal (Easiest to Picture)',
       complexity: 'Time O(n²) · Space O(n)',
       code: `def isValid(s: str) -> bool:
-    # Remove matched innermost pairs until none remain
+    # Repeatedly strip innermost adjacent matching pairs
     while "()" in s or "[]" in s or "{}" in s:
         s = s.replace("()", "").replace("[]", "").replace("{}", "")
+    # Empty string means every bracket matched cleanly
     return s == ""`,
     },
   ],
@@ -730,11 +740,12 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
       complexity: 'Time O(1) · Space O(n)',
       code: `class MinStack:
     def __init__(self):
-        self.stack = []
-        self.min_stack = []  # min value at each stack depth
+        self.stack = []      # stores actual pushed values
+        self.min_stack = []  # stores minimum value at each depth
 
     def push(self, val: int) -> None:
         self.stack.append(val)
+        # New min is smaller of val and previous stack minimum
         cur_min = min(val, self.min_stack[-1]) if self.min_stack else val
         self.min_stack.append(cur_min)
 
@@ -746,21 +757,22 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
         return self.stack[-1]
 
     def getMin(self) -> int:
-        return self.min_stack[-1]`,
+        return self.min_stack[-1]  # O(1) top of min_stack`,
     },
     {
       title: 'Way 2: Single Stack of (val, min) Tuples',
       complexity: 'Time O(1) · Space O(n)',
       code: `class MinStack:
     def __init__(self):
-        self.stack = []  # stores (value, min_so_far)
+        self.stack = []  # each entry is (value, min_so_far)
 
     def push(self, val: int) -> None:
+        # Pair val with the running minimum up to this slot
         cur_min = min(val, self.stack[-1][1]) if self.stack else val
         self.stack.append((val, cur_min))
 
     def pop(self) -> None:
-        self.stack.pop()
+        self.stack.pop()  # removes both value and its min snapshot
 
     def top(self) -> int:
         return self.stack[-1][0]
@@ -778,13 +790,13 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
     stack = []
     for tok in tokens:
         if tok in {"+", "-", "*", "/"}:
-            b, a = stack.pop(), stack.pop()  # second popped is left operand
+            b, a = stack.pop(), stack.pop()  # first pop is right operand b
             if tok == "+": stack.append(a + b)
             elif tok == "-": stack.append(a - b)
             elif tok == "*": stack.append(a * b)
-            else: stack.append(int(a / b))  # int() truncates toward zero
+            else: stack.append(int(a / b))   # int(a/b) truncates toward zero
         else:
-            stack.append(int(tok))
+            stack.append(int(tok))           # push numeric operand
     return stack[0]`,
     },
     {
@@ -795,15 +807,15 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
         "+": lambda a, b: a + b,
         "-": lambda a, b: a - b,
         "*": lambda a, b: a * b,
-        "/": lambda a, b: int(a / b),  # truncate toward zero
+        "/": lambda a, b: int(a / b),  # truncate division toward zero
     }
     stack = []
     for tok in tokens:
         if tok in ops:
-            b, a = stack.pop(), stack.pop()
+            b, a = stack.pop(), stack.pop()  # pop right then left operand
             stack.append(ops[tok](a, b))
         else:
-            stack.append(int(tok))
+            stack.append(int(tok))           # convert digit string to int
     return stack[0]`,
     },
   ],
@@ -816,14 +828,14 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
     res = []
 
     def dfs(open_cnt: int, close_cnt: int, path: list[str]) -> None:
-        if len(path) == 2 * n:
+        if len(path) == 2 * n:  # used all n pairs
             res.append("".join(path))
             return
-        if open_cnt < n:  # can still add "("
+        if open_cnt < n:        # still have "(" left to place
             path.append("(")
             dfs(open_cnt + 1, close_cnt, path)
-            path.pop()
-        if close_cnt < open_cnt:  # only add ")" if unclosed "(" exists
+            path.pop()          # backtrack before trying next branch
+        if close_cnt < open_cnt:  # only close if an open "(" exists
             path.append(")")
             dfs(open_cnt, close_cnt + 1, path)
             path.pop()
@@ -838,12 +850,12 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
     res = []
 
     def dfs(s: str, open_cnt: int, close_cnt: int) -> None:
-        if len(s) == 2 * n:
+        if len(s) == 2 * n:  # base case: valid complete string
             res.append(s)
             return
-        if open_cnt < n:
+        if open_cnt < n:     # branch 1: add "("
             dfs(s + "(", open_cnt + 1, close_cnt)
-        if close_cnt < open_cnt:  # keep prefix valid
+        if close_cnt < open_cnt:  # branch 2: keep parentheses balanced
             dfs(s + ")", open_cnt, close_cnt + 1)
 
     dfs("", 0, 0)
@@ -857,12 +869,12 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
       complexity: 'Time O(n) · Space O(n)',
       code: `def dailyTemperatures(temperatures: list[int]) -> list[int]:
     res = [0] * len(temperatures)
-    stack = []  # indices waiting for a warmer day
+    stack = []  # indices of cooler days waiting for a warmer day
     for i, t in enumerate(temperatures):
         while stack and t > temperatures[stack[-1]]:
-            prev = stack.pop()
-            res[prev] = i - prev
-        stack.append(i)
+            prev = stack.pop()    # resolve previous cooler day
+            res[prev] = i - prev  # days waited until warmer temp
+        stack.append(i)           # push current day index
     return res`,
     },
     {
@@ -870,12 +882,12 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
       complexity: 'Time O(n²) · Space O(1)',
       code: `def dailyTemperatures(temperatures: list[int]) -> list[int]:
     n = len(temperatures)
-    res = [0] * n
+    res = [0] * n  # default 0 means no warmer future day
     for i in range(n):
         for j in range(i + 1, n):
             if temperatures[j] > temperatures[i]:
-                res[i] = j - i
-                break  # stop at the first warmer day
+                res[i] = j - i  # distance to first warmer day
+                break           # stop scanning once found
     return res`,
     },
   ],
@@ -885,25 +897,25 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
       title: 'Way 1: Sort From Front + Arrival Time Stack (Optimal)',
       complexity: 'Time O(n log n) · Space O(n)',
       code: `def carFleet(target: int, position: list[int], speed: list[int]) -> int:
-    # Process closest-to-target cars first
+    # Sort closest-to-target cars first (descending position)
     cars = sorted(zip(position, speed), reverse=True)
-    fleets = []  # arrival times of each fleet leader
+    fleets = []  # arrival times of each leading fleet
     for pos, spd in cars:
-        time = (target - pos) / spd
+        time = (target - pos) / spd  # solo arrival time to target
         if not fleets or time > fleets[-1]:
-            fleets.append(time)  # slower car cannot catch leader ahead
+            fleets.append(time)      # slower car cannot catch fleet ahead
     return len(fleets)`,
     },
     {
       title: 'Way 2: O(1) Variable Tracking (No Stack)',
       complexity: 'Time O(n log n) · Space O(n)',
       code: `def carFleet(target: int, position: list[int], speed: list[int]) -> int:
-    cars = sorted(zip(position, speed), reverse=True)
+    cars = sorted(zip(position, speed), reverse=True)  # front car first
     fleets = 0
-    slowest_time = 0.0
+    slowest_time = 0.0  # arrival time of fleet directly ahead
     for pos, spd in cars:
         time = (target - pos) / spd
-        if time > slowest_time:  # new fleet forms behind earlier ones
+        if time > slowest_time:  # won't catch ahead -> forms a new fleet
             fleets += 1
             slowest_time = time
     return fleets`,
@@ -916,13 +928,13 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
       complexity: 'Time O(n) · Space O(n)',
       code: `def largestRectangleArea(heights: list[int]) -> int:
     best = 0
-    stack = []  # (start_index, height)
-    for i, h in enumerate(heights + [0]):  # trailing 0 flushes all bars
+    stack = []  # (start_index, height) in non-decreasing height order
+    for i, h in enumerate(heights + [0]):  # trailing 0 forces all bars to pop
         start = i
         while stack and stack[-1][1] > h:
             idx, height = stack.pop()
-            best = max(best, height * (i - idx))
-            start = idx  # current bar extends left to popped start
+            best = max(best, height * (i - idx))  # area with popped height
+            start = idx  # current shorter bar can extend left to idx
         stack.append((start, h))
     return best`,
     },
@@ -935,10 +947,10 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
     for i, h in enumerate(heights):
         l = r = i
         while l > 0 and heights[l - 1] >= h:
-            l -= 1  # expand left while bars are >= h
+            l -= 1  # expand left while bars are at least height h
         while r < n - 1 and heights[r + 1] >= h:
-            r += 1  # expand right while bars are >= h
-        best = max(best, h * (r - l + 1))
+            r += 1  # expand right while bars are at least height h
+        best = max(best, h * (r - l + 1))  # width * height h
     return best`,
     },
   ],
@@ -949,15 +961,15 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
       title: 'Way 1: Standard Iterative Binary Search (Optimal)',
       complexity: 'Time O(log n) · Space O(1)',
       code: `def search(nums: list[int], target: int) -> int:
-    l, r = 0, len(nums) - 1
+    l, r = 0, len(nums) - 1  # inclusive search bounds
     while l <= r:
-        mid = (l + r) // 2  # middle index
+        mid = (l + r) // 2   # middle index
         if nums[mid] < target:
-            l = mid + 1
+            l = mid + 1      # target must be in right half
         elif nums[mid] > target:
-            r = mid - 1
+            r = mid - 1      # target must be in left half
         else:
-            return mid
+            return mid       # found target index
     return -1`,
     },
     {
@@ -966,8 +978,8 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
       code: `import bisect
 
 def search(nums: list[int], target: int) -> int:
-    idx = bisect.bisect_left(nums, target)
-    # Verify idx is in bounds and actually equals target
+    idx = bisect.bisect_left(nums, target)  # first index >= target
+    # Verify idx is inside bounds and matches target exactly
     return idx if idx < len(nums) and nums[idx] == target else -1`,
     },
   ],
@@ -978,31 +990,31 @@ def search(nums: list[int], target: int) -> int:
       complexity: 'Time O(log(m · n)) · Space O(1)',
       code: `def searchMatrix(matrix: list[list[int]], target: int) -> bool:
     rows, cols = len(matrix), len(matrix[0])
-    l, r = 0, rows * cols - 1
+    l, r = 0, rows * cols - 1  # treat sorted matrix as 1D sorted array
     while l <= r:
         mid = (l + r) // 2
-        row, col = divmod(mid, cols)  # map 1D mid to 2D coordinates
+        row, col = divmod(mid, cols)  # convert 1D index to (row, col)
         val = matrix[row][col]
         if val < target:
             l = mid + 1
         elif val > target:
             r = mid - 1
         else:
-            return True
+            return True  # target found
     return False`,
     },
     {
       title: 'Way 2: Staircase From Top-Right (Easiest)',
       complexity: 'Time O(m + n) · Space O(1)',
       code: `def searchMatrix(matrix: list[list[int]], target: int) -> bool:
-    r, c = 0, len(matrix[0]) - 1
+    r, c = 0, len(matrix[0]) - 1  # start at top-right corner
     while r < len(matrix) and c >= 0:
         if matrix[r][c] == target:
             return True
         if matrix[r][c] > target:
-            c -= 1  # eliminate this column
+            c -= 1  # current column values below are all too big
         else:
-            r += 1  # eliminate this row
+            r += 1  # current row values left are all too small
     return False`,
     },
   ],
@@ -1014,15 +1026,15 @@ def search(nums: list[int], target: int) -> int:
       code: `import math
 
 def minEatingSpeed(piles: list[int], h: int) -> int:
-    l, r = 1, max(piles)
+    l, r = 1, max(piles)  # answer lies between 1 and largest pile
     ans = r
     while l <= r:
-        k = (l + r) // 2
+        k = (l + r) // 2  # candidate eating speed
         hours = sum(math.ceil(p / k) for p in piles)
-        if hours <= h:  # fast enough -> try smaller speed
+        if hours <= h:    # feasible speed -> record and try slower
             ans = k
             r = k - 1
-        else:
+        else:             # too slow -> speed must increase
             l = k + 1
     return ans`,
     },
@@ -1033,12 +1045,12 @@ def minEatingSpeed(piles: list[int], h: int) -> int:
     l, r = 1, max(piles)
     while l < r:
         k = (l + r) // 2
-        # (p + k - 1) // k computes ceil(p / k) with integer math
+        # Integer trick: (p + k - 1) // k equals ceil(p / k)
         hours = sum((p + k - 1) // k for p in piles)
         if hours <= h:
-            r = k
+            r = k      # keep k as a valid candidate
         else:
-            l = k + 1
+            l = k + 1  # k is too slow, discard left half
     return l`,
     },
   ],
@@ -1052,19 +1064,20 @@ def minEatingSpeed(piles: list[int], h: int) -> int:
     while l < r:
         mid = (l + r) // 2
         if nums[mid] > nums[r]:
-            l = mid + 1  # drop happened in right half
+            l = mid + 1  # rotation drop is strictly to the right of mid
         else:
-            r = mid      # mid itself might be the minimum
-    return nums[l]`,
+            r = mid      # mid is in sorted tail and could be the minimum
+    return nums[l]       # l == r points at the minimum`,
     },
     {
       title: 'Way 2: Linear Scan for Drop (Easiest)',
       complexity: 'Time O(n) · Space O(1)',
       code: `def findMin(nums: list[int]) -> int:
-    # Simply return the first element smaller than the one before it
+    # In a rotated sorted array, minimum is the first step downward
     for i in range(1, len(nums)):
         if nums[i] < nums[i - 1]:
             return nums[i]
+    # No drop found means array was rotated a full cycle (index 0 is min)
     return nums[0]`,
     },
   ],
@@ -1079,12 +1092,12 @@ def minEatingSpeed(piles: list[int], h: int) -> int:
         mid = (l + r) // 2
         if nums[mid] == target:
             return mid
-        if nums[l] <= nums[mid]:  # left half is sorted
+        if nums[l] <= nums[mid]:  # left half [l..mid] is strictly sorted
             if nums[l] <= target < nums[mid]:
-                r = mid - 1
+                r = mid - 1       # target lies in sorted left half
             else:
-                l = mid + 1
-        else:  # right half is sorted
+                l = mid + 1       # target must be in right half
+        else:                     # right half [mid..r] is strictly sorted
             if nums[mid] < target <= nums[r]:
                 l = mid + 1
             else:
@@ -1098,14 +1111,15 @@ def minEatingSpeed(piles: list[int], h: int) -> int:
 
 def search(nums: list[int], target: int) -> int:
     l, r = 0, len(nums) - 1
-    while l < r:
+    while l < r:  # Step 1: find rotation pivot (minimum index)
         mid = (l + r) // 2
         if nums[mid] > nums[r]: l = mid + 1
         else: r = mid
     pivot = l
-    # Pick whichever sorted segment can hold target
+    # Step 2: choose which sorted subarray can contain target
     lo, hi = (pivot, len(nums)) if nums[pivot] <= target <= nums[-1] else (0, pivot)
     idx = bisect.bisect_left(nums, target, lo, hi)
+    # Check bounds [lo..hi) and exact match
     return idx if idx < hi and nums[idx] == target else -1`,
     },
   ],
@@ -1118,7 +1132,7 @@ def search(nums: list[int], target: int) -> int:
 
 class TimeMap:
     def __init__(self):
-        self.store = defaultdict(list)  # key -> [(timestamp, value)]
+        self.store = defaultdict(list)  # key -> sorted [(timestamp, value)]
 
     def set(self, key: str, value: str, timestamp: int) -> None:
         self.store[key].append((timestamp, value))
@@ -1127,13 +1141,13 @@ class TimeMap:
         items = self.store.get(key, [])
         l, r = 0, len(items) - 1
         res = ""
-        while l <= r:
+        while l <= r:  # find largest stored timestamp <= requested timestamp
             mid = (l + r) // 2
             if items[mid][0] <= timestamp:
-                res = items[mid][1]  # valid; try finding a later one
+                res = items[mid][1]  # save valid value, search for newer one
                 l = mid + 1
             else:
-                r = mid - 1
+                r = mid - 1          # timestamp too large
         return res`,
     },
     {
@@ -1144,15 +1158,16 @@ import bisect
 
 class TimeMap:
     def __init__(self):
-        self.times = defaultdict(list)
-        self.vals = defaultdict(list)
+        self.times = defaultdict(list)  # stores sorted timestamps per key
+        self.vals = defaultdict(list)   # aligned values per key
 
     def set(self, key: str, value: str, timestamp: int) -> None:
         self.times[key].append(timestamp)
         self.vals[key].append(value)
 
     def get(self, key: str, timestamp: int) -> str:
-        idx = bisect.bisect_right(self.times[key], timestamp) - 1  # largest <= timestamp
+        # bisect_right - 1 gives index of largest time <= timestamp
+        idx = bisect.bisect_right(self.times[key], timestamp) - 1
         return self.vals[key][idx] if idx >= 0 else ""`,
     },
   ],
@@ -1164,35 +1179,36 @@ class TimeMap:
       code: `def findMedianSortedArrays(nums1: list[int], nums2: list[int]) -> float:
     A, B = nums1, nums2
     if len(A) > len(B):
-        A, B = B, A  # always binary search the shorter array
+        A, B = B, A  # binary search the shorter array only
     total = len(A) + len(B)
     half = total // 2
 
     l, r = 0, len(A) - 1
     while True:
-        i = (l + r) // 2
-        j = half - i - 2
+        i = (l + r) // 2   # cut index in A
+        j = half - i - 2   # complementary cut index in B
         A_left = A[i] if i >= 0 else float("-inf")
         A_right = A[i + 1] if i + 1 < len(A) else float("inf")
         B_left = B[j] if j >= 0 else float("-inf")
         B_right = B[j + 1] if j + 1 < len(B) else float("inf")
 
-        if A_left <= B_right and B_left <= A_right:
+        if A_left <= B_right and B_left <= A_right:  # valid left/right split
             if total % 2:
                 return min(A_right, B_right)
             return (max(A_left, B_left) + min(A_right, B_right)) / 2
-        if A_left > B_right: r = i - 1
-        else: l = i + 1`,
+        if A_left > B_right: r = i - 1  # A_left too big -> take fewer from A
+        else: l = i + 1                 # take more from A`,
     },
     {
       title: 'Way 2: Merge Two Sorted Lists (Easiest)',
       complexity: 'Time O(m + n) · Space O(m + n)',
       code: `def findMedianSortedArrays(nums1: list[int], nums2: list[int]) -> float:
-    merged = sorted(nums1 + nums2)  # simplest way to combine & sort
+    merged = sorted(nums1 + nums2)  # combine both arrays and sort
     n = len(merged)
     mid = n // 2
-    if n % 2 == 1:
+    if n % 2 == 1:                  # odd total length -> single middle item
         return float(merged[mid])
+    # Even total length -> average of two middle elements
     return (merged[mid - 1] + merged[mid]) / 2`,
     },
   ],
@@ -1205,21 +1221,21 @@ class TimeMap:
       code: `def reverseList(head):
     prev, curr = None, head
     while curr:
-        nxt = curr.next   # save next node
-        curr.next = prev  # reverse pointer
-        prev = curr
+        nxt = curr.next   # save next node before breaking link
+        curr.next = prev  # reverse pointer backward
+        prev = curr       # advance prev and curr one step
         curr = nxt
-    return prev`,
+    return prev           # prev is the new head`,
     },
     {
       title: 'Way 2: Recursive Flip',
       complexity: 'Time O(n) · Space O(n)',
       code: `def reverseList(head):
-    if not head or not head.next:
+    if not head or not head.next:  # base case: empty or 1-node list
         return head
-    new_head = reverseList(head.next)
-    head.next.next = head  # point next node back to current
-    head.next = None
+    new_head = reverseList(head.next)  # reverse remaining tail
+    head.next.next = head              # point next node back to head
+    head.next = None                   # break old forward link
     return new_head`,
     },
   ],
@@ -1229,28 +1245,28 @@ class TimeMap:
       title: 'Way 1: Iterative Dummy Tail (Optimal)',
       complexity: 'Time O(m + n) · Space O(1)',
       code: `def mergeTwoLists(list1, list2):
-    dummy = tail = ListNode()
+    dummy = tail = ListNode()  # dummy anchor simplifies empty list edge case
     while list1 and list2:
         if list1.val < list2.val:
-            tail.next = list1
+            tail.next = list1  # attach smaller node from list1
             list1 = list1.next
         else:
-            tail.next = list2
+            tail.next = list2  # attach smaller node from list2
             list2 = list2.next
         tail = tail.next
-    tail.next = list1 or list2  # attach remaining nodes
+    tail.next = list1 or list2  # splice remaining non-empty tail
     return dummy.next`,
     },
     {
       title: 'Way 2: Recursive Merge (Easiest)',
       complexity: 'Time O(m + n) · Space O(m + n)',
       code: `def mergeTwoLists(list1, list2):
-    if not list1 or not list2:
+    if not list1 or not list2:  # base case: return whichever list remains
         return list1 or list2
-    if list1.val < list2.val:  # smaller head goes first
+    if list1.val < list2.val:   # smaller head stays at front
         list1.next = mergeTwoLists(list1.next, list2)
         return list1
-    list2.next = mergeTwoLists(list1, list2.next)
+    list2.next = mergeTwoLists(list1, list2.next)  # recurse on list2 tail
     return list2`,
     },
   ],
@@ -1260,11 +1276,11 @@ class TimeMap:
       title: 'Way 1: Middle + Reverse + Interleave (Optimal)',
       complexity: 'Time O(n) · Space O(1)',
       code: `def reorderList(head) -> None:
-    slow, fast = head, head.next
+    slow, fast = head, head.next  # 1. Find middle using fast/slow pointers
     while fast and fast.next:
         slow, fast = slow.next, fast.next.next
 
-    # Reverse second half
+    # 2. Split and reverse second half
     prev, curr = None, slow.next
     slow.next = None
     while curr:
@@ -1272,7 +1288,7 @@ class TimeMap:
         curr.next = prev
         prev, curr = curr, nxt
 
-    # Interleave first and reversed second halves
+    # 3. Interleave first half and reversed second half
     first, second = head, prev
     while second:
         tmp1, tmp2 = first.next, second.next
@@ -1283,19 +1299,19 @@ class TimeMap:
       title: 'Way 2: Store Nodes in List + Two Pointers (Easiest)',
       complexity: 'Time O(n) · Space O(n)',
       code: `def reorderList(head) -> None:
-    nodes = []
+    nodes = []  # collect node references for O(1) index access
     curr = head
     while curr:
         nodes.append(curr)
         curr = curr.next
     l, r = 0, len(nodes) - 1
     while l < r:
-        nodes[l].next = nodes[r]
+        nodes[l].next = nodes[r]  # link left to right
         l += 1
         if l == r: break
-        nodes[r].next = nodes[l]
+        nodes[r].next = nodes[l]  # link right to next left
         r -= 1
-    nodes[l].next = None  # terminate tail cleanly`,
+    nodes[l].next = None          # terminate tail cleanly to avoid cycle`,
     },
   ],
 
@@ -1304,28 +1320,28 @@ class TimeMap:
       title: 'Way 1: Fast/Slow Gap of n (Optimal One Pass)',
       complexity: 'Time O(n) · Space O(1)',
       code: `def removeNthFromEnd(head, n: int):
-    dummy = ListNode(0, head)
+    dummy = ListNode(0, head)  # handles removing head cleanly
     left = right = dummy
-    for _ in range(n):  # advance right n steps ahead
+    for _ in range(n):         # move right n steps ahead of left
         right = right.next
-    while right.next:
+    while right.next:          # slide both until right hits last node
         left, right = left.next, right.next
-    left.next = left.next.next  # unlink nth node from end
+    left.next = left.next.next # skip the nth node from end
     return dummy.next`,
     },
     {
       title: 'Way 2: Two-Pass Count Length (Easiest)',
       complexity: 'Time O(n) · Space O(1)',
       code: `def removeNthFromEnd(head, n: int):
-    length = 0
+    length = 0  # Pass 1: count total nodes
     curr = head
     while curr:
         length += 1
         curr = curr.next
     dummy = prev = ListNode(0, head)
-    for _ in range(length - n):  # stop just before target node
+    for _ in range(length - n):  # Pass 2: walk to node before target
         prev = prev.next
-    prev.next = prev.next.next
+    prev.next = prev.next.next   # unlink target node
     return dummy.next`,
     },
   ],
@@ -1335,14 +1351,14 @@ class TimeMap:
       title: 'Way 1: Two-Pass Hash Map (Simplest & Optimal)',
       complexity: 'Time O(n) · Space O(n)',
       code: `def copyRandomList(head):
-    clones = {None: None}  # old node -> cloned node
+    clones = {None: None}  # old node -> cloned node (None maps to None)
     curr = head
-    while curr:  # Pass 1: clone nodes
+    while curr:  # Pass 1: allocate a copy for every node
         clones[curr] = Node(curr.val)
         curr = curr.next
 
     curr = head
-    while curr:  # Pass 2: connect next & random pointers
+    while curr:  # Pass 2: wire next and random pointers using clone map
         clones[curr].next = clones[curr.next]
         clones[curr].random = clones[curr.random]
         curr = curr.next
@@ -1352,15 +1368,15 @@ class TimeMap:
       title: 'Way 2: Recursive Memoized Clone',
       complexity: 'Time O(n) · Space O(n)',
       code: `def copyRandomList(head):
-    clones = {}
+    clones = {}  # memoizes already-cloned nodes to break random cycles
 
     def clone(node):
         if not node:
             return None
         if node in clones:
-            return clones[node]
-        copy = clones[node] = Node(node.val)  # register before recursing
-        copy.next = clone(node.next)
+            return clones[node]  # return cached copy if already created
+        copy = clones[node] = Node(node.val)  # store before recursing
+        copy.next = clone(node.next)          # recursively wire next & random
         copy.random = clone(node.random)
         return copy
 
@@ -1375,13 +1391,13 @@ class TimeMap:
       code: `def addTwoNumbers(l1, l2):
     dummy = tail = ListNode()
     carry = 0
-    while l1 or l2 or carry:
+    while l1 or l2 or carry:  # continue until both lists & carry finish
         v1 = l1.val if l1 else 0
         v2 = l2.val if l2 else 0
-        carry, digit = divmod(v1 + v2 + carry, 10)  # compute carry & digit
+        carry, digit = divmod(v1 + v2 + carry, 10)  # quotient=carry, rem=digit
         tail.next = ListNode(digit)
         tail = tail.next
-        l1 = l1.next if l1 else None
+        l1 = l1.next if l1 else None  # advance pointers safely
         l2 = l2.next if l2 else None
     return dummy.next`,
     },
@@ -1389,11 +1405,11 @@ class TimeMap:
       title: 'Way 2: Recursive Digit Addition',
       complexity: 'Time O(max(m, n)) · Space O(max(m, n))',
       code: `def addTwoNumbers(l1, l2, carry=0):
-    if not l1 and not l2 and not carry:
+    if not l1 and not l2 and not carry:  # base case: nothing left to add
         return None
-    total = (l1.val if l1 else 0) + (l2.val if l2 else 0) + carry  # digit sum
-    node = ListNode(total % 10)
-    node.next = addTwoNumbers(
+    total = (l1.val if l1 else 0) + (l2.val if l2 else 0) + carry
+    node = ListNode(total % 10)  # current ones-place digit
+    node.next = addTwoNumbers(   # recurse with carry = total // 10
         l1.next if l1 else None,
         l2.next if l2 else None,
         total // 10,
@@ -1409,22 +1425,22 @@ class TimeMap:
       code: `def hasCycle(head) -> bool:
     slow = fast = head
     while fast and fast.next:
-        slow = slow.next
-        fast = fast.next.next
-        if slow is fast:  # fast caught slow inside a cycle
+        slow = slow.next       # advance slow 1 step
+        fast = fast.next.next  # advance fast 2 steps
+        if slow is fast:       # pointers met -> cycle exists
             return True
-    return False`,
+    return False               # fast reached null -> no cycle`,
     },
     {
       title: 'Way 2: Visited Set (Easiest)',
       complexity: 'Time O(n) · Space O(n)',
       code: `def hasCycle(head) -> bool:
-    seen = set()
+    seen = set()  # track visited node objects
     curr = head
     while curr:
-        if curr in seen:
-            return True  # revisited node -> cycle
-        seen.add(curr)
+        if curr in seen:  # seeing a node twice proves a cycle
+            return True
+        seen.add(curr)    # record node identity before stepping forward
         curr = curr.next
     return False`,
     },
@@ -1435,28 +1451,28 @@ class TimeMap:
       title: 'Way 1: Floyd Cycle Detection (Optimal O(1) Space)',
       complexity: 'Time O(n) · Space O(1)',
       code: `def findDuplicate(nums: list[int]) -> int:
-    # Phase 1: find meeting point inside cycle
+    # Phase 1: treat nums[i] as next pointer to find meeting point inside cycle
     slow = fast = 0
     while True:
         slow = nums[slow]
         fast = nums[nums[fast]]
         if slow == fast:
             break
-    # Phase 2: find cycle entrance = duplicate value
+    # Phase 2: distance from 0 to cycle entrance == distance from meeting point
     slow2 = 0
     while slow != slow2:
         slow = nums[slow]
         slow2 = nums[slow2]
-    return slow`,
+    return slow  # entrance value is the duplicated number`,
     },
     {
       title: 'Way 2: Visited Set (Easiest)',
       complexity: 'Time O(n) · Space O(n)',
       code: `def findDuplicate(nums: list[int]) -> int:
-    seen = set()
+    seen = set()  # store values encountered so far
     for n in nums:
-        if n in seen:
-            return n  # duplicate found
+        if n in seen:  # found the repeated number
+            return n
         seen.add(n)`,
     },
   ],
@@ -1470,12 +1486,12 @@ class TimeMap:
 class LRUCache:
     def __init__(self, capacity: int):
         self.cap = capacity
-        self.cache = OrderedDict()
+        self.cache = OrderedDict()  # maintains access recency order in O(1)
 
     def get(self, key: int) -> int:
         if key not in self.cache:
             return -1
-        self.cache.move_to_end(key)  # mark most recently used
+        self.cache.move_to_end(key)  # mark key as most recently used
         return self.cache[key]
 
     def put(self, key: int, value: int) -> None:
@@ -1483,7 +1499,7 @@ class LRUCache:
             self.cache.move_to_end(key)
         self.cache[key] = value
         if len(self.cache) > self.cap:
-            self.cache.popitem(last=False)  # evict oldest`,
+            self.cache.popitem(last=False)  # evict least recently used (front)`,
     },
     {
       title: 'Way 2: Dict Insertion-Order Trick (No Imports)',
@@ -1496,16 +1512,16 @@ class LRUCache:
     def get(self, key: int) -> int:
         if key not in self.cache:
             return -1
-        val = self.cache.pop(key)  # delete & re-insert to move to end
+        val = self.cache.pop(key)  # delete & re-insert moves key to newest end
         self.cache[key] = val
         return val
 
     def put(self, key: int, value: int) -> None:
         if key in self.cache:
-            self.cache.pop(key)
+            self.cache.pop(key)    # refresh position if key already exists
         self.cache[key] = value
         if len(self.cache) > self.cap:
-            oldest = next(iter(self.cache))
+            oldest = next(iter(self.cache))  # first key in dict is oldest
             del self.cache[oldest]`,
     },
   ],
@@ -1517,17 +1533,17 @@ class LRUCache:
       code: `import heapq
 
 def mergeKLists(lists):
-    heap = []  # (node.val, list_idx, node)
+    heap = []  # store (node.val, list_idx, node) to avoid comparing nodes
     for i, node in enumerate(lists):
         if node:
             heapq.heappush(heap, (node.val, i, node))
 
     dummy = tail = ListNode()
     while heap:
-        _, i, node = heapq.heappop(heap)
+        _, i, node = heapq.heappop(heap)  # pop globally smallest head
         tail.next = node
         tail = tail.next
-        if node.next:
+        if node.next:  # push next node from the same list
             heapq.heappush(heap, (node.next.val, i, node.next))
     return dummy.next`,
     },
@@ -1535,13 +1551,13 @@ def mergeKLists(lists):
       title: 'Way 2: Collect Values, Sort & Rebuild (Easiest)',
       complexity: 'Time O(N log N) · Space O(N)',
       code: `def mergeKLists(lists):
-    vals = []
+    vals = []  # gather every node value across all k lists
     for node in lists:
-        while node:
+        while node:  # walk every linked list node by node
             vals.append(node.val)
             node = node.next
     dummy = tail = ListNode()
-    for v in sorted(vals):  # sort all values and link new nodes
+    for v in sorted(vals):  # sort values and build merged linked list
         tail.next = ListNode(v)
         tail = tail.next
     return dummy.next`,
@@ -1558,17 +1574,17 @@ def mergeKLists(lists):
         kth = group_prev
         for _ in range(k):
             kth = kth.next
-            if not kth:  # fewer than k nodes left -> keep order
+            if not kth:  # fewer than k nodes left -> leave as-is
                 return dummy.next
 
-        group_next = kth.next
+        group_next = kth.next  # first node after this k-group
         prev, curr = group_next, group_prev.next
-        while curr != group_next:
+        while curr != group_next:  # reverse nodes inside current k-group
             nxt = curr.next
             curr.next = prev
             prev, curr = curr, nxt
 
-        new_tail = group_prev.next
+        new_tail = group_prev.next  # old group head is now tail
         group_prev.next = kth
         group_prev = new_tail`,
     },
@@ -1577,17 +1593,17 @@ def mergeKLists(lists):
       complexity: 'Time O(n) · Space O(n / k)',
       code: `def reverseKGroup(head, k: int):
     curr = head
-    for _ in range(k):
+    for _ in range(k):  # check if k nodes exist ahead
         if not curr:
-            return head  # fewer than k nodes remaining
+            return head  # fewer than k nodes -> keep original order
         curr = curr.next
 
     prev, node = None, head
-    for _ in range(k):
+    for _ in range(k):  # reverse exactly k nodes
         nxt = node.next
         node.next = prev
         prev, node = node, nxt
-    head.next = reverseKGroup(node, k)  # recurse on remainder
+    head.next = reverseKGroup(node, k)  # link tail to reversed remaining groups
     return prev`,
     },
   ],

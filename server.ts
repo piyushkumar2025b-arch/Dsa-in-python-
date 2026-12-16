@@ -76,7 +76,7 @@ async function startServer() {
           'Keep every section concise and clear for a Python learner. ' +
           'Hint 1 (gentle): direction only. Hint 2 (stronger): which Python data structure or step to use. ' +
           'Hint 3 (almost there): approach outline without any code. ' +
-          'In `solutions`, provide 2-3 easiest-to-understand, real runnable Python 3 approaches (such as "Way 1: ... (Optimal)" and "Way 2: ... (Easiest)" / brute-force or Pythonic alternative), each with a clear `title`, `complexity` (e.g. "Time O(n) · Space O(n)"), and full `def`/`class` Python 3 `code` with helpful inline # comments. ' +
+          'In `solutions`, provide 2-3 easiest-to-understand, real runnable Python 3 approaches (such as "Way 1: ... (Optimal)" and "Way 2: ... (Easiest)" / brute-force or Pythonic alternative), each with a clear `title`, `complexity` (e.g. "Time O(n) · Space O(n)"), and full `def`/`class` Python 3 `code` with clear step-by-step `#` comments on initialization, loop/recursion logic, conditions, and return values. ' +
           'Choose the closest patternId from: hashing, two-pointers, sliding-window, prefix-monotonic-stack, ' +
           'binary-search, linked-list, tree-recursion, bfs-dfs, heaps, backtracking, topo-union-find, ' +
           'shortest-paths, dp, greedy, intervals, bit-math. ' +

@@ -10,12 +10,14 @@ import {
   Play,
   RotateCcw,
 } from 'lucide-react';
+import { TOPIC_SYNTAX_MAP } from '../data/topicSyntax';
 import type { ProblemNote, ProblemProgress } from '../types/dsa';
 import {
   formatStudyNoteAsText,
   formatTimerSeconds,
   getNoteSolutions,
 } from '../utils/studyLogic';
+import { InlineCodeText } from './InlineCodeText';
 import { PythonCode } from './PythonCode';
 
 interface StudyNoteSheetProps {
@@ -23,6 +25,7 @@ interface StudyNoteSheetProps {
   progress: ProblemProgress;
   onToggleSolved: () => void;
   onSelectRelated: (problemName: string) => void;
+  onOpenTopicSyntax?: (topic: string) => void;
 }
 
 const DEFAULT_TIMER_SECONDS = 25 * 60;
@@ -57,6 +60,7 @@ export function StudyNoteSheet({
   progress,
   onToggleSolved,
   onSelectRelated,
+  onOpenTopicSyntax,
 }: StudyNoteSheetProps) {
   const [revealedHints, setRevealedHints] = useState<[boolean, boolean, boolean]>([
     false,
@@ -65,8 +69,10 @@ export function StudyNoteSheet({
   ]);
   const [showSolution, setShowSolution] = useState(true);
   const [activeApproachIdx, setActiveApproachIdx] = useState(0);
+  const [showTopicTemplate, setShowTopicTemplate] = useState(false);
   const [copiedNote, setCopiedNote] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedTopicCode, setCopiedTopicCode] = useState(false);
 
   // 25-minute practice timer
   const [secondsLeft, setSecondsLeft] = useState(DEFAULT_TIMER_SECONDS);
@@ -74,16 +80,19 @@ export function StudyNoteSheet({
 
   const approaches = getNoteSolutions(note);
   const activeApproach = approaches[activeApproachIdx] ?? approaches[0];
+  const topicSyntax = TOPIC_SYNTAX_MAP[note.topic];
 
   // Reset hints, timer, and copy badges when switching problems; keep solution visible by default
   useEffect(() => {
     setRevealedHints([false, false, false]);
     setShowSolution(true);
     setActiveApproachIdx(0);
+    setShowTopicTemplate(false);
     setSecondsLeft(DEFAULT_TIMER_SECONDS);
     setTimerRunning(false);
     setCopiedNote(false);
     setCopiedCode(false);
+    setCopiedTopicCode(false);
   }, [note.id]);
 
   useEffect(() => {
@@ -128,6 +137,15 @@ export function StudyNoteSheet({
     if (ok) {
       setCopiedCode(true);
       window.setTimeout(() => setCopiedCode(false), 1800);
+    }
+  };
+
+  const handleCopyTopicCode = async () => {
+    if (!topicSyntax?.code) return;
+    const ok = await copyTextWithFallback(topicSyntax.code);
+    if (ok) {
+      setCopiedTopicCode(true);
+      window.setTimeout(() => setCopiedTopicCode(false), 1800);
     }
   };
 
@@ -406,6 +424,70 @@ export function StudyNoteSheet({
             ))}
           </dd>
         </div>
+
+        {topicSyntax && (
+          <div className="py-3.5 grid grid-cols-1 md:grid-cols-4 gap-2 md:gap-6">
+            <dt className="flex md:flex-col items-center md:items-start justify-between md:justify-start gap-2">
+              <span className="text-xs font-semibold tracking-wide text-slate-500">
+                TOPIC PYTHON SYNTAX
+              </span>
+              {onOpenTopicSyntax && (
+                <button
+                  type="button"
+                  onClick={() => onOpenTopicSyntax(note.topic)}
+                  className="text-xs font-medium text-blue-700 hover:text-blue-900 hover:underline whitespace-nowrap text-left"
+                >
+                  All 18 Topics
+                </button>
+              )}
+            </dt>
+            <dd className="md:col-span-3 space-y-2.5">
+              <p className="text-sm font-medium text-slate-900">{topicSyntax.summary}</p>
+              <ul className="list-disc pl-5 space-y-1 text-xs leading-relaxed text-slate-700">
+                {topicSyntax.syntaxPoints.map((pt) => (
+                  <li key={pt}>
+                    <InlineCodeText text={pt} />
+                  </li>
+                ))}
+              </ul>
+              <div className="bg-amber-50/70 border border-amber-200 rounded-lg px-3.5 py-2 text-xs text-amber-950">
+                <span className="font-semibold">Python Gotcha:</span>{' '}
+                <InlineCodeText text={topicSyntax.gotcha} tone="amber" />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  aria-expanded={showTopicTemplate}
+                  onClick={() => setShowTopicTemplate((open) => !open)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-md transition-colors whitespace-nowrap"
+                >
+                  <Code2 className="w-3.5 h-3.5" />
+                  {showTopicTemplate ? 'Hide Topic Template' : 'Show Topic Template'}
+                </button>
+              </div>
+
+              {showTopicTemplate && (
+                <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+                  <div className="flex items-center justify-between gap-3 px-3.5 py-2 border-b border-slate-800 bg-slate-950/60">
+                    <span className="font-mono text-xs text-slate-300">
+                      Python 3 · {topicSyntax.topic} Template
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyTopicCode}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-100 bg-slate-800 border border-slate-700 hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      {copiedTopicCode ? 'Copied' : 'Copy Code'}
+                    </button>
+                  </div>
+                  <PythonCode code={topicSyntax.code} showLineNumbers={false} />
+                </div>
+              )}
+            </dd>
+          </div>
+        )}
 
         <div className="py-3 grid grid-cols-1 md:grid-cols-4 gap-1.5 md:gap-6">
           <dt className="text-xs font-semibold tracking-wide text-slate-500">

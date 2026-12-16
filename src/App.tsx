@@ -42,6 +42,7 @@ export default function App() {
     loadJson<string>(STORAGE_SELECTED_KEY, 'two-sum'),
   );
   const [activeView, setActiveView] = useState<AppView>('study');
+  const [syntaxFocusTopic, setSyntaxFocusTopic] = useState<string>('Arrays & Hashing');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
   const [customModalInitialName, setCustomModalInitialName] = useState('');
@@ -246,6 +247,10 @@ export default function App() {
                 progress={activeProgress}
                 onToggleSolved={handleToggleSolved}
                 onSelectRelated={handleSelectRelated}
+                onOpenTopicSyntax={(topic) => {
+                  setSyntaxFocusTopic(topic);
+                  setActiveView('toolkit');
+                }}
               />
               <PostSolvePanel
                 note={activeProblem}
@@ -268,7 +273,12 @@ export default function App() {
           />
         )}
 
-        {activeView === 'toolkit' && <PythonToolkitView />}
+        {activeView === 'toolkit' && (
+          <PythonToolkitView
+            focusedTopic={syntaxFocusTopic}
+            onSelectTopic={(topic) => setSyntaxFocusTopic(topic)}
+          />
+        )}
 
         {activeView === 'review' && (
           <ReviewQueueView

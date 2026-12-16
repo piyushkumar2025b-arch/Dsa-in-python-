@@ -77,4 +77,12 @@ export interface PythonToolEntry {
   snippet: string;
 }
 
+export interface TopicSyntaxNote {
+  topic: TopicName;
+  summary: string;
+  syntaxPoints: string[];
+  gotcha: string;
+  code: string;
+}
+
 export type AppView = 'study' | 'patterns' | 'toolkit' | 'review';
