@@ -183,7 +183,7 @@ export function PostSolvePanel({
     <section
       id="post-solve-panel"
       aria-label="After-Solve Reflection and Code Review"
-      className="bg-white border border-slate-200 rounded-xl p-6 md:p-8 space-y-6"
+      className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.03)] p-5 md:p-8 space-y-6"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
         <div>

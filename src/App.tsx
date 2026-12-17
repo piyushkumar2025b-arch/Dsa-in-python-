@@ -306,7 +306,7 @@ export default function App() {
             </div>
 
             {/* Sidebar: always visible on lg+, toggleable on mobile */}
-            <div className={`${mobileDrawerOpen ? 'block' : 'hidden'} lg:block w-full lg:w-auto`}>
+            <div className={`${mobileDrawerOpen ? 'block' : 'hidden'} lg:block w-full lg:w-auto lg:sticky lg:top-20 lg:shrink-0`}>
               <ProblemSidebar
                 problems={allProblems}
                 selectedId={activeProblem.id}

@@ -24,7 +24,7 @@ export function TopNav({
   ];
 
   return (
-    <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
+    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90">
       <div className="max-w-[1440px] mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-8">
         <button
           type="button"
@@ -45,9 +45,9 @@ export function TopNav({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`py-1 whitespace-nowrap shrink-0 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ${
+                className={`py-1.5 whitespace-nowrap shrink-0 border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ${
                   isActive
-                    ? 'border-blue-700 text-slate-900'
+                    ? 'border-blue-700 text-slate-950 font-semibold'
                     : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                 }`}
               >

@@ -234,31 +234,59 @@ export function StudyNoteSheet({
     codeLanguage === 'c' ? 'C Gotcha:' : codeLanguage === 'cpp' ? 'C++ Gotcha:' : 'Python Gotcha:';
 
   return (
-    <article className="bg-white border border-slate-200 rounded-xl p-6 md:p-8 space-y-6">
-      {/* Header: Unboxed Metadata + Title + Practice Controls */}
-      <header className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 pb-5 border-b border-slate-200">
-        <div className="space-y-1.5 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-            <span className="font-medium text-slate-700">{note.topic}</span>
-            <span aria-hidden="true">·</span>
-            <span
-              className={
-                note.difficulty === 'Easy'
-                  ? 'font-medium text-emerald-700'
-                  : note.difficulty === 'Medium'
-                    ? 'font-medium text-amber-700'
-                    : 'font-medium text-rose-700'
-              }
-            >
-              {note.difficulty}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-medium text-blue-800">{note.pattern}</span>
+    <article className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.03)] p-5 md:p-8 space-y-7">
+      {/* Header: Clean Title + Single Primary CTA + Utility Bar */}
+      <header className="space-y-4 pb-5 border-b border-slate-200">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+              <span className="font-medium text-slate-700">{note.topic}</span>
+              <span aria-hidden="true">·</span>
+              <span
+                className={
+                  note.difficulty === 'Easy'
+                    ? 'font-medium text-emerald-700'
+                    : note.difficulty === 'Medium'
+                      ? 'font-medium text-amber-700'
+                      : 'font-medium text-rose-700'
+                }
+              >
+                {note.difficulty}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="font-medium text-blue-800">{note.pattern}</span>
+            </div>
+            <h1 className="font-display text-2xl md:text-[30px] leading-tight font-bold tracking-tight text-slate-900 text-balance">
+              {note.name}
+            </h1>
           </div>
-          <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-slate-900 text-balance">
-            {note.name}
-          </h1>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+
+          <button
+            type="button"
+            onClick={onToggleSolved}
+            className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
+              progress.solved
+                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                : 'bg-slate-900 text-white hover:bg-slate-800'
+            }`}
+          >
+            {progress.solved ? (
+              <>
+                <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                Solved
+              </>
+            ) : (
+              <>
+                <Circle className="w-4 h-4" />
+                Mark as Solved
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Workspace Toolbar: Study Mode + Timer + Star + Copy Notes */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+          <div className="flex flex-wrap items-center gap-3">
             <div
               role="group"
               aria-label="Study mode"
@@ -268,7 +296,7 @@ export function StudyNoteSheet({
                 type="button"
                 aria-pressed={!isSelfTestMode}
                 onClick={() => setStudyMode('guided')}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   !isSelfTestMode
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -280,7 +308,7 @@ export function StudyNoteSheet({
                 type="button"
                 aria-pressed={isSelfTestMode}
                 onClick={() => setStudyMode('selftest')}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   isSelfTestMode
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -301,93 +329,74 @@ export function StudyNoteSheet({
               </button>
             )}
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {/* 25m practice timer */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg min-h-[40px]">
-            <span
-              aria-label="Practice timer"
-              className="font-mono text-sm font-medium text-slate-800 tabular-nums w-12"
-            >
-              {formatTimerSeconds(secondsLeft)}
-            </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* 25m practice timer */}
+            <div className="flex items-center gap-1 px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg min-h-[38px]">
+              <span
+                aria-label="Practice timer"
+                className="font-mono text-xs font-medium text-slate-800 tabular-nums w-11 text-center"
+              >
+                {formatTimerSeconds(secondsLeft)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setTimerRunning((r) => !r)}
+                aria-label={timerRunning ? 'Pause 25m Timer' : 'Start 25m Timer'}
+                className="p-1.5 text-slate-600 hover:text-slate-900 rounded transition-colors"
+              >
+                {timerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTimerRunning(false);
+                  setSecondsLeft(DEFAULT_TIMER_SECONDS);
+                }}
+                aria-label="Reset timer"
+                className="p-1.5 text-slate-500 hover:text-slate-900 rounded transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {onToggleStarred && (
+              <button
+                type="button"
+                onClick={onToggleStarred}
+                aria-pressed={Boolean(progress.starred)}
+                aria-label={progress.starred ? 'Remove bookmark' : 'Bookmark problem'}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap min-h-[38px] ${
+                  progress.starred
+                    ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                }`}
+              >
+                <Star
+                  className={`w-3.5 h-3.5 ${progress.starred ? 'fill-amber-500 text-amber-500' : ''}`}
+                />
+                {progress.starred ? 'Starred' : 'Star'}
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={() => setTimerRunning((r) => !r)}
-              aria-label={timerRunning ? 'Pause 25m Timer' : 'Start 25m Timer'}
-              className="p-1.5 text-slate-600 hover:text-slate-900 rounded transition-colors"
+              onClick={handleCopyNote}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap min-h-[38px]"
             >
-              {timerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTimerRunning(false);
-                setSecondsLeft(DEFAULT_TIMER_SECONDS);
-              }}
-              aria-label="Reset timer"
-              className="p-1.5 text-slate-500 hover:text-slate-900 rounded transition-colors"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <Copy className="w-3.5 h-3.5" />
+              {copiedNote ? 'Copied' : 'Copy Notes'}
             </button>
           </div>
-
-          {onToggleStarred && (
-            <button
-              type="button"
-              onClick={onToggleStarred}
-              aria-pressed={Boolean(progress.starred)}
-              aria-label={progress.starred ? 'Remove bookmark' : 'Bookmark problem'}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap min-h-[40px] ${
-                progress.starred
-                  ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              <Star
-                className={`w-3.5 h-3.5 ${progress.starred ? 'fill-amber-500 text-amber-500' : ''}`}
-              />
-              {progress.starred ? 'Starred' : 'Star'}
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={handleCopyNote}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap min-h-[40px]"
-          >
-            <Copy className="w-3.5 h-3.5" />
-            {copiedNote ? 'Copied' : 'Copy Notes'}
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleSolved}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[40px] ${
-              progress.solved
-                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
-                : 'bg-slate-900 text-white hover:bg-slate-800'
-            }`}
-          >
-            {progress.solved ? (
-              <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                Solved
-              </>
-            ) : (
-              <>
-                <Circle className="w-4 h-4" />
-                Mark as Solved
-              </>
-            )}
-          </button>
         </div>
       </header>
 
-      {/* Above-the-Fold Summary Strip: Simple English + Key Insight + Complexity & Memory Trick */}
-      <section aria-label="Problem Summary" className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-slate-50/70 border border-slate-200 rounded-xl p-4 space-y-3">
+      {/* Above-the-Fold Summary Strip: Single quiet surface split by hairline divider */}
+      <section
+        aria-label="Problem Summary"
+        className="bg-slate-50/85 rounded-xl p-5 md:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6"
+      >
+        <div className="lg:col-span-2 space-y-4">
           <div className="space-y-1.5">
             <h2 className="text-xs font-semibold text-slate-600">
               In Simple English
@@ -397,7 +406,7 @@ export function StudyNoteSheet({
             </p>
           </div>
           {note.simpleDescription && (
-            <div className="pt-3 border-t border-slate-200 space-y-1">
+            <div className="pt-3.5 border-t border-slate-200/80 space-y-1">
               <h2 className="text-xs font-semibold text-slate-600">
                 Key Insight
               </h2>
@@ -408,7 +417,7 @@ export function StudyNoteSheet({
           )}
         </div>
 
-        <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-4 space-y-3">
+        <div className="pt-4 border-t border-slate-200/80 lg:pt-0 lg:border-t-0 lg:border-l lg:pl-6 space-y-4">
           <div className="space-y-1">
             <h2 className="text-xs font-semibold text-slate-600">
               Target Complexity
@@ -417,11 +426,11 @@ export function StudyNoteSheet({
               {note.targetComplexity}
             </p>
           </div>
-          <div className="pt-2.5 border-t border-slate-200 space-y-1">
+          <div className="pt-3.5 border-t border-slate-200/80 space-y-1">
             <h2 className="text-xs font-semibold text-slate-600">
               One-Line Memory Trick
             </h2>
-            <p className="text-sm font-medium text-slate-800 leading-snug">
+            <p className="text-sm font-medium text-slate-800 leading-relaxed">
               {note.memoryTrick}
             </p>
           </div>
@@ -430,7 +439,7 @@ export function StudyNoteSheet({
 
       {/* Steps to Solve in Easy Saying */}
       {(note.easySteps?.length ?? 0) > 0 && (
-        <section aria-label="Steps to Solve" className="pt-4 border-t border-slate-100 space-y-3">
+        <section aria-label="Steps to Solve" className="space-y-3">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xs font-semibold text-slate-600">
               Steps to Solve (Easy Saying)
@@ -456,18 +465,18 @@ export function StudyNoteSheet({
           </div>
 
           {showEasySteps ? (
-            <ol className="bg-slate-50/50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+            <ol className="divide-y divide-slate-100 border-y border-slate-200/80">
               {note.easySteps!.map((step, idx) => (
-                <li key={`${note.id}-step-${idx}`} className="flex items-start gap-3">
-                  <span className="font-mono text-xs font-semibold text-blue-700 tabular-nums pt-0.5 shrink-0 w-5">
-                    {idx + 1}.
+                <li key={`${note.id}-step-${idx}`} className="py-3 flex items-start gap-3.5">
+                  <span className="w-6 h-6 rounded-full bg-blue-50 text-blue-700 font-mono text-xs font-semibold tabular-nums flex items-center justify-center shrink-0 mt-0.5">
+                    {idx + 1}
                   </span>
                   <span className="text-sm leading-relaxed text-slate-800">{step}</span>
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="text-xs text-slate-500 border border-slate-200 rounded-lg px-3.5 py-2.5 bg-slate-50/50">
+            <p className="text-xs text-slate-500 py-3 border-y border-slate-200/80">
               Steps hidden for blind practice — use Hint Levels below if you get stuck.
             </p>
           )}
@@ -475,7 +484,7 @@ export function StudyNoteSheet({
       )}
 
       {/* Progressive Hint Levels */}
-      <section aria-label="Progressive Hints" className="pt-4 border-t border-slate-100 space-y-3">
+      <section aria-label="Progressive Hints" className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xs font-semibold text-slate-600">
             Hint Levels
@@ -499,13 +508,13 @@ export function StudyNoteSheet({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-2">
+        <div className="divide-y divide-slate-100 border-y border-slate-200/80">
           {([0, 1, 2] as const).map((idx) => {
             const isOpen = revealedHints[idx];
             return (
               <div
                 key={hintLabels[idx]}
-                className="border border-slate-200 rounded-lg px-3.5 py-2.5 bg-slate-50/50"
+                className="py-3"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs font-semibold text-slate-700">

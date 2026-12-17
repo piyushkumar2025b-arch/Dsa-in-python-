@@ -111,7 +111,7 @@ export function ProblemSidebar({
   return (
     <aside
       aria-label="Problem Navigator"
-      className="w-full lg:w-80 shrink-0 bg-white border border-slate-200 rounded-xl flex flex-col lg:max-h-[calc(100vh-7.5rem)] overflow-hidden"
+      className="w-full lg:w-80 shrink-0 bg-white border border-slate-200/90 rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex flex-col lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] overflow-hidden"
     >
       {/* Daily & overall progress summary */}
       <div className="p-4 border-b border-slate-200 space-y-2.5">
@@ -145,7 +145,7 @@ export function ProblemSidebar({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search problem or pattern..."
+            placeholder="Search problem or pattern... (/)"
             className="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white transition-colors min-h-[40px]"
           />
           {query && (
@@ -312,7 +312,7 @@ export function ProblemSidebar({
                             onClick={() => onSelectProblem(item.id)}
                             className={`w-full px-4 py-2 text-left flex items-center justify-between gap-2 text-sm transition-colors min-h-[40px] ${
                               isSelected
-                                ? 'bg-blue-50 text-blue-900 font-medium'
+                                ? 'bg-blue-50/90 text-blue-950 font-semibold'
                                 : 'text-slate-700 hover:bg-slate-50'
                             }`}
                           >

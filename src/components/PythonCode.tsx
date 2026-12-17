@@ -42,17 +42,20 @@ export function CodeBlock({
 
   return (
     <pre
-      className={`p-4 font-mono text-xs leading-relaxed text-slate-100 ${
+      className={`p-4 md:p-5 font-mono text-[13px] leading-[1.65] text-slate-100 ${
         wrapLines ? 'whitespace-pre-wrap break-words' : 'overflow-x-auto'
       } ${className}`}
     >
       <code>
         {lines.map((lineTokens, lineIdx) => (
-          <span key={lineIdx} className="block">
+          <span
+            key={lineIdx}
+            className="block rounded px-1.5 -mx-1.5 hover:bg-white/[0.04] transition-colors"
+          >
             {showLineNumbers && (
               <span
                 aria-hidden="true"
-                className="inline-block w-7 pr-3 text-right select-none text-slate-600 tabular-nums"
+                className="inline-block w-8 pr-3.5 text-right select-none text-slate-500 tabular-nums"
               >
                 {lineIdx + 1}
               </span>
