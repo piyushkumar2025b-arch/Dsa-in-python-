@@ -253,3 +253,101 @@ export function formatStudyNoteAsText(
   }
   return lines.join('\n');
 }
+
+export interface AdjacentProblems {
+  prev: ProblemNote | null;
+  next: ProblemNote | null;
+  nextUnsolved: ProblemNote | null;
+}
+
+export function getAdjacentProblems(
+  problems: ProblemNote[],
+  currentId: string,
+  progressMap: Record<string, ProblemProgress> = {},
+): AdjacentProblems {
+  if (problems.length === 0) {
+    return { prev: null, next: null, nextUnsolved: null };
+  }
+  const idx = problems.findIndex((p) => p.id === currentId);
+  if (idx === -1) {
+    const firstUnsolved = problems.find((p) => !progressMap[p.id]?.solved) ?? null;
+    return { prev: null, next: problems[0] ?? null, nextUnsolved: firstUnsolved };
+  }
+
+  const prev = idx > 0 ? problems[idx - 1] : null;
+  const next = idx < problems.length - 1 ? problems[idx + 1] : null;
+
+  let nextUnsolved: ProblemNote | null = null;
+  for (let offset = 1; offset < problems.length; offset += 1) {
+    const candidate = problems[(idx + offset) % problems.length];
+    if (!progressMap[candidate.id]?.solved) {
+      nextUnsolved = candidate;
+      break;
+    }
+  }
+
+  return { prev, next, nextUnsolved };
+}
+
+export interface EfficiencyAnalysisResult {
+  currentComplexity: string;
+  feedback: string;
+  efficiencyTip: string;
+}
+
+export function analyzeSolutionEfficiency(
+  note: ProblemNote,
+  code: string,
+  language: CodeLanguage,
+): EfficiencyAnalysisResult {
+  const lines = code
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0 && !l.startsWith('#') && !l.startsWith('//'));
+
+  const joined = lines.join('\n');
+  const loopLines = lines.filter((l) => /\b(for|while)\b/.test(l));
+  const hasNestedLoops = loopLines.length >= 2 && /\n\s{2,}(for|while)\b/.test(code);
+  const hasSort = /\b(sorted|\.sort\(|qsort\(|std::sort|sort\()\b/.test(joined);
+  const hasMapOrSet =
+    /\b(dict|set|Counter|defaultdict|unordered_map|unordered_set|hashmap|seen|dp)\b|\{\s*\}/.test(
+      joined,
+    );
+
+  const optimal = getNoteSolutions(note, language).find((s) =>
+    /optimal/i.test(s.title),
+  ) ?? getNoteSolutions(note, language)[0];
+
+  let currentComplexity = note.targetComplexity;
+  if (hasNestedLoops && !/O\(n\s*[²2^]/.test(note.targetComplexity)) {
+    currentComplexity = 'Likely Time O(n²) or higher';
+  } else if (hasSort && /O\(n\)/.test(note.targetComplexity)) {
+    currentComplexity = 'Likely Time O(n log n)';
+  }
+
+  let feedback = `Saved your ${getLanguageLabel(language)} solution for ${note.name}.`;
+  let efficiencyTip = `Aim for ${note.targetComplexity} using ${note.pattern}: ${note.keyInsight}`;
+
+  if (hasNestedLoops && !/O\(n\s*[²2^]/.test(note.targetComplexity)) {
+    feedback = `Your ${getLanguageLabel(language)} solution looks clear and easy to follow, though nested loops usually run in quadratic time.`;
+    efficiencyTip = optimal
+      ? `Try "${optimal.title}" (${optimal.complexity}) — ${note.memoryTrick}`
+      : `Eliminate the inner scan using ${note.pattern} to reach ${note.targetComplexity}.`;
+  } else if (hasSort && /O\(n\)/.test(note.targetComplexity)) {
+    feedback = `Nice clean ${getLanguageLabel(language)} logic — sorting makes this easy to reason about.`;
+    efficiencyTip = `You can drop the O(n log n) sort down to ${note.targetComplexity} using ${note.pattern} (${note.memoryTrick}).`;
+  } else if (hasMapOrSet) {
+    feedback = `Great job applying a lookup/state structure in your ${getLanguageLabel(language)} solution!`;
+    efficiencyTip = `Check if you can tighten space or skip extra passes — ${note.commonMistakes[0] ?? note.memoryTrick}`;
+  } else if (lines.length <= 4) {
+    feedback = `Compact ${getLanguageLabel(language)} solution saved.`;
+    efficiencyTip = `Verify edge cases (empty input, duplicates, negative numbers) and compare against "${optimal?.title ?? note.pattern}" (${note.targetComplexity}).`;
+  }
+
+  return {
+    currentComplexity,
+    feedback,
+    efficiencyTip,
+  };
+}
+

@@ -5,6 +5,7 @@ import type { AppView, CodeLanguage, ProblemNote, ProblemProgress } from './type
 import {
   countSolvedToday,
   createEmptyProgress,
+  getAdjacentProblems,
   getDueReviews,
   type ReviewStage,
 } from './utils/studyLogic';
@@ -113,11 +114,21 @@ export default function App() {
     () => getDueReviews(allProblems, progressMap).dueNow.length,
     [allProblems, progressMap],
   );
+  const adjacent = useMemo(
+    () => getAdjacentProblems(allProblems, activeProblem.id, progressMap),
+    [allProblems, activeProblem.id, progressMap],
+  );
 
   const handleSelectProblem = (id: string) => {
     setSelectedId(id);
     setActiveView('study');
     setMobileDrawerOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleNavigateView = (view: AppView) => {
+    setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handleSelectRelated = (problemName: string) => {
@@ -211,7 +222,7 @@ export default function App() {
       <TopNav
         activeView={activeView}
         dueCount={dueCount}
-        onNavigate={setActiveView}
+        onNavigate={handleNavigateView}
         onOpenCustomModal={() => {
           setCustomModalInitialName('');
           setCustomModalOpen(true);
@@ -264,12 +275,16 @@ export default function App() {
                 note={activeProblem}
                 progress={activeProgress}
                 codeLanguage={codeLanguage}
+                prevProblem={adjacent.prev}
+                nextProblem={adjacent.next}
+                nextUnsolved={adjacent.nextUnsolved}
                 onChangeLanguage={setCodeLanguage}
                 onToggleSolved={handleToggleSolved}
                 onSelectRelated={handleSelectRelated}
+                onSelectProblemId={handleSelectProblem}
                 onOpenTopicSyntax={(topic) => {
                   setSyntaxFocusTopic(topic);
-                  setActiveView('toolkit');
+                  handleNavigateView('toolkit');
                 }}
               />
               <PostSolvePanel
@@ -309,7 +324,7 @@ export default function App() {
             progressMap={progressMap}
             onOpenProblem={handleSelectProblem}
             onMarkReviewDone={handleToggleReviewStage}
-            onGoToStudy={() => setActiveView('study')}
+            onGoToStudy={() => handleNavigateView('study')}
           />
         )}
       </main>

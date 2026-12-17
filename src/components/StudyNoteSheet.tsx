@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowDown,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   Code2,
   Copy,
@@ -9,6 +12,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  WrapText,
 } from 'lucide-react';
 import { TOPIC_SYNTAX_MAP } from '../data/topicSyntax';
 import type { CodeLanguage, ProblemNote, ProblemProgress } from '../types/dsa';
@@ -22,13 +26,22 @@ import {
 import { InlineCodeText } from './InlineCodeText';
 import { CodeBlock } from './PythonCode';
 
+interface ProblemNavRef {
+  id: string;
+  name: string;
+}
+
 interface StudyNoteSheetProps {
   note: ProblemNote;
   progress: ProblemProgress;
   codeLanguage: CodeLanguage;
+  prevProblem?: ProblemNavRef | null;
+  nextProblem?: ProblemNavRef | null;
+  nextUnsolved?: ProblemNavRef | null;
   onChangeLanguage: (lang: CodeLanguage) => void;
   onToggleSolved: () => void;
   onSelectRelated: (problemName: string) => void;
+  onSelectProblemId?: (id: string) => void;
   onOpenTopicSyntax?: (topic: string) => void;
 }
 
@@ -69,9 +82,13 @@ export function StudyNoteSheet({
   note,
   progress,
   codeLanguage,
+  prevProblem,
+  nextProblem,
+  nextUnsolved,
   onChangeLanguage,
   onToggleSolved,
   onSelectRelated,
+  onSelectProblemId,
   onOpenTopicSyntax,
 }: StudyNoteSheetProps) {
   const [revealedHints, setRevealedHints] = useState<[boolean, boolean, boolean]>([
@@ -83,6 +100,7 @@ export function StudyNoteSheet({
   const [showEasySteps, setShowEasySteps] = useState(true);
   const [easiestFirst, setEasiestFirst] = useState(true);
   const [activeApproachIdx, setActiveApproachIdx] = useState(0);
+  const [wrapCode, setWrapCode] = useState(false);
   const [showTopicTemplate, setShowTopicTemplate] = useState(false);
   const [copiedNote, setCopiedNote] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -185,6 +203,24 @@ export function StudyNoteSheet({
     }
   };
 
+  const isSelfTestMode = !showEasySteps && !showSolution;
+
+  const setStudyMode = (mode: 'guided' | 'selftest') => {
+    if (mode === 'selftest') {
+      setShowEasySteps(false);
+      setShowSolution(false);
+      setRevealedHints([false, false, false]);
+    } else {
+      setShowEasySteps(true);
+      setShowSolution(true);
+    }
+  };
+
+  const scrollToPostSolve = () => {
+    const el = document.getElementById('post-solve-panel');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const hintLabels = [
     'Hint 1 (gentle)',
     'Hint 2 (stronger)',
@@ -219,6 +255,49 @@ export function StudyNoteSheet({
           <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-slate-900 text-balance">
             {note.name}
           </h1>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div
+              role="group"
+              aria-label="Study mode"
+              className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg"
+            >
+              <button
+                type="button"
+                aria-pressed={!isSelfTestMode}
+                onClick={() => setStudyMode('guided')}
+                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  !isSelfTestMode
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Guided
+              </button>
+              <button
+                type="button"
+                aria-pressed={isSelfTestMode}
+                onClick={() => setStudyMode('selftest')}
+                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  isSelfTestMode
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Self-Test
+              </button>
+            </div>
+
+            {progress.solved && (
+              <button
+                type="button"
+                onClick={scrollToPostSolve}
+                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-900 hover:underline whitespace-nowrap"
+              >
+                Your Solved Notes
+                <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -288,7 +367,7 @@ export function StudyNoteSheet({
       <section aria-label="Problem Summary" className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 bg-slate-50/70 border border-slate-200 rounded-xl p-4 space-y-3">
           <div className="space-y-1.5">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <h2 className="text-xs font-semibold text-slate-600">
               In Simple English
             </h2>
             <p className="text-[15px] leading-relaxed text-slate-900">
@@ -297,7 +376,7 @@ export function StudyNoteSheet({
           </div>
           {note.simpleDescription && (
             <div className="pt-3 border-t border-slate-200 space-y-1">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <h2 className="text-xs font-semibold text-slate-600">
                 Key Insight
               </h2>
               <p className="text-sm leading-relaxed text-slate-700">
@@ -309,7 +388,7 @@ export function StudyNoteSheet({
 
         <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-4 space-y-3">
           <div className="space-y-1">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <h2 className="text-xs font-semibold text-slate-600">
               Target Complexity
             </h2>
             <p className="font-mono text-sm font-medium text-slate-900 tabular-nums">
@@ -317,7 +396,7 @@ export function StudyNoteSheet({
             </p>
           </div>
           <div className="pt-2.5 border-t border-slate-200 space-y-1">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <h2 className="text-xs font-semibold text-slate-600">
               One-Line Memory Trick
             </h2>
             <p className="text-sm font-medium text-slate-800 leading-snug">
@@ -331,7 +410,7 @@ export function StudyNoteSheet({
       {(note.easySteps?.length ?? 0) > 0 && (
         <section aria-label="Steps to Solve" className="pt-4 border-t border-slate-100 space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <h2 className="text-xs font-semibold text-slate-600">
               Steps to Solve (Easy Saying)
             </h2>
             <button
@@ -354,7 +433,7 @@ export function StudyNoteSheet({
             </button>
           </div>
 
-          {showEasySteps && (
+          {showEasySteps ? (
             <ol className="bg-slate-50/50 border border-slate-200 rounded-xl p-4 space-y-2.5">
               {note.easySteps!.map((step, idx) => (
                 <li key={`${note.id}-step-${idx}`} className="flex items-start gap-3">
@@ -365,6 +444,10 @@ export function StudyNoteSheet({
                 </li>
               ))}
             </ol>
+          ) : (
+            <p className="text-xs text-slate-500 border border-slate-200 rounded-lg px-3.5 py-2.5 bg-slate-50/50">
+              Steps hidden for blind practice — use Hint Levels below if you get stuck.
+            </p>
           )}
         </section>
       )}
@@ -372,7 +455,7 @@ export function StudyNoteSheet({
       {/* Progressive Hint Levels */}
       <section aria-label="Progressive Hints" className="pt-4 border-t border-slate-100 space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <h2 className="text-xs font-semibold text-slate-600">
             Hint Levels
           </h2>
           <button
@@ -431,7 +514,7 @@ export function StudyNoteSheet({
       <section aria-label="Multi-Language Code Solutions" className="pt-4 border-t border-slate-100 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <h2 className="text-xs font-semibold text-slate-600">
               Code Solutions
             </h2>
 
@@ -570,16 +653,35 @@ export function StudyNoteSheet({
                     {activeApproach.complexity}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleCopyCode}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-100 bg-slate-800 border border-slate-700 hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                  {copiedCode ? 'Copied' : 'Copy Code'}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={wrapCode}
+                    onClick={() => setWrapCode((prev) => !prev)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
+                      wrapCode
+                        ? 'text-sky-200 bg-slate-800 border-sky-500/50'
+                        : 'text-slate-300 bg-slate-900 border-slate-700 hover:bg-slate-800'
+                    }`}
+                  >
+                    <WrapText className="w-3.5 h-3.5" />
+                    {wrapCode ? 'Wrapped' : 'Wrap'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyCode}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-100 bg-slate-800 border border-slate-700 hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    {copiedCode ? 'Copied' : 'Copy Code'}
+                  </button>
+                </div>
               </div>
-              <CodeBlock language={codeLanguage} code={activeApproach.code} />
+              <CodeBlock
+                language={codeLanguage}
+                code={activeApproach.code}
+                wrapLines={wrapCode}
+              />
             </div>
           </div>
         ) : (
@@ -593,7 +695,7 @@ export function StudyNoteSheet({
       {activeTopicSyntax && (
         <section aria-label="Topic Syntax and Tools" className="pt-4 border-t border-slate-100 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <h2 className="text-xs font-semibold text-slate-600">
               Topic Syntax &amp; Tools · {getLanguageLabel(codeLanguage)}
             </h2>
             {onOpenTopicSyntax && (
@@ -676,7 +778,7 @@ export function StudyNoteSheet({
       {/* Bottom 2-Column Section: Common Mistakes & Related Problems */}
       <section aria-label="Common Mistakes and Related Problems" className="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <h2 className="text-xs font-semibold text-slate-600">
             Common Mistakes
           </h2>
           <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700">
@@ -687,7 +789,7 @@ export function StudyNoteSheet({
         </div>
 
         <div className="space-y-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <h2 className="text-xs font-semibold text-slate-600">
             Related Problems
           </h2>
           <div className="flex flex-col items-start gap-1.5">
@@ -704,6 +806,52 @@ export function StudyNoteSheet({
           </div>
         </div>
       </section>
+
+      {/* Problem Stepper Footer: Previous / Next Unsolved / Next */}
+      {onSelectProblemId && (prevProblem || nextProblem || nextUnsolved) && (
+        <nav
+          aria-label="Problem navigation"
+          className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-2">
+            {prevProblem ? (
+              <button
+                type="button"
+                onClick={() => onSelectProblemId(prevProblem.id)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap min-h-[40px]"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="max-w-[160px] truncate">Prev: {prevProblem.name}</span>
+              </button>
+            ) : (
+              <span />
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {nextUnsolved && nextUnsolved.id !== nextProblem?.id && (
+              <button
+                type="button"
+                onClick={() => onSelectProblemId(nextUnsolved.id)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-blue-700 bg-blue-50/70 border border-blue-200 hover:bg-blue-100 rounded-lg transition-colors whitespace-nowrap min-h-[40px]"
+              >
+                <span className="max-w-[180px] truncate">Next Unsolved: {nextUnsolved.name}</span>
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
+            {nextProblem && (
+              <button
+                type="button"
+                onClick={() => onSelectProblemId(nextProblem.id)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap min-h-[40px]"
+              >
+                <span className="max-w-[160px] truncate">Next: {nextProblem.name}</span>
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </nav>
+      )}
     </article>
   );
 }

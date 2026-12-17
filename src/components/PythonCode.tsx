@@ -10,6 +10,7 @@ interface CodeBlockProps {
   code: string;
   language?: CodeLanguage;
   showLineNumbers?: boolean;
+  wrapLines?: boolean;
   className?: string;
 }
 
@@ -31,6 +32,7 @@ export function CodeBlock({
   code,
   language = 'python',
   showLineNumbers = true,
+  wrapLines = false,
   className = '',
 }: CodeBlockProps) {
   const lines = useMemo(
@@ -40,7 +42,9 @@ export function CodeBlock({
 
   return (
     <pre
-      className={`p-4 font-mono text-xs leading-relaxed text-slate-100 overflow-x-auto ${className}`}
+      className={`p-4 font-mono text-xs leading-relaxed text-slate-100 ${
+        wrapLines ? 'whitespace-pre-wrap break-words' : 'overflow-x-auto'
+      } ${className}`}
     >
       <code>
         {lines.map((lineTokens, lineIdx) => (

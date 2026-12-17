@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import { CORE_PROBLEMS } from '../data/dsaCatalog';
 import { TOPIC_ORDER, PATTERN_GUIDES } from '../data/pythonToolkit';
 import {
+  analyzeSolutionEfficiency,
   countSolvedToday,
   createEmptyProgress,
   filterProblems,
   formatStudyNoteAsText,
   formatTimerSeconds,
+  getAdjacentProblems,
   getDueReviews,
   getNoteSolutions,
   slugifyProblemName,
@@ -170,3 +172,35 @@ test('getNoteSolutions, sortSolutionsByPreference, and formatStudyNoteAsText han
   assert.ok(txtC.includes('ONE-LINE MEMORY TRICK:'));
   assert.equal(slugifyProblemName('Longest Common Subsequence!'), 'longest-common-subsequence');
 });
+
+test('getAdjacentProblems returns prev, next, and nextUnsolved skipping solved items', () => {
+  const first = CORE_PROBLEMS[0];
+  const second = CORE_PROBLEMS[1];
+  const third = CORE_PROBLEMS[2];
+
+  const progress = {
+    [second.id]: {
+      ...createEmptyProgress(),
+      solved: true,
+      solvedAt: '2026-12-16T10:00:00.000Z',
+    },
+  };
+
+  const adj = getAdjacentProblems(CORE_PROBLEMS, first.id, progress);
+  assert.equal(adj.prev, null);
+  assert.equal(adj.next?.id, second.id);
+  assert.equal(adj.nextUnsolved?.id, third.id);
+
+  const adjMid = getAdjacentProblems(CORE_PROBLEMS, second.id, progress);
+  assert.equal(adjMid.prev?.id, first.id);
+  assert.equal(adjMid.next?.id, third.id);
+});
+
+test('analyzeSolutionEfficiency detects nested loops and suggests optimal target pattern', () => {
+  const twoSum = CORE_PROBLEMS.find((p) => p.id === 'two-sum')!;
+  const brutePy = `def twoSum(nums, target):\n  for i in range(len(nums)):\n    for j in range(i + 1, len(nums)):\n      if nums[i] + nums[j] == target:\n        return [i, j]`;
+  const result = analyzeSolutionEfficiency(twoSum, brutePy, 'python');
+  assert.match(result.currentComplexity, /O\(n²\)/);
+  assert.match(result.efficiencyTip, /Hash Map|O\(n\)/i);
+});
+

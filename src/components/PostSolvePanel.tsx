@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Check, Copy, Loader2, Pencil, Sparkles } from 'lucide-react';
 import type { CodeLanguage, ProblemNote, ProblemProgress } from '../types/dsa';
-import { getLanguageLabel, type ReviewStage } from '../utils/studyLogic';
+import {
+  analyzeSolutionEfficiency,
+  getLanguageLabel,
+  type ReviewStage,
+} from '../utils/studyLogic';
+import { CodeBlock } from './PythonCode';
 
 interface PostSolvePanelProps {
   note: ProblemNote;
@@ -36,6 +41,9 @@ export function PostSolvePanel({
 
   const [reviewLanguage, setReviewLanguage] = useState<CodeLanguage>(codeLanguage);
   const [code, setCode] = useState(progress.userSolution);
+  const [isEditingCode, setIsEditingCode] = useState(!progress.userSolution.trim());
+  const [copiedUserCode, setCopiedUserCode] = useState(false);
+  const [savedCodeNotice, setSavedCodeNotice] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,9 +55,12 @@ export function PostSolvePanel({
   useEffect(() => {
     setOneLiner(progress.userOneLiner);
     setCode(progress.userSolution);
+    setIsEditingCode(!progress.userSolution.trim());
     setFeedback(null);
     setError(null);
     setSavedNotice(false);
+    setSavedCodeNotice(false);
+    setCopiedUserCode(false);
   }, [note.id, progress.userOneLiner, progress.userSolution]);
 
   const handleSaveOneLiner = (e: React.FormEvent) => {
@@ -57,6 +68,37 @@ export function PostSolvePanel({
     onSaveOneLiner(oneLiner);
     setSavedNotice(true);
     window.setTimeout(() => setSavedNotice(false), 1800);
+  };
+
+  const handleSaveSolutionOnly = () => {
+    const trimmed = code.trim();
+    if (!trimmed) {
+      setError(`Paste your ${getLanguageLabel(reviewLanguage)} solution first to save it.`);
+      return;
+    }
+    setError(null);
+    const localTip = analyzeSolutionEfficiency(note, code, reviewLanguage);
+    setFeedback(localTip.feedback);
+    onSaveReviewResult(
+      code,
+      localTip.feedback,
+      localTip.currentComplexity,
+      localTip.efficiencyTip,
+    );
+    setIsEditingCode(false);
+    setSavedCodeNotice(true);
+    window.setTimeout(() => setSavedCodeNotice(false), 1800);
+  };
+
+  const handleCopySavedSolution = async () => {
+    if (!progress.userSolution) return;
+    try {
+      await navigator.clipboard?.writeText(progress.userSolution);
+      setCopiedUserCode(true);
+      window.setTimeout(() => setCopiedUserCode(false), 1600);
+    } catch {
+      // Ignore clipboard failure in restricted context
+    }
   };
 
   const handleReviewCode = async (e: React.FormEvent) => {
@@ -82,7 +124,17 @@ export function PostSolvePanel({
       });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || 'Could not review your solution.');
+        // Save the solution locally and provide an instant heuristic efficiency tip
+        const localTip = analyzeSolutionEfficiency(note, code, reviewLanguage);
+        setFeedback(localTip.feedback);
+        onSaveReviewResult(
+          code,
+          localTip.feedback,
+          localTip.currentComplexity,
+          localTip.efficiencyTip,
+        );
+        setIsEditingCode(false);
+        return;
       }
 
       setFeedback(data.feedback);
@@ -92,8 +144,17 @@ export function PostSolvePanel({
         data.currentComplexity,
         data.efficiencyTip,
       );
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Could not review your solution.');
+      setIsEditingCode(false);
+    } catch {
+      const localTip = analyzeSolutionEfficiency(note, code, reviewLanguage);
+      setFeedback(localTip.feedback);
+      onSaveReviewResult(
+        code,
+        localTip.feedback,
+        localTip.currentComplexity,
+        localTip.efficiencyTip,
+      );
+      setIsEditingCode(false);
     } finally {
       setLoading(false);
     }
@@ -113,6 +174,7 @@ export function PostSolvePanel({
 
   return (
     <section
+      id="post-solve-panel"
       aria-label="After-Solve Reflection and Code Review"
       className="bg-white border border-slate-200 rounded-xl p-6 md:p-8 space-y-6"
     >
@@ -155,9 +217,9 @@ export function PostSolvePanel({
       <form onSubmit={handleSaveOneLiner} className="space-y-2">
         <label
           htmlFor="one-line-note"
-          className="block text-xs font-semibold tracking-wide text-slate-600"
+          className="block text-xs font-semibold text-slate-700"
         >
-          YOUR ONE-LINE NOTE (PATTERN + COMPLEXITY)
+          Your One-Line Note (Pattern + Complexity)
         </label>
         <div className="flex flex-col sm:flex-row gap-2">
           <input
@@ -177,14 +239,14 @@ export function PostSolvePanel({
         </div>
       </form>
 
-      {/* Paste Solution & Get 1 Efficiency Tip */}
+      {/* Paste Solution, Display Syntax-Highlighted Copy, & Get 1 Efficiency Tip */}
       <form onSubmit={handleReviewCode} className="space-y-3 pt-2 border-t border-slate-100">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label
             htmlFor="student-solution-code"
-            className="block text-xs font-semibold tracking-wide text-slate-600"
+            className="block text-xs font-semibold text-slate-700"
           >
-            YOUR {getLanguageLabel(reviewLanguage).toUpperCase()} SOLUTION (OPTIONAL — GET 1 EFFICIENCY TIP)
+            Your {getLanguageLabel(reviewLanguage)} Solution &amp; Efficiency Suggestion
           </label>
           <div
             role="group"
@@ -213,55 +275,108 @@ export function PostSolvePanel({
             ))}
           </div>
         </div>
-        <textarea
-          id="student-solution-code"
-          rows={6}
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder={CODE_PLACEHOLDERS[reviewLanguage]}
-          spellCheck={false}
-          className="w-full px-3.5 py-2.5 font-mono text-xs leading-relaxed bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white"
-        />
 
-        {error && (
-          <p role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
-            {error}
-          </p>
-        )}
+        {!isEditingCode && progress.userSolution.trim() ? (
+          <div className="bg-[#0B1120] border border-slate-800 rounded-xl overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-slate-800 bg-slate-950/70">
+              <span className="font-mono text-xs text-sky-300">
+                Your Saved {getLanguageLabel(reviewLanguage)} Solution
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopySavedSolution}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-100 bg-slate-800 border border-slate-700 hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  {copiedUserCode ? 'Copied' : 'Copy'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsEditingCode(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-100 bg-slate-800 border border-slate-700 hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  Edit Solution
+                </button>
+              </div>
+            </div>
+            <CodeBlock language={reviewLanguage} code={progress.userSolution} />
+          </div>
+        ) : (
+          <>
+            <textarea
+              id="student-solution-code"
+              rows={6}
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder={CODE_PLACEHOLDERS[reviewLanguage]}
+              spellCheck={false}
+              className="w-full px-3.5 py-2.5 font-mono text-xs leading-relaxed bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white"
+            />
 
-        <div className="flex items-center justify-end">
-          <button
-            type="submit"
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap min-h-[40px]"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Reviewing...
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-3.5 h-3.5" />
-                Get 1 Efficiency Tip
-              </>
+            {error && (
+              <p role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+                {error}
+              </p>
             )}
-          </button>
-        </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {progress.userSolution.trim() && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCode(progress.userSolution);
+                    setIsEditingCode(false);
+                    setError(null);
+                  }}
+                  className="px-3.5 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-lg transition-colors whitespace-nowrap min-h-[40px]"
+                >
+                  Cancel
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleSaveSolutionOnly}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap min-h-[40px]"
+              >
+                <Check className="w-3.5 h-3.5" />
+                {savedCodeNotice ? 'Saved' : 'Save Solution'}
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap min-h-[40px]"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Reviewing...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Save &amp; Suggest Efficiency Tip
+                  </>
+                )}
+              </button>
+            </div>
+          </>
+        )}
       </form>
 
       {/* Saved / Live Review Output */}
       {(progress.lastTip || feedback) && (
-        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2.5">
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2">
           {progress.lastReviewCurrentComplexity && (
             <div className="text-xs font-mono text-slate-600 tabular-nums">
-              Detected Complexity: {progress.lastReviewCurrentComplexity}
+              Complexity Check: {progress.lastReviewCurrentComplexity}
             </div>
           )}
           {feedback && <p className="text-sm text-slate-700">{feedback}</p>}
           {progress.lastTip && (
             <p className="text-sm font-medium text-slate-900">
-              Efficiency Tip: <span className="font-normal text-slate-800">{progress.lastTip}</span>
+              One Way to Improve: <span className="font-normal text-slate-800">{progress.lastTip}</span>
             </p>
           )}
         </div>

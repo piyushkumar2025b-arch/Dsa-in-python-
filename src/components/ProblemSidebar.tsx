@@ -258,8 +258,19 @@ export function ProblemSidebar({
       {/* Scrollable problem list */}
       <div className="overflow-y-auto divide-y divide-slate-100 flex-1 max-h-[420px] lg:max-h-none">
         {groupedSections.length === 0 ? (
-          <div className="p-6 text-center text-sm text-slate-500">
-            No matching problems found.
+          <div className="p-6 text-center space-y-3">
+            <p className="text-sm text-slate-500">No matching problems found.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setStatusFilter('all');
+                setDifficultyFilter('all');
+              }}
+              className="px-3.5 py-1.5 text-xs font-medium text-blue-700 bg-blue-50/70 border border-blue-200 hover:bg-blue-100 rounded-md transition-colors whitespace-nowrap"
+            >
+              Reset filters
+            </button>
           </div>
         ) : (
           groupedSections.map((section) => {
