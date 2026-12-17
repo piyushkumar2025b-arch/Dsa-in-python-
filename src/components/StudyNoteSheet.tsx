@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Circle,
@@ -11,24 +11,34 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { TOPIC_SYNTAX_MAP } from '../data/topicSyntax';
-import type { ProblemNote, ProblemProgress } from '../types/dsa';
+import type { CodeLanguage, ProblemNote, ProblemProgress } from '../types/dsa';
 import {
   formatStudyNoteAsText,
   formatTimerSeconds,
+  getLanguageLabel,
   getNoteSolutions,
+  sortSolutionsByPreference,
 } from '../utils/studyLogic';
 import { InlineCodeText } from './InlineCodeText';
-import { PythonCode } from './PythonCode';
+import { CodeBlock } from './PythonCode';
 
 interface StudyNoteSheetProps {
   note: ProblemNote;
   progress: ProblemProgress;
+  codeLanguage: CodeLanguage;
+  onChangeLanguage: (lang: CodeLanguage) => void;
   onToggleSolved: () => void;
   onSelectRelated: (problemName: string) => void;
   onOpenTopicSyntax?: (topic: string) => void;
 }
 
 const DEFAULT_TIMER_SECONDS = 25 * 60;
+
+const LANGUAGE_OPTIONS: { id: CodeLanguage; label: string }[] = [
+  { id: 'python', label: 'Python 3' },
+  { id: 'c', label: 'C' },
+  { id: 'cpp', label: 'C++' },
+];
 
 async function copyTextWithFallback(text: string): Promise<boolean> {
   try {
@@ -58,6 +68,8 @@ async function copyTextWithFallback(text: string): Promise<boolean> {
 export function StudyNoteSheet({
   note,
   progress,
+  codeLanguage,
+  onChangeLanguage,
   onToggleSolved,
   onSelectRelated,
   onOpenTopicSyntax,
@@ -68,6 +80,7 @@ export function StudyNoteSheet({
     false,
   ]);
   const [showSolution, setShowSolution] = useState(true);
+  const [easiestFirst, setEasiestFirst] = useState(true);
   const [activeApproachIdx, setActiveApproachIdx] = useState(0);
   const [showTopicTemplate, setShowTopicTemplate] = useState(false);
   const [copiedNote, setCopiedNote] = useState(false);
@@ -78,11 +91,25 @@ export function StudyNoteSheet({
   const [secondsLeft, setSecondsLeft] = useState(DEFAULT_TIMER_SECONDS);
   const [timerRunning, setTimerRunning] = useState(false);
 
-  const approaches = getNoteSolutions(note);
+  const rawApproaches = useMemo(
+    () => getNoteSolutions(note, codeLanguage),
+    [note, codeLanguage],
+  );
+  const approaches = useMemo(
+    () => sortSolutionsByPreference(rawApproaches, easiestFirst),
+    [rawApproaches, easiestFirst],
+  );
   const activeApproach = approaches[activeApproachIdx] ?? approaches[0];
-  const topicSyntax = TOPIC_SYNTAX_MAP[note.topic];
 
-  // Reset hints, timer, and copy badges when switching problems; keep solution visible by default
+  const topicSyntax = TOPIC_SYNTAX_MAP[note.topic];
+  const activeTopicSyntax =
+    codeLanguage === 'c'
+      ? topicSyntax?.c ?? topicSyntax
+      : codeLanguage === 'cpp'
+        ? topicSyntax?.cpp ?? topicSyntax
+        : topicSyntax;
+
+  // Reset hints, timer, and copy badges when switching problems
   useEffect(() => {
     setRevealedHints([false, false, false]);
     setShowSolution(true);
@@ -94,6 +121,13 @@ export function StudyNoteSheet({
     setCopiedCode(false);
     setCopiedTopicCode(false);
   }, [note.id]);
+
+  // Reset approach tab index when language or sort order changes
+  useEffect(() => {
+    setActiveApproachIdx(0);
+    setCopiedCode(false);
+    setCopiedTopicCode(false);
+  }, [codeLanguage, easiestFirst]);
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -124,7 +158,7 @@ export function StudyNoteSheet({
   };
 
   const handleCopyNote = async () => {
-    const ok = await copyTextWithFallback(formatStudyNoteAsText(note));
+    const ok = await copyTextWithFallback(formatStudyNoteAsText(note, codeLanguage));
     if (ok) {
       setCopiedNote(true);
       window.setTimeout(() => setCopiedNote(false), 1800);
@@ -141,8 +175,8 @@ export function StudyNoteSheet({
   };
 
   const handleCopyTopicCode = async () => {
-    if (!topicSyntax?.code) return;
-    const ok = await copyTextWithFallback(topicSyntax.code);
+    if (!activeTopicSyntax?.code) return;
+    const ok = await copyTextWithFallback(activeTopicSyntax.code);
     if (ok) {
       setCopiedTopicCode(true);
       window.setTimeout(() => setCopiedTopicCode(false), 1800);
@@ -155,17 +189,30 @@ export function StudyNoteSheet({
     'Hint 3 (almost there)',
   ];
 
+  const langGotchaPrefix =
+    codeLanguage === 'c' ? 'C Gotcha:' : codeLanguage === 'cpp' ? 'C++ Gotcha:' : 'Python Gotcha:';
+
   return (
-    <article className="bg-white border border-slate-200 rounded-xl p-6 md:p-8">
-      {/* Header: Title + Unboxed metadata + Action Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 pb-6 border-b border-slate-200">
+    <article className="bg-white border border-slate-200 rounded-xl p-6 md:p-8 space-y-6">
+      {/* Header: Unboxed Metadata + Title + Practice Controls */}
+      <header className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 pb-5 border-b border-slate-200">
         <div className="space-y-1.5 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span>{note.topic}</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <span className="font-medium text-slate-700">{note.topic}</span>
             <span aria-hidden="true">·</span>
-            <span>{note.difficulty}</span>
+            <span
+              className={
+                note.difficulty === 'Easy'
+                  ? 'font-medium text-emerald-700'
+                  : note.difficulty === 'Medium'
+                    ? 'font-medium text-amber-700'
+                    : 'font-medium text-rose-700'
+              }
+            >
+              {note.difficulty}
+            </span>
             <span aria-hidden="true">·</span>
-            <span>{note.pattern}</span>
+            <span className="font-medium text-blue-800">{note.pattern}</span>
           </div>
           <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-slate-900 text-balance">
             {note.name}
@@ -233,285 +280,361 @@ export function StudyNoteSheet({
             )}
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Structured Study Notes Body */}
-      <dl className="divide-y divide-slate-100">
-        <div className="py-3 grid grid-cols-1 md:grid-cols-4 gap-1.5 md:gap-6">
-          <dt className="text-xs font-semibold tracking-wide text-slate-500">PROBLEM</dt>
-          <dd className="md:col-span-3 text-sm font-medium text-slate-900">{note.name}</dd>
-        </div>
-
-        <div className="py-3 grid grid-cols-1 md:grid-cols-4 gap-1.5 md:gap-6">
-          <dt className="text-xs font-semibold tracking-wide text-slate-500">TOPIC</dt>
-          <dd className="md:col-span-3 text-sm text-slate-800">{note.topic}</dd>
-        </div>
-
-        <div className="py-3 grid grid-cols-1 md:grid-cols-4 gap-1.5 md:gap-6">
-          <dt className="text-xs font-semibold tracking-wide text-slate-500">PATTERN</dt>
-          <dd className="md:col-span-3 text-sm font-medium text-blue-800">{note.pattern}</dd>
-        </div>
-
-        <div className="py-3 grid grid-cols-1 md:grid-cols-4 gap-1.5 md:gap-6">
-          <dt className="text-xs font-semibold tracking-wide text-slate-500">KEY INSIGHT</dt>
-          <dd className="md:col-span-3 text-[15px] leading-relaxed text-slate-800">
+      {/* Above-the-Fold Summary Strip: Key Insight + Complexity & Memory Trick */}
+      <section aria-label="Problem Summary" className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2 bg-slate-50/70 border border-slate-200 rounded-xl p-4 space-y-1.5">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Key Insight
+          </h2>
+          <p className="text-[15px] leading-relaxed text-slate-900">
             {note.keyInsight}
-          </dd>
+          </p>
         </div>
 
-        {/* Progressive Hint Levels */}
-        <div className="py-3.5 grid grid-cols-1 md:grid-cols-4 gap-2.5 md:gap-6">
-          <dt className="flex md:flex-col items-center md:items-start justify-between md:justify-start gap-2">
-            <span className="text-xs font-semibold tracking-wide text-slate-500">HINT LEVELS</span>
-            <button
-              type="button"
-              onClick={toggleAllHints}
-              className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-800 hover:underline"
-            >
-              {allHintsShown ? (
-                <>
-                  <EyeOff className="w-3.5 h-3.5" />
-                  Hide Hints
-                </>
-              ) : (
-                <>
-                  <Eye className="w-3.5 h-3.5" />
-                  Reveal All
-                </>
-              )}
-            </button>
-          </dt>
-          <dd className="md:col-span-3 space-y-2">
-            {([0, 1, 2] as const).map((idx) => {
-              const isOpen = revealedHints[idx];
-              return (
-                <div
-                  key={hintLabels[idx]}
-                  className="border border-slate-200 rounded-lg px-3.5 py-2.5 bg-slate-50/60"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs font-semibold text-slate-700">
-                      {hintLabels[idx]}
-                    </span>
-                    {!isOpen && (
-                      <button
-                        type="button"
-                        onClick={() => revealHint(idx)}
-                        className="px-3 py-1 text-xs font-medium text-blue-700 bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50 rounded-md transition-colors whitespace-nowrap"
-                      >
-                        Reveal Hint {idx + 1}
-                      </button>
-                    )}
-                  </div>
-                  {isOpen && (
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-800">
-                      {note.hints[idx]}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </dd>
-        </div>
-
-        {/* Python Code Solutions (multiple real commented approaches shown by default) */}
-        {approaches.length > 0 && activeApproach && (
-          <div className="py-3.5 grid grid-cols-1 md:grid-cols-4 gap-2.5 md:gap-6">
-            <dt className="flex md:flex-col items-center md:items-start justify-between md:justify-start gap-2">
-              <span className="text-xs font-semibold tracking-wide text-slate-500">
-                PYTHON CODE SOLUTIONS
-              </span>
-              {showSolution && (
-                <button
-                  type="button"
-                  onClick={() => setShowSolution(false)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline whitespace-nowrap"
-                >
-                  <EyeOff className="w-3.5 h-3.5" />
-                  Hide Solution
-                </button>
-              )}
-            </dt>
-            <dd className="md:col-span-3 space-y-2.5">
-              {!showSolution ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 border border-slate-200 rounded-lg px-4 py-2.5 bg-slate-50/70">
-                  <span className="text-xs text-slate-600">
-                    {approaches.length} Python code{' '}
-                    {approaches.length === 1 ? 'solution' : 'solutions'} hidden — click to show again.
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowSolution(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-700 bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50 rounded-md transition-colors whitespace-nowrap"
-                  >
-                    <Code2 className="w-3.5 h-3.5" />
-                    Reveal Solution
-                  </button>
-                </div>
-              ) : (
-                <>
-                  {/* Selectable approach tabs */}
-                  <div
-                    role="tablist"
-                    aria-label="Python solution approaches"
-                    className="flex flex-wrap items-center gap-1.5"
-                  >
-                    {approaches.map((approach, idx) => {
-                      const isActive = idx === activeApproachIdx;
-                      return (
-                        <button
-                          key={approach.title}
-                          type="button"
-                          role="tab"
-                          aria-selected={isActive}
-                          onClick={() => {
-                            setActiveApproachIdx(idx);
-                            setCopiedCode(false);
-                          }}
-                          className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
-                            isActive
-                              ? 'bg-slate-900 text-white border-slate-900'
-                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
-                          }`}
-                        >
-                          {approach.title}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* High-contrast syntax-highlighted Python code block */}
-                  <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
-                    <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 border-b border-slate-800 bg-slate-950/60">
-                      <div className="flex items-center gap-2.5">
-                        <span className="font-mono text-[11px] font-semibold text-sky-300">
-                          Python 3
-                        </span>
-                        <span aria-hidden="true" className="text-slate-600">
-                          ·
-                        </span>
-                        <span className="font-mono text-xs text-slate-300 tabular-nums">
-                          {activeApproach.complexity}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleCopyCode}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-100 bg-slate-800 border border-slate-700 hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                        {copiedCode ? 'Copied' : 'Copy Code'}
-                      </button>
-                    </div>
-                    <PythonCode code={activeApproach.code} />
-                  </div>
-                </>
-              )}
-            </dd>
+        <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div className="space-y-1">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Target Complexity
+            </h2>
+            <p className="font-mono text-sm font-medium text-slate-900 tabular-nums">
+              {note.targetComplexity}
+            </p>
           </div>
-        )}
+          <div className="pt-2.5 border-t border-slate-200 space-y-1">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              One-Line Memory Trick
+            </h2>
+            <p className="text-sm font-medium text-slate-800 leading-snug">
+              {note.memoryTrick}
+            </p>
+          </div>
+        </div>
+      </section>
 
-        <div className="py-3 grid grid-cols-1 md:grid-cols-4 gap-1.5 md:gap-6">
-          <dt className="text-xs font-semibold tracking-wide text-slate-500">PYTHON TOOLS</dt>
-          <dd className="md:col-span-3 flex flex-wrap gap-2">
-            {note.pythonTools.map((tool) => (
-              <code
-                key={tool}
-                className="font-mono text-xs bg-slate-100 text-slate-800 px-2.5 py-0.5 rounded border border-slate-200"
-              >
-                {tool}
-              </code>
-            ))}
-          </dd>
+      {/* Progressive Hint Levels */}
+      <section aria-label="Progressive Hints" className="pt-4 border-t border-slate-100 space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Hint Levels
+          </h2>
+          <button
+            type="button"
+            onClick={toggleAllHints}
+            className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-800 hover:underline whitespace-nowrap"
+          >
+            {allHintsShown ? (
+              <>
+                <EyeOff className="w-3.5 h-3.5" />
+                Hide Hints
+              </>
+            ) : (
+              <>
+                <Eye className="w-3.5 h-3.5" />
+                Reveal All
+              </>
+            )}
+          </button>
         </div>
 
-        {topicSyntax && (
-          <div className="py-3.5 grid grid-cols-1 md:grid-cols-4 gap-2 md:gap-6">
-            <dt className="flex md:flex-col items-center md:items-start justify-between md:justify-start gap-2">
-              <span className="text-xs font-semibold tracking-wide text-slate-500">
-                TOPIC PYTHON SYNTAX
-              </span>
-              {onOpenTopicSyntax && (
-                <button
-                  type="button"
-                  onClick={() => onOpenTopicSyntax(note.topic)}
-                  className="text-xs font-medium text-blue-700 hover:text-blue-900 hover:underline whitespace-nowrap text-left"
-                >
-                  All 18 Topics
-                </button>
-              )}
-            </dt>
-            <dd className="md:col-span-3 space-y-2.5">
-              <p className="text-sm font-medium text-slate-900">{topicSyntax.summary}</p>
-              <ul className="list-disc pl-5 space-y-1 text-xs leading-relaxed text-slate-700">
-                {topicSyntax.syntaxPoints.map((pt) => (
-                  <li key={pt}>
-                    <InlineCodeText text={pt} />
-                  </li>
-                ))}
-              </ul>
-              <div className="bg-amber-50/70 border border-amber-200 rounded-lg px-3.5 py-2 text-xs text-amber-950">
-                <span className="font-semibold">Python Gotcha:</span>{' '}
-                <InlineCodeText text={topicSyntax.gotcha} tone="amber" />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  aria-expanded={showTopicTemplate}
-                  onClick={() => setShowTopicTemplate((open) => !open)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-md transition-colors whitespace-nowrap"
-                >
-                  <Code2 className="w-3.5 h-3.5" />
-                  {showTopicTemplate ? 'Hide Topic Template' : 'Show Topic Template'}
-                </button>
-              </div>
-
-              {showTopicTemplate && (
-                <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
-                  <div className="flex items-center justify-between gap-3 px-3.5 py-2 border-b border-slate-800 bg-slate-950/60">
-                    <span className="font-mono text-xs text-slate-300">
-                      Python 3 · {topicSyntax.topic} Template
-                    </span>
+        <div className="grid grid-cols-1 gap-2">
+          {([0, 1, 2] as const).map((idx) => {
+            const isOpen = revealedHints[idx];
+            return (
+              <div
+                key={hintLabels[idx]}
+                className="border border-slate-200 rounded-lg px-3.5 py-2.5 bg-slate-50/50"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-semibold text-slate-700">
+                    {hintLabels[idx]}
+                  </span>
+                  {!isOpen && (
                     <button
                       type="button"
-                      onClick={handleCopyTopicCode}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-100 bg-slate-800 border border-slate-700 hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap"
+                      onClick={() => revealHint(idx)}
+                      className="px-3 py-1 text-xs font-medium text-blue-700 bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50 rounded-md transition-colors whitespace-nowrap"
                     >
-                      <Copy className="w-3.5 h-3.5" />
-                      {copiedTopicCode ? 'Copied' : 'Copy Code'}
+                      Reveal Hint {idx + 1}
                     </button>
-                  </div>
-                  <PythonCode code={topicSyntax.code} showLineNumbers={false} />
+                  )}
                 </div>
-              )}
-            </dd>
+                {isOpen && (
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-800">
+                    {note.hints[idx]}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Primary Code Workbench: Python 3 | C | C++ + Approach Tabs */}
+      <section aria-label="Multi-Language Code Solutions" className="pt-4 border-t border-slate-100 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Code Solutions
+            </h2>
+
+            {/* Language Switcher */}
+            <div
+              role="tablist"
+              aria-label="Solution programming language"
+              className="flex items-center p-0.5 bg-slate-100 rounded-lg"
+            >
+              {LANGUAGE_OPTIONS.map((lang) => {
+                const isSelected = codeLanguage === lang.id;
+                return (
+                  <button
+                    key={lang.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => onChangeLanguage(lang.id)}
+                    className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                      isSelected
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {lang.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Approach ordering toggle */}
+            {approaches.length > 1 && (
+              <div
+                role="group"
+                aria-label="Approach order"
+                className="flex items-center p-0.5 bg-slate-100 rounded-lg"
+              >
+                <button
+                  type="button"
+                  onClick={() => setEasiestFirst(true)}
+                  className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
+                    easiestFirst
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Easiest first
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEasiestFirst(false)}
+                  className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
+                    !easiestFirst
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Way 1–{approaches.length}
+                </button>
+              </div>
+            )}
+
+            {showSolution && (
+              <button
+                type="button"
+                onClick={() => setShowSolution(false)}
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline whitespace-nowrap"
+              >
+                <EyeOff className="w-3.5 h-3.5" />
+                Hide Solution
+              </button>
+            )}
+          </div>
+        </div>
+
+        {!showSolution ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border border-slate-200 rounded-lg px-4 py-3 bg-slate-50/70">
+            <span className="text-xs text-slate-600">
+              {approaches.length} {getLanguageLabel(codeLanguage)}{' '}
+              {approaches.length === 1 ? 'solution' : 'solutions'} hidden — click to show again.
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowSolution(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-700 bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50 rounded-md transition-colors whitespace-nowrap"
+            >
+              <Code2 className="w-3.5 h-3.5" />
+              Reveal Solution
+            </button>
+          </div>
+        ) : approaches.length > 0 && activeApproach ? (
+          <div className="space-y-2.5">
+            {/* Selectable approach tabs */}
+            <div
+              role="tablist"
+              aria-label={`${getLanguageLabel(codeLanguage)} solution approaches`}
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {approaches.map((approach, idx) => {
+                const isActive = idx === activeApproachIdx;
+                return (
+                  <button
+                    key={`${codeLanguage}-${approach.title}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => {
+                      setActiveApproachIdx(idx);
+                      setCopiedCode(false);
+                    }}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
+                  >
+                    {approach.title}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* High-contrast syntax-highlighted multi-language code frame */}
+            <div className="bg-[#0B1120] border border-slate-800 rounded-xl overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-800 bg-slate-950/70">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="font-mono text-xs font-semibold text-sky-300">
+                    {getLanguageLabel(codeLanguage)}
+                  </span>
+                  <span aria-hidden="true" className="text-slate-600">
+                    ·
+                  </span>
+                  <span className="font-mono text-xs text-slate-300 tabular-nums">
+                    {activeApproach.complexity}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyCode}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-100 bg-slate-800 border border-slate-700 hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  {copiedCode ? 'Copied' : 'Copy Code'}
+                </button>
+              </div>
+              <CodeBlock language={codeLanguage} code={activeApproach.code} />
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-slate-500 py-2">
+            No {getLanguageLabel(codeLanguage)} approaches available for this custom problem yet.
+          </p>
         )}
+      </section>
 
-        <div className="py-3 grid grid-cols-1 md:grid-cols-4 gap-1.5 md:gap-6">
-          <dt className="text-xs font-semibold tracking-wide text-slate-500">
-            TARGET COMPLEXITY
-          </dt>
-          <dd className="md:col-span-3 font-mono text-sm text-slate-900 tabular-nums">
-            {note.targetComplexity}
-          </dd>
-        </div>
+      {/* Language-Aware Topic Syntax & Tools */}
+      {activeTopicSyntax && (
+        <section aria-label="Topic Syntax and Tools" className="pt-4 border-t border-slate-100 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Topic Syntax &amp; Tools · {getLanguageLabel(codeLanguage)}
+            </h2>
+            {onOpenTopicSyntax && (
+              <button
+                type="button"
+                onClick={() => onOpenTopicSyntax(note.topic)}
+                className="text-xs font-medium text-blue-700 hover:text-blue-900 hover:underline whitespace-nowrap"
+              >
+                All 18 Topics
+              </button>
+            )}
+          </div>
 
-        <div className="py-3 grid grid-cols-1 md:grid-cols-4 gap-1.5 md:gap-6">
-          <dt className="text-xs font-semibold tracking-wide text-slate-500">COMMON MISTAKES</dt>
-          <dd className="md:col-span-3">
-            <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700">
-              {note.commonMistakes.map((mistake) => (
-                <li key={mistake}>{mistake}</li>
+          {codeLanguage === 'python' && note.pythonTools.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              {note.pythonTools.map((tool) => (
+                <code
+                  key={tool}
+                  className="font-mono text-xs bg-slate-100 text-slate-800 px-2.5 py-0.5 rounded-md border border-slate-200"
+                >
+                  {tool}
+                </code>
               ))}
-            </ul>
-          </dd>
+            </div>
+          )}
+
+          <p className="text-sm font-medium text-slate-900">{activeTopicSyntax.summary}</p>
+          <ul className="list-disc pl-5 space-y-1 text-xs leading-relaxed text-slate-700">
+            {activeTopicSyntax.syntaxPoints.map((pt) => (
+              <li key={pt}>
+                <InlineCodeText text={pt} />
+              </li>
+            ))}
+          </ul>
+
+          <div className="bg-amber-50/70 border border-amber-200 rounded-lg px-3.5 py-2 text-xs text-amber-950">
+            <span className="font-semibold">{langGotchaPrefix}</span>{' '}
+            <InlineCodeText text={activeTopicSyntax.gotcha} tone="amber" />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              aria-expanded={showTopicTemplate}
+              onClick={() => setShowTopicTemplate((open) => !open)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-md transition-colors whitespace-nowrap"
+            >
+              <Code2 className="w-3.5 h-3.5" />
+              {showTopicTemplate
+                ? `Hide ${getLanguageLabel(codeLanguage)} Template`
+                : `Show ${getLanguageLabel(codeLanguage)} Template`}
+            </button>
+          </div>
+
+          {showTopicTemplate && (
+            <div className="bg-[#0B1120] border border-slate-800 rounded-xl overflow-hidden">
+              <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-slate-800 bg-slate-950/70">
+                <span className="font-mono text-xs text-slate-300">
+                  {getLanguageLabel(codeLanguage)} · {note.topic} Template
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyTopicCode}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-100 bg-slate-800 border border-slate-700 hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  {copiedTopicCode ? 'Copied' : 'Copy Code'}
+                </button>
+              </div>
+              <CodeBlock
+                language={codeLanguage}
+                code={activeTopicSyntax.code}
+                showLineNumbers={false}
+              />
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Bottom 2-Column Section: Common Mistakes & Related Problems */}
+      <section aria-label="Common Mistakes and Related Problems" className="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-2">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Common Mistakes
+          </h2>
+          <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700">
+            {note.commonMistakes.map((mistake) => (
+              <li key={mistake}>{mistake}</li>
+            ))}
+          </ul>
         </div>
 
-        <div className="py-3 grid grid-cols-1 md:grid-cols-4 gap-1.5 md:gap-6">
-          <dt className="text-xs font-semibold tracking-wide text-slate-500">RELATED PROBLEMS</dt>
-          <dd className="md:col-span-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <div className="space-y-2">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Related Problems
+          </h2>
+          <div className="flex flex-col items-start gap-1.5">
             {note.relatedProblems.map((rel) => (
               <button
                 key={rel}
@@ -522,20 +645,9 @@ export function StudyNoteSheet({
                 {rel}
               </button>
             ))}
-          </dd>
+          </div>
         </div>
-
-        <div className="pt-3.5 grid grid-cols-1 md:grid-cols-4 gap-1.5 md:gap-6">
-          <dt className="text-xs font-semibold tracking-wide text-slate-500">
-            ONE-LINE MEMORY TRICK
-          </dt>
-          <dd className="md:col-span-3">
-            <div className="bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-900">
-              {note.memoryTrick}
-            </div>
-          </dd>
-        </div>
-      </dl>
+      </section>
     </article>
   );
 }

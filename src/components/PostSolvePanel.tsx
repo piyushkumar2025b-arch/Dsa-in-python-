@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Loader2, Sparkles } from 'lucide-react';
-import type { ProblemNote, ProblemProgress } from '../types/dsa';
-import type { ReviewStage } from '../utils/studyLogic';
+import type { CodeLanguage, ProblemNote, ProblemProgress } from '../types/dsa';
+import { getLanguageLabel, type ReviewStage } from '../utils/studyLogic';
 
 interface PostSolvePanelProps {
   note: ProblemNote;
   progress: ProblemProgress;
+  codeLanguage?: CodeLanguage;
   onSaveOneLiner: (text: string) => void;
   onToggleReviewStage: (stage: ReviewStage) => void;
   onSaveReviewResult: (
@@ -16,9 +17,16 @@ interface PostSolvePanelProps {
   ) => void;
 }
 
+const CODE_PLACEHOLDERS: Record<CodeLanguage, string> = {
+  python: 'def solve(...):\n    # Paste your working Python 3 solution here',
+  c: 'int solve(...) {\n    // Paste your working C solution here\n}',
+  cpp: 'class Solution {\npublic:\n    // Paste your working C++ solution here\n};',
+};
+
 export function PostSolvePanel({
   note,
   progress,
+  codeLanguage = 'python',
   onSaveOneLiner,
   onToggleReviewStage,
   onSaveReviewResult,
@@ -26,10 +34,15 @@ export function PostSolvePanel({
   const [oneLiner, setOneLiner] = useState(progress.userOneLiner);
   const [savedNotice, setSavedNotice] = useState(false);
 
+  const [reviewLanguage, setReviewLanguage] = useState<CodeLanguage>(codeLanguage);
   const [code, setCode] = useState(progress.userSolution);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setReviewLanguage(codeLanguage);
+  }, [codeLanguage]);
 
   useEffect(() => {
     setOneLiner(progress.userOneLiner);
@@ -49,7 +62,7 @@ export function PostSolvePanel({
   const handleReviewCode = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!code.trim()) {
-      setError('Paste your Python solution first to get an efficiency tip.');
+      setError(`Paste your ${getLanguageLabel(reviewLanguage)} solution first to get an efficiency tip.`);
       return;
     }
 
@@ -63,6 +76,7 @@ export function PostSolvePanel({
           problem: note.name,
           pattern: note.pattern,
           targetComplexity: note.targetComplexity,
+          language: reviewLanguage,
           code,
         }),
       });
@@ -99,7 +113,7 @@ export function PostSolvePanel({
 
   return (
     <section
-      aria-label="After-Solve Reflection and Python Review"
+      aria-label="After-Solve Reflection and Code Review"
       className="bg-white border border-slate-200 rounded-xl p-6 md:p-8 space-y-6"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
@@ -163,22 +177,48 @@ export function PostSolvePanel({
         </div>
       </form>
 
-      {/* Paste Python Solution & Get 1 Efficiency Tip */}
+      {/* Paste Solution & Get 1 Efficiency Tip */}
       <form onSubmit={handleReviewCode} className="space-y-3 pt-2 border-t border-slate-100">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <label
-            htmlFor="python-solution"
+            htmlFor="student-solution-code"
             className="block text-xs font-semibold tracking-wide text-slate-600"
           >
-            YOUR PYTHON SOLUTION (OPTIONAL — GET 1 EFFICIENCY TIP)
+            YOUR {getLanguageLabel(reviewLanguage).toUpperCase()} SOLUTION (OPTIONAL — GET 1 EFFICIENCY TIP)
           </label>
+          <div
+            role="group"
+            aria-label="Review code language"
+            className="flex items-center p-0.5 bg-slate-100 rounded-lg"
+          >
+            {(
+              [
+                { id: 'python', label: 'Python 3' },
+                { id: 'c', label: 'C' },
+                { id: 'cpp', label: 'C++' },
+              ] as const
+            ).map((lang) => (
+              <button
+                key={lang.id}
+                type="button"
+                onClick={() => setReviewLanguage(lang.id)}
+                className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
+                  reviewLanguage === lang.id
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {lang.label}
+              </button>
+            ))}
+          </div>
         </div>
         <textarea
-          id="python-solution"
+          id="student-solution-code"
           rows={6}
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="def solve(...):&#10;    # Paste your working Python solution here"
+          placeholder={CODE_PLACEHOLDERS[reviewLanguage]}
           spellCheck={false}
           className="w-full px-3.5 py-2.5 font-mono text-xs leading-relaxed bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white"
         />

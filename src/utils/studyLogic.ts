@@ -1,4 +1,10 @@
-import type { ProblemNote, ProblemProgress } from '../types/dsa';
+import type {
+  CodeLanguage,
+  DifficultyTier,
+  ProblemNote,
+  ProblemProgress,
+  SolutionApproach,
+} from '../types/dsa';
 
 export const DEFAULT_PROGRESS: ProblemProgress = {
   solved: false,
@@ -33,12 +39,14 @@ export function filterProblems(
   query: string,
   statusFilter: 'all' | 'todo' | 'solved',
   progressMap: Record<string, ProblemProgress>,
+  difficultyFilter: 'all' | DifficultyTier = 'all',
 ): ProblemNote[] {
   const q = query.trim().toLowerCase();
   return problems.filter((p) => {
     const isSolved = Boolean(progressMap[p.id]?.solved);
     if (statusFilter === 'todo' && isSolved) return false;
     if (statusFilter === 'solved' && !isSolved) return false;
+    if (difficultyFilter !== 'all' && p.difficulty !== difficultyFilter) return false;
 
     if (!q) return true;
     return (
@@ -154,7 +162,16 @@ export function slugifyProblemName(name: string): string {
   return base || `custom-problem-${Date.now()}`;
 }
 
-export function getNoteSolutions(note: ProblemNote) {
+export function getNoteSolutions(
+  note: ProblemNote,
+  language: CodeLanguage = 'python',
+): SolutionApproach[] {
+  if (language === 'c') {
+    return note.cSolutions ?? [];
+  }
+  if (language === 'cpp') {
+    return note.cppSolutions ?? [];
+  }
   if (note.solutions && note.solutions.length > 0) {
     return note.solutions;
   }
@@ -170,7 +187,37 @@ export function getNoteSolutions(note: ProblemNote) {
   return [];
 }
 
-export function formatStudyNoteAsText(note: ProblemNote): string {
+export function getLanguageLabel(language: CodeLanguage): string {
+  if (language === 'c') return 'C (C99)';
+  if (language === 'cpp') return 'C++17';
+  return 'Python 3';
+}
+
+const EASIEST_TITLE_RE = /\b(easiest|simplest|simple|brute|intuitive|direct|plain)\b/i;
+
+export function sortSolutionsByPreference(
+  approaches: SolutionApproach[],
+  easiestFirst: boolean,
+): SolutionApproach[] {
+  if (!easiestFirst || approaches.length <= 1) {
+    return approaches;
+  }
+  const easy: SolutionApproach[] = [];
+  const rest: SolutionApproach[] = [];
+  for (const item of approaches) {
+    if (EASIEST_TITLE_RE.test(item.title)) {
+      easy.push(item);
+    } else {
+      rest.push(item);
+    }
+  }
+  return [...easy, ...rest];
+}
+
+export function formatStudyNoteAsText(
+  note: ProblemNote,
+  language: CodeLanguage = 'python',
+): string {
   const lines = [
     `PROBLEM: ${note.name}`,
     `TOPIC: ${note.topic}`,
@@ -186,9 +233,9 @@ export function formatStudyNoteAsText(note: ProblemNote): string {
     `RELATED PROBLEMS: ${note.relatedProblems.join(', ')}`,
     `ONE-LINE MEMORY TRICK: ${note.memoryTrick}`,
   ];
-  const approaches = getNoteSolutions(note);
+  const approaches = getNoteSolutions(note, language);
   if (approaches.length > 0) {
-    lines.push('PYTHON SOLUTIONS:');
+    lines.push(`${getLanguageLabel(language).toUpperCase()} SOLUTIONS:`);
     for (const s of approaches) {
       lines.push(`\n# ${s.title} (${s.complexity})\n${s.code}`);
     }

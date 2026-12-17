@@ -9,7 +9,9 @@ import {
   formatStudyNoteAsText,
   formatTimerSeconds,
   getDueReviews,
+  getNoteSolutions,
   slugifyProblemName,
+  sortSolutionsByPreference,
 } from './studyLogic';
 
 test('catalog contains all 149 problems across 18 topics with valid patterns', () => {
@@ -29,8 +31,16 @@ test('catalog contains all 149 problems across 18 topics with valid patterns', (
     assert.ok(p.solution && p.solution.trim().length > 15, `${p.name} should have a Python solution`);
     assert.ok(p.solution.includes('#'), `${p.name} solution should include inline # comments`);
     assert.ok(
-      Array.isArray(p.solutions) && p.solutions.length >= 2,
-      `${p.name} should have at least 2 Python solution approaches`,
+      Array.isArray(p.solutions) && p.solutions.length >= 3,
+      `${p.name} should have at least 3 Python solution approaches`,
+    );
+    assert.ok(
+      Array.isArray(p.cSolutions) && p.cSolutions.length >= 2,
+      `${p.name} should have at least 2 C solution approaches`,
+    );
+    assert.ok(
+      Array.isArray(p.cppSolutions) && p.cppSolutions.length >= 2,
+      `${p.name} should have at least 2 C++ solution approaches`,
     );
     for (const approach of p.solutions) {
       assert.ok(approach.title.trim().length > 2, `${p.name} approach missing title`);
@@ -58,7 +68,7 @@ test('formatTimerSeconds formats MM:SS accurately', () => {
   assert.equal(formatTimerSeconds(-5), '00:00');
 });
 
-test('filterProblems filters by query and solved status', () => {
+test('filterProblems filters by query, solved status, and difficulty', () => {
   const twoSum = CORE_PROBLEMS.find((p) => p.id === 'two-sum')!;
   const progress = {
     [twoSum.id]: {
@@ -79,6 +89,11 @@ test('filterProblems filters by query and solved status', () => {
   const solvedOnly = filterProblems(CORE_PROBLEMS, '', 'solved', progress);
   assert.equal(solvedOnly.length, 1);
   assert.equal(solvedOnly[0].id, 'two-sum');
+
+  const easyOnly = filterProblems(CORE_PROBLEMS, '', 'all', progress, 'Easy');
+  assert.ok(easyOnly.length > 0 && easyOnly.every((p) => p.difficulty === 'Easy'));
+  const hardOnly = filterProblems(CORE_PROBLEMS, '', 'all', progress, 'Hard');
+  assert.ok(hardOnly.length > 0 && hardOnly.every((p) => p.difficulty === 'Hard'));
 });
 
 test('countSolvedToday counts only problems solved on the current calendar day', () => {
@@ -130,11 +145,18 @@ test('getDueReviews separates due-now vs upcoming 1d/3d/7d spaced repetition ite
   assert.equal(upcoming[0].problem.id, 'contains-duplicate');
 });
 
-test('formatStudyNoteAsText outputs exact user note structure and slugifyProblemName cleans strings', () => {
+test('getNoteSolutions, sortSolutionsByPreference, and formatStudyNoteAsText handle Python, C, and C++', () => {
   const twoSum = CORE_PROBLEMS.find((p) => p.id === 'two-sum')!;
-  const txt = formatStudyNoteAsText(twoSum);
-  assert.ok(txt.includes('PROBLEM: Two Sum'));
-  assert.ok(txt.includes('Hint 1 (gentle):'));
-  assert.ok(txt.includes('ONE-LINE MEMORY TRICK:'));
+  assert.ok(getNoteSolutions(twoSum, 'python').length >= 3);
+  assert.ok(getNoteSolutions(twoSum, 'c').length >= 2);
+  assert.ok(getNoteSolutions(twoSum, 'cpp').length >= 2);
+
+  const sortedPy = sortSolutionsByPreference(getNoteSolutions(twoSum, 'python'), true);
+  assert.ok(/easiest|simple|brute|plain/i.test(sortedPy[0].title));
+
+  const txtC = formatStudyNoteAsText(twoSum, 'c');
+  assert.ok(txtC.includes('PROBLEM: Two Sum'));
+  assert.ok(txtC.includes('C (C99) SOLUTIONS:'));
+  assert.ok(txtC.includes('ONE-LINE MEMORY TRICK:'));
   assert.equal(slugifyProblemName('Longest Common Subsequence!'), 'longest-common-subsequence');
 });

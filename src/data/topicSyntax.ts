@@ -1,6 +1,7 @@
 import type { TopicName, TopicSyntaxNote } from '../types/dsa';
+import { TOPIC_SYNTAX_MULTI } from './topicSyntaxMulti';
 
-export const TOPIC_SYNTAX_NOTES: TopicSyntaxNote[] = [
+const BASE_TOPIC_SYNTAX_NOTES: TopicSyntaxNote[] = [
   {
     topic: 'Arrays & Hashing',
     summary: 'Use Python dicts, sets, Counter, and defaultdict for O(1) lookups and frequency grouping.',
@@ -415,6 +416,11 @@ for x in nums:
     single ^= x                     # pairs cancel out (a ^ a = 0)`,
   },
 ];
+
+export const TOPIC_SYNTAX_NOTES: TopicSyntaxNote[] = BASE_TOPIC_SYNTAX_NOTES.map((entry) => ({
+  ...entry,
+  ...TOPIC_SYNTAX_MULTI[entry.topic],
+}));
 
 export const TOPIC_SYNTAX_MAP: Record<string, TopicSyntaxNote> = Object.fromEntries(
   TOPIC_SYNTAX_NOTES.map((entry) => [entry.topic, entry]),

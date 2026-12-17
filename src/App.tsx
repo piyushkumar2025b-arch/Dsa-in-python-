@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ListFilter, X } from 'lucide-react';
 import { CORE_PROBLEMS } from './data/dsaCatalog';
-import type { AppView, ProblemNote, ProblemProgress } from './types/dsa';
+import type { AppView, CodeLanguage, ProblemNote, ProblemProgress } from './types/dsa';
 import {
   countSolvedToday,
   createEmptyProgress,
@@ -20,6 +20,7 @@ import { CustomProblemModal } from './components/CustomProblemModal';
 const STORAGE_PROGRESS_KEY = 'pydsa_progress_v1';
 const STORAGE_CUSTOM_KEY = 'pydsa_custom_problems_v1';
 const STORAGE_SELECTED_KEY = 'pydsa_selected_id_v1';
+const STORAGE_LANG_KEY = 'pydsa_lang_v1';
 
 function loadJson<T>(key: string, fallback: T): T {
   try {
@@ -29,6 +30,14 @@ function loadJson<T>(key: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+function loadLanguage(): CodeLanguage {
+  const saved = loadJson<string>(STORAGE_LANG_KEY, 'python');
+  if (saved === 'c' || saved === 'cpp' || saved === 'python') {
+    return saved;
+  }
+  return 'python';
 }
 
 export default function App() {
@@ -41,6 +50,7 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string>(() =>
     loadJson<string>(STORAGE_SELECTED_KEY, 'two-sum'),
   );
+  const [codeLanguage, setCodeLanguage] = useState<CodeLanguage>(loadLanguage);
   const [activeView, setActiveView] = useState<AppView>('study');
   const [syntaxFocusTopic, setSyntaxFocusTopic] = useState<string>('Arrays & Hashing');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -75,6 +85,14 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [selectedId]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_LANG_KEY, JSON.stringify(codeLanguage));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [codeLanguage]);
 
   const activeProblem = useMemo(
     () => allProblems.find((p) => p.id === selectedId) ?? allProblems[0],
@@ -245,6 +263,8 @@ export default function App() {
               <StudyNoteSheet
                 note={activeProblem}
                 progress={activeProgress}
+                codeLanguage={codeLanguage}
+                onChangeLanguage={setCodeLanguage}
                 onToggleSolved={handleToggleSolved}
                 onSelectRelated={handleSelectRelated}
                 onOpenTopicSyntax={(topic) => {
@@ -255,6 +275,7 @@ export default function App() {
               <PostSolvePanel
                 note={activeProblem}
                 progress={activeProgress}
+                codeLanguage={codeLanguage}
                 onSaveOneLiner={handleSaveOneLiner}
                 onToggleReviewStage={(stage) =>
                   handleToggleReviewStage(activeProblem.id, stage)
@@ -276,6 +297,8 @@ export default function App() {
         {activeView === 'toolkit' && (
           <PythonToolkitView
             focusedTopic={syntaxFocusTopic}
+            language={codeLanguage}
+            onChangeLanguage={setCodeLanguage}
             onSelectTopic={(topic) => setSyntaxFocusTopic(topic)}
           />
         )}

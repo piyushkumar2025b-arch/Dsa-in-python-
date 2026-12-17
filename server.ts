@@ -72,11 +72,13 @@ async function startServer() {
         input: prompt,
         store: false,
         system_instruction:
-          'You are a Python DSA study notes builder. ' +
-          'Keep every section concise and clear for a Python learner. ' +
-          'Hint 1 (gentle): direction only. Hint 2 (stronger): which Python data structure or step to use. ' +
+          'You are a DSA study notes builder for Python 3, C, and C++. ' +
+          'Keep every section concise and clear for a learner. ' +
+          'Hint 1 (gentle): direction only. Hint 2 (stronger): which data structure or step to use. ' +
           'Hint 3 (almost there): approach outline without any code. ' +
-          'In `solutions`, provide 2-3 easiest-to-understand, real runnable Python 3 approaches (such as "Way 1: ... (Optimal)" and "Way 2: ... (Easiest)" / brute-force or Pythonic alternative), each with a clear `title`, `complexity` (e.g. "Time O(n) · Space O(n)"), and full `def`/`class` Python 3 `code` with clear step-by-step `#` comments on initialization, loop/recursion logic, conditions, and return values. ' +
+          'In `solutions`, provide 2-3 easiest-to-understand, real runnable Python 3 approaches (including an Optimal way and an Easiest/Simple way), each with `title`, `complexity` (e.g. "Time O(n) · Space O(n)"), and full `def`/`class` Python 3 `code` with clear step-by-step `#` comments. ' +
+          'In `cSolutions`, provide 2 easiest, real runnable C (C99) approaches with `//` step-by-step comments. ' +
+          'In `cppSolutions`, provide 2 easiest, real runnable C++17 STL approaches (`class Solution`) with `//` step-by-step comments. ' +
           'Choose the closest patternId from: hashing, two-pointers, sliding-window, prefix-monotonic-stack, ' +
           'binary-search, linked-list, tree-recursion, bfs-dfs, heaps, backtracking, topo-union-find, ' +
           'shortest-paths, dp, greedy, intervals, bit-math. ' +
@@ -113,6 +115,30 @@ async function startServer() {
                   required: ['title', 'complexity', 'code'],
                 },
               },
+              cSolutions: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    title: { type: 'string' },
+                    complexity: { type: 'string' },
+                    code: { type: 'string' },
+                  },
+                  required: ['title', 'complexity', 'code'],
+                },
+              },
+              cppSolutions: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    title: { type: 'string' },
+                    complexity: { type: 'string' },
+                    code: { type: 'string' },
+                  },
+                  required: ['title', 'complexity', 'code'],
+                },
+              },
             },
             required: [
               'name',
@@ -130,6 +156,8 @@ async function startServer() {
               'relatedProblems',
               'memoryTrick',
               'solutions',
+              'cSolutions',
+              'cppSolutions',
             ],
           },
         },
@@ -146,23 +174,28 @@ async function startServer() {
         ? parsed.patternId
         : 'hashing';
 
-      const safeSolutions = Array.isArray(parsed.solutions)
-        ? parsed.solutions
-            .filter(
-              (s: unknown): s is { title: string; complexity: string; code: string } =>
-                Boolean(
-                  s &&
-                    typeof s === 'object' &&
-                    typeof (s as { code?: unknown }).code === 'string' &&
-                    (s as { code: string }).code.trim().length > 0,
-                ),
-            )
-            .map((s: { title?: string; complexity?: string; code: string }, idx: number) => ({
-              title: s.title?.trim() || `Way ${idx + 1}: Python 3`,
-              complexity: s.complexity?.trim() || parsed.targetComplexity || 'Time O(n) · Space O(n)',
-              code: s.code,
-            }))
-        : [];
+      const sanitizeSolutions = (rawList: unknown, fallbackPrefix: string) =>
+        Array.isArray(rawList)
+          ? rawList
+              .filter(
+                (s: unknown): s is { title: string; complexity: string; code: string } =>
+                  Boolean(
+                    s &&
+                      typeof s === 'object' &&
+                      typeof (s as { code?: unknown }).code === 'string' &&
+                      (s as { code: string }).code.trim().length > 0,
+                  ),
+              )
+              .map((s: { title?: string; complexity?: string; code: string }, idx: number) => ({
+                title: s.title?.trim() || `Way ${idx + 1}: ${fallbackPrefix}`,
+                complexity: s.complexity?.trim() || parsed.targetComplexity || 'Time O(n) · Space O(n)',
+                code: s.code,
+              }))
+          : [];
+
+      const safeSolutions = sanitizeSolutions(parsed.solutions, 'Python 3');
+      const safeCSolutions = sanitizeSolutions(parsed.cSolutions, 'C (C99)');
+      const safeCppSolutions = sanitizeSolutions(parsed.cppSolutions, 'C++17');
 
       res.json({
         note: {
@@ -180,6 +213,8 @@ async function startServer() {
           memoryTrick: parsed.memoryTrick || '',
           solution: safeSolutions[0]?.code || '',
           solutions: safeSolutions,
+          cSolutions: safeCSolutions,
+          cppSolutions: safeCppSolutions,
         },
       });
     } catch (err: unknown) {
@@ -189,12 +224,14 @@ async function startServer() {
   });
 
   app.post('/api/review', async (req: Request, res: Response) => {
-    const { problem, pattern, targetComplexity, code } = req.body ?? {};
+    const { problem, pattern, targetComplexity, code, language } = req.body ?? {};
     const codeText = typeof code === 'string' ? code.trim() : '';
     const problemName = typeof problem === 'string' ? problem.trim() : '';
+    const langLabel =
+      language === 'c' ? 'C' : language === 'cpp' ? 'C++' : 'Python';
 
     if (!problemName || !codeText) {
-      res.status(400).json({ error: 'Please paste your Python solution before requesting a review.' });
+      res.status(400).json({ error: `Please paste your ${langLabel} solution before requesting a review.` });
       return;
     }
 
@@ -210,12 +247,12 @@ async function startServer() {
       const interaction = await ai.interactions.create({
         model: 'gemini-4-hydrogen',
         input:
-          `Problem: ${problemName}\nExpected Pattern: ${pattern ?? ''}\nTarget Complexity: ${targetComplexity ?? ''}\n\nStudent Python Solution:\n${codeText}`,
+          `Problem: ${problemName}\nLanguage: ${langLabel}\nExpected Pattern: ${pattern ?? ''}\nTarget Complexity: ${targetComplexity ?? ''}\n\nStudent ${langLabel} Solution:\n${codeText}`,
         store: false,
         system_instruction:
-          'You are a concise Python DSA tutor reviewing a student solution after they solved the problem. ' +
+          `You are a concise ${langLabel} DSA tutor reviewing a student solution after they solved the problem. ` +
           'State the current time and space complexity briefly, give 1-2 sentences of encouraging feedback, ' +
-          'and suggest ONE concrete way to make their Python solution faster, lower-memory, or cleaner/more Pythonic.',
+          `and suggest ONE concrete way to make their ${langLabel} solution faster, lower-memory, or cleaner/easier to read.`,
         response_format: {
           type: 'text',
           mime_type: 'application/json',

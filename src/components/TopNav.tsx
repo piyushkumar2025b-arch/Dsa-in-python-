@@ -16,7 +16,7 @@ export function TopNav({
   const navItems: { id: AppView; label: string }[] = [
     { id: 'study', label: 'Study Desk' },
     { id: 'patterns', label: 'Patterns' },
-    { id: 'toolkit', label: 'Python Syntax' },
+    { id: 'toolkit', label: 'Syntax Guide' },
     {
       id: 'review',
       label: dueCount > 0 ? `Review Queue (${dueCount})` : 'Review Queue',

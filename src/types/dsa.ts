@@ -20,6 +20,8 @@ export type TopicName =
 
 export type DifficultyTier = 'Easy' | 'Medium' | 'Hard';
 
+export type CodeLanguage = 'python' | 'c' | 'cpp';
+
 export interface SolutionApproach {
   title: string;
   complexity: string;
@@ -42,10 +44,15 @@ export interface ProblemNote {
   memoryTrick: string;
   solution: string;
   solutions?: SolutionApproach[];
+  cSolutions?: SolutionApproach[];
+  cppSolutions?: SolutionApproach[];
   isCustom?: boolean;
 }
 
-export type RawProblemNote = Omit<ProblemNote, 'solution' | 'solutions'>;
+export type RawProblemNote = Omit<
+  ProblemNote,
+  'solution' | 'solutions' | 'cSolutions' | 'cppSolutions'
+>;
 
 export interface ProblemProgress {
   solved: boolean;
@@ -77,12 +84,21 @@ export interface PythonToolEntry {
   snippet: string;
 }
 
+export interface LanguageSyntaxDetail {
+  summary: string;
+  syntaxPoints: string[];
+  gotcha: string;
+  code: string;
+}
+
 export interface TopicSyntaxNote {
   topic: TopicName;
   summary: string;
   syntaxPoints: string[];
   gotcha: string;
   code: string;
+  c?: LanguageSyntaxDetail;
+  cpp?: LanguageSyntaxDetail;
 }
 
 export type AppView = 'study' | 'patterns' | 'toolkit' | 'review';

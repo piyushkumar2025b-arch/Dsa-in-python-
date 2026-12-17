@@ -77,10 +77,10 @@ export function CustomProblemModal({
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="custom-problem-title" className="font-display text-lg font-semibold text-slate-900">
-              Build Python Study Notes
+              Build Multi-Language Study Notes
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Generates pattern, 3 progressive hints, Python tools, complexity, and a commented Python solution.
+              Generates pattern, 3 hints, complexity, and commented Python 3, C, and C++ solutions.
             </p>
           </div>
           <button

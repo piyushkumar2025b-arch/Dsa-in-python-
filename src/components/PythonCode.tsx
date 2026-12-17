@@ -1,17 +1,19 @@
 import { useMemo } from 'react';
+import type { CodeLanguage } from '../types/dsa';
 import {
   splitTokensByLine,
-  tokenizePython,
-  type PythonTokenType,
+  tokenizeCode,
+  type CodeTokenType,
 } from '../utils/pythonHighlight';
 
-interface PythonCodeProps {
+interface CodeBlockProps {
   code: string;
+  language?: CodeLanguage;
   showLineNumbers?: boolean;
   className?: string;
 }
 
-const TOKEN_CLASS: Record<PythonTokenType, string> = {
+const TOKEN_CLASS: Record<CodeTokenType, string> = {
   keyword: 'text-violet-300 font-medium',
   builtin: 'text-cyan-300',
   constant: 'text-amber-300',
@@ -25,12 +27,16 @@ const TOKEN_CLASS: Record<PythonTokenType, string> = {
   plain: 'text-slate-100',
 };
 
-export function PythonCode({
+export function CodeBlock({
   code,
+  language = 'python',
   showLineNumbers = true,
   className = '',
-}: PythonCodeProps) {
-  const lines = useMemo(() => splitTokensByLine(tokenizePython(code)), [code]);
+}: CodeBlockProps) {
+  const lines = useMemo(
+    () => splitTokensByLine(tokenizeCode(code, language)),
+    [code, language],
+  );
 
   return (
     <pre
@@ -59,4 +65,8 @@ export function PythonCode({
       </code>
     </pre>
   );
+}
+
+export function PythonCode(props: Omit<CodeBlockProps, 'language'> & { language?: CodeLanguage }) {
+  return <CodeBlock {...props} />;
 }

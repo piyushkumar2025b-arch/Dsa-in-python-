@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, Search, X } from 'lucide-react';
 import { PATTERN_GUIDES, TOPIC_ORDER } from '../data/pythonToolkit';
-import type { ProblemNote, ProblemProgress } from '../types/dsa';
+import type { DifficultyTier, ProblemNote, ProblemProgress } from '../types/dsa';
 import { filterProblems } from '../utils/studyLogic';
 
 interface ProblemSidebarProps {
@@ -24,11 +24,12 @@ export function ProblemSidebar({
   const [query, setQuery] = useState('');
   const [groupBy, setGroupBy] = useState<'topic' | 'pattern'>('topic');
   const [statusFilter, setStatusFilter] = useState<'all' | 'todo' | 'solved'>('all');
+  const [difficultyFilter, setDifficultyFilter] = useState<'all' | DifficultyTier>('all');
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
   const filtered = useMemo(
-    () => filterProblems(problems, query, statusFilter, progressMap),
-    [problems, query, statusFilter, progressMap],
+    () => filterProblems(problems, query, statusFilter, progressMap, difficultyFilter),
+    [problems, query, statusFilter, progressMap, difficultyFilter],
   );
 
   const groupedSections = useMemo(() => {
@@ -89,6 +90,22 @@ export function ProblemSidebar({
     }));
   };
 
+  const areAllCollapsed =
+    groupedSections.length > 0 &&
+    groupedSections.every((section) => Boolean(collapsedGroups[section.key]));
+
+  const handleToggleAllGroups = () => {
+    if (areAllCollapsed) {
+      setCollapsedGroups({});
+    } else {
+      const next: Record<string, boolean> = {};
+      for (const section of groupedSections) {
+        next[section.key] = true;
+      }
+      setCollapsedGroups(next);
+    }
+  };
+
   const dailyPct = Math.min(100, Math.round((solvedTodayCount / 2) * 100));
 
   return (
@@ -97,7 +114,7 @@ export function ProblemSidebar({
       className="w-full lg:w-80 shrink-0 bg-white border border-slate-200 rounded-xl flex flex-col lg:max-h-[calc(100vh-7.5rem)] overflow-hidden"
     >
       {/* Daily & overall progress summary */}
-      <div className="p-4 border-b border-slate-200 space-y-3">
+      <div className="p-4 border-b border-slate-200 space-y-2.5">
         <div className="flex items-center justify-between text-xs text-slate-600 tabular-nums">
           <span>
             <strong className="font-semibold text-slate-900">{solvedTodayCount} / 2</strong> today
@@ -117,7 +134,7 @@ export function ProblemSidebar({
         {/* Search input */}
         <div className="relative">
           <label htmlFor="problem-search" className="sr-only">
-            Search problems, patterns, or Python tools
+            Search problems, patterns, or tools
           </label>
           <Search
             className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -144,7 +161,7 @@ export function ProblemSidebar({
         </div>
 
         {/* Group by + Status segmented controls */}
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-1.5">
           <div
             role="group"
             aria-label="Group problems by"
@@ -153,7 +170,7 @@ export function ProblemSidebar({
             <button
               type="button"
               onClick={() => setGroupBy('topic')}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`px-2 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 groupBy === 'topic'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -164,7 +181,7 @@ export function ProblemSidebar({
             <button
               type="button"
               onClick={() => setGroupBy('pattern')}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`px-2 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 groupBy === 'pattern'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -194,6 +211,47 @@ export function ProblemSidebar({
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Difficulty quick-filter + Expand/Collapse All */}
+        <div className="flex items-center justify-between gap-2">
+          <div
+            role="group"
+            aria-label="Filter by difficulty"
+            className="flex items-center p-0.5 bg-slate-100 rounded-lg"
+          >
+            {(
+              [
+                { value: 'all', label: 'All' },
+                { value: 'Easy', label: 'Easy' },
+                { value: 'Medium', label: 'Med' },
+                { value: 'Hard', label: 'Hard' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setDifficultyFilter(opt.value)}
+                className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
+                  difficultyFilter === opt.value
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          {!query.trim() && groupedSections.length > 0 && (
+            <button
+              type="button"
+              onClick={handleToggleAllGroups}
+              className="text-[11px] font-medium text-slate-600 hover:text-slate-900 hover:underline whitespace-nowrap shrink-0"
+            >
+              {areAllCollapsed ? 'Expand all' : 'Collapse all'}
+            </button>
+          )}
         </div>
       </div>
 
