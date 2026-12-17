@@ -7,6 +7,7 @@ import {
   countSolvedToday,
   createEmptyProgress,
   filterProblems,
+  formatSolvedDigest,
   formatStudyNoteAsText,
   formatTimerSeconds,
   getAdjacentProblems,
@@ -202,5 +203,35 @@ test('analyzeSolutionEfficiency detects nested loops and suggests optimal target
   const result = analyzeSolutionEfficiency(twoSum, brutePy, 'python');
   assert.match(result.currentComplexity, /O\(n²\)/);
   assert.match(result.efficiencyTip, /Hash Map|O\(n\)/i);
+});
+
+test('starred filter, mastered queue, and formatSolvedDigest work cleanly', () => {
+  const twoSum = CORE_PROBLEMS.find((p) => p.id === 'two-sum')!;
+  const progress = {
+    [twoSum.id]: {
+      ...createEmptyProgress(),
+      solved: true,
+      starred: true,
+      solvedAt: '2026-12-01T10:00:00.000Z',
+      userOneLiner: 'Complement hash map in O(n)',
+      lastTip: 'Single pass avoids duplicate index checks.',
+      reviews: { day1: true, day3: true, day7: true },
+    },
+  };
+
+  const starredOnly = filterProblems(CORE_PROBLEMS, '', 'starred', progress);
+  assert.equal(starredOnly.length, 1);
+  assert.equal(starredOnly[0].id, 'two-sum');
+
+  const { dueNow, upcoming, mastered } = getDueReviews(CORE_PROBLEMS, progress);
+  assert.equal(dueNow.length, 0);
+  assert.equal(upcoming.length, 0);
+  assert.equal(mastered.length, 1);
+  assert.equal(mastered[0].id, 'two-sum');
+
+  const digest = formatSolvedDigest(CORE_PROBLEMS, progress);
+  assert.ok(digest.includes('## Two Sum'));
+  assert.ok(digest.includes('My Note: Complement hash map in O(n)'));
+  assert.ok(digest.includes('Efficiency Tip: Single pass avoids duplicate index checks.'));
 });
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, Search, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Search, Star, X } from 'lucide-react';
 import { PATTERN_GUIDES, TOPIC_ORDER } from '../data/pythonToolkit';
 import type { DifficultyTier, ProblemNote, ProblemProgress } from '../types/dsa';
 import { filterProblems } from '../utils/studyLogic';
@@ -23,7 +23,7 @@ export function ProblemSidebar({
 }: ProblemSidebarProps) {
   const [query, setQuery] = useState('');
   const [groupBy, setGroupBy] = useState<'topic' | 'pattern'>('topic');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'todo' | 'solved'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'todo' | 'solved' | 'starred'>('all');
   const [difficultyFilter, setDifficultyFilter] = useState<'all' | DifficultyTier>('all');
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
@@ -160,8 +160,8 @@ export function ProblemSidebar({
           )}
         </div>
 
-        {/* Group by + Status segmented controls */}
-        <div className="flex items-center justify-between gap-1.5">
+        {/* Group by + Expand/Collapse All */}
+        <div className="flex items-center justify-between gap-2">
           <div
             role="group"
             aria-label="Group problems by"
@@ -170,7 +170,7 @@ export function ProblemSidebar({
             <button
               type="button"
               onClick={() => setGroupBy('topic')}
-              className={`px-2 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 groupBy === 'topic'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -181,7 +181,7 @@ export function ProblemSidebar({
             <button
               type="button"
               onClick={() => setGroupBy('pattern')}
-              className={`px-2 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 groupBy === 'pattern'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -189,58 +189,6 @@ export function ProblemSidebar({
             >
               Patterns
             </button>
-          </div>
-
-          <div
-            role="group"
-            aria-label="Filter by status"
-            className="flex items-center p-0.5 bg-slate-100 rounded-lg"
-          >
-            {(['all', 'todo', 'solved'] as const).map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => setStatusFilter(status)}
-                className={`px-2 py-1 text-xs font-medium rounded-md capitalize transition-colors whitespace-nowrap ${
-                  statusFilter === status
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {status}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Difficulty quick-filter + Expand/Collapse All */}
-        <div className="flex items-center justify-between gap-2">
-          <div
-            role="group"
-            aria-label="Filter by difficulty"
-            className="flex items-center p-0.5 bg-slate-100 rounded-lg"
-          >
-            {(
-              [
-                { value: 'all', label: 'All' },
-                { value: 'Easy', label: 'Easy' },
-                { value: 'Medium', label: 'Med' },
-                { value: 'Hard', label: 'Hard' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setDifficultyFilter(opt.value)}
-                className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
-                  difficultyFilter === opt.value
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
           </div>
 
           {!query.trim() && groupedSections.length > 0 && (
@@ -252,6 +200,57 @@ export function ProblemSidebar({
               {areAllCollapsed ? 'Expand all' : 'Collapse all'}
             </button>
           )}
+        </div>
+
+        {/* Status filter (All | Todo | Solved | Starred) */}
+        <div
+          role="group"
+          aria-label="Filter by status"
+          className="grid grid-cols-4 gap-0.5 p-0.5 bg-slate-100 rounded-lg"
+        >
+          {(['all', 'todo', 'solved', 'starred'] as const).map((status) => (
+            <button
+              key={status}
+              type="button"
+              onClick={() => setStatusFilter(status)}
+              className={`px-2 py-1 text-[11px] font-medium rounded-md capitalize transition-colors whitespace-nowrap ${
+                statusFilter === status
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {status}
+            </button>
+          ))}
+        </div>
+
+        {/* Difficulty quick-filter */}
+        <div
+          role="group"
+          aria-label="Filter by difficulty"
+          className="grid grid-cols-4 gap-0.5 p-0.5 bg-slate-100 rounded-lg"
+        >
+          {(
+            [
+              { value: 'all', label: 'All Levels' },
+              { value: 'Easy', label: 'Easy' },
+              { value: 'Medium', label: 'Medium' },
+              { value: 'Hard', label: 'Hard' },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setDifficultyFilter(opt.value)}
+              className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
+                difficultyFilter === opt.value
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -305,6 +304,7 @@ export function ProblemSidebar({
                     {section.items.map((item) => {
                       const isSelected = item.id === selectedId;
                       const isSolved = Boolean(progressMap[item.id]?.solved);
+                      const isStarred = Boolean(progressMap[item.id]?.starred);
                       return (
                         <li key={item.id}>
                           <button
@@ -317,7 +317,7 @@ export function ProblemSidebar({
                             }`}
                           >
                             <span className="truncate">{item.name}</span>
-                            <span className="flex items-center gap-2 shrink-0">
+                            <span className="flex items-center gap-1.5 shrink-0">
                               <span
                                 className={`text-[11px] tabular-nums ${
                                   item.difficulty === 'Easy'
@@ -329,6 +329,12 @@ export function ProblemSidebar({
                               >
                                 {item.difficulty}
                               </span>
+                              {isStarred && (
+                                <Star
+                                  className="w-3.5 h-3.5 fill-amber-400 text-amber-500 shrink-0"
+                                  aria-label="Starred"
+                                />
+                              )}
                               {isSolved && (
                                 <Check
                                   className="w-4 h-4 text-emerald-600 shrink-0"

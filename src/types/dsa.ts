@@ -59,8 +59,10 @@ export type RawProblemNote = Omit<
 export interface ProblemProgress {
   solved: boolean;
   solvedAt: string | null; // ISO date string
+  starred?: boolean;
   userOneLiner: string;
   userSolution: string;
+  userSolutionLanguage?: CodeLanguage;
   lastTip: string | null;
   lastReviewCurrentComplexity: string | null;
   reviews: {

@@ -19,6 +19,7 @@ interface PostSolvePanelProps {
     feedback: string,
     currentComplexity: string,
     tip: string,
+    language?: CodeLanguage,
   ) => void;
 }
 
@@ -39,7 +40,9 @@ export function PostSolvePanel({
   const [oneLiner, setOneLiner] = useState(progress.userOneLiner);
   const [savedNotice, setSavedNotice] = useState(false);
 
-  const [reviewLanguage, setReviewLanguage] = useState<CodeLanguage>(codeLanguage);
+  const [reviewLanguage, setReviewLanguage] = useState<CodeLanguage>(
+    progress.userSolutionLanguage ?? codeLanguage,
+  );
   const [code, setCode] = useState(progress.userSolution);
   const [isEditingCode, setIsEditingCode] = useState(!progress.userSolution.trim());
   const [copiedUserCode, setCopiedUserCode] = useState(false);
@@ -49,8 +52,8 @@ export function PostSolvePanel({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setReviewLanguage(codeLanguage);
-  }, [codeLanguage]);
+    setReviewLanguage(progress.userSolutionLanguage ?? codeLanguage);
+  }, [codeLanguage, progress.userSolutionLanguage]);
 
   useEffect(() => {
     setOneLiner(progress.userOneLiner);
@@ -84,6 +87,7 @@ export function PostSolvePanel({
       localTip.feedback,
       localTip.currentComplexity,
       localTip.efficiencyTip,
+      reviewLanguage,
     );
     setIsEditingCode(false);
     setSavedCodeNotice(true);
@@ -132,6 +136,7 @@ export function PostSolvePanel({
           localTip.feedback,
           localTip.currentComplexity,
           localTip.efficiencyTip,
+          reviewLanguage,
         );
         setIsEditingCode(false);
         return;
@@ -143,6 +148,7 @@ export function PostSolvePanel({
         data.feedback,
         data.currentComplexity,
         data.efficiencyTip,
+        reviewLanguage,
       );
       setIsEditingCode(false);
     } catch {
@@ -153,6 +159,7 @@ export function PostSolvePanel({
         localTip.feedback,
         localTip.currentComplexity,
         localTip.efficiencyTip,
+        reviewLanguage,
       );
       setIsEditingCode(false);
     } finally {

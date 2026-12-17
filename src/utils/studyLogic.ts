@@ -9,8 +9,10 @@ import type {
 export const DEFAULT_PROGRESS: ProblemProgress = {
   solved: false,
   solvedAt: null,
+  starred: false,
   userOneLiner: '',
   userSolution: '',
+  userSolutionLanguage: 'python',
   lastTip: null,
   lastReviewCurrentComplexity: null,
   reviews: {
@@ -37,15 +39,18 @@ export function formatTimerSeconds(totalSeconds: number): string {
 export function filterProblems(
   problems: ProblemNote[],
   query: string,
-  statusFilter: 'all' | 'todo' | 'solved',
+  statusFilter: 'all' | 'todo' | 'solved' | 'starred',
   progressMap: Record<string, ProblemProgress>,
   difficultyFilter: 'all' | DifficultyTier = 'all',
 ): ProblemNote[] {
   const q = query.trim().toLowerCase();
   return problems.filter((p) => {
-    const isSolved = Boolean(progressMap[p.id]?.solved);
+    const entry = progressMap[p.id];
+    const isSolved = Boolean(entry?.solved);
+    const isStarred = Boolean(entry?.starred);
     if (statusFilter === 'todo' && isSolved) return false;
     if (statusFilter === 'solved' && !isSolved) return false;
+    if (statusFilter === 'starred' && !isStarred) return false;
     if (difficultyFilter !== 'all' && p.difficulty !== difficultyFilter) return false;
 
     if (!q) return true;
@@ -123,16 +128,20 @@ export function getDueReviews(
   problems: ProblemNote[],
   progressMap: Record<string, ProblemProgress>,
   now: Date = new Date(),
-): { dueNow: DueReviewItem[]; upcoming: DueReviewItem[] } {
+): { dueNow: DueReviewItem[]; upcoming: DueReviewItem[]; mastered: ProblemNote[] } {
   const dueNow: DueReviewItem[] = [];
   const upcoming: DueReviewItem[] = [];
+  const mastered: ProblemNote[] = [];
 
   for (const problem of problems) {
     const progress = progressMap[problem.id];
     if (!progress || !progress.solved || !progress.solvedAt) continue;
 
     const nextStage = getNextPendingReviewStage(progress);
-    if (!nextStage) continue;
+    if (!nextStage) {
+      mastered.push(problem);
+      continue;
+    }
 
     const daysSinceSolved = getDaysSince(progress.solvedAt, now);
     const item: DueReviewItem = {
@@ -150,7 +159,34 @@ export function getDueReviews(
     }
   }
 
-  return { dueNow, upcoming };
+  return { dueNow, upcoming, mastered };
+}
+
+export function formatSolvedDigest(
+  problems: ProblemNote[],
+  progressMap: Record<string, ProblemProgress>,
+): string {
+  const solved = problems.filter((p) => progressMap[p.id]?.solved);
+  if (solved.length === 0) return '';
+
+  return solved
+    .map((p) => {
+      const prog = progressMap[p.id];
+      const parts = [
+        `## ${p.name} (${p.topic} · ${p.difficulty})`,
+        `Pattern: ${p.pattern} | Target: ${p.targetComplexity}`,
+      ];
+      if (prog?.userOneLiner?.trim()) {
+        parts.push(`My Note: ${prog.userOneLiner.trim()}`);
+      } else {
+        parts.push(`Memory Trick: ${p.memoryTrick}`);
+      }
+      if (prog?.lastTip?.trim()) {
+        parts.push(`Efficiency Tip: ${prog.lastTip.trim()}`);
+      }
+      return parts.join('\n');
+    })
+    .join('\n\n');
 }
 
 export function slugifyProblemName(name: string): string {

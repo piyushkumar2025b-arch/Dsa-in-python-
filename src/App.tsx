@@ -159,6 +159,20 @@ export default function App() {
     });
   };
 
+  const handleToggleStarred = () => {
+    const id = activeProblem.id;
+    setProgressMap((prev) => {
+      const current = prev[id] ?? createEmptyProgress();
+      return {
+        ...prev,
+        [id]: {
+          ...current,
+          starred: !current.starred,
+        },
+      };
+    });
+  };
+
   const handleSaveOneLiner = (text: string) => {
     const id = activeProblem.id;
     setProgressMap((prev) => {
@@ -194,6 +208,7 @@ export default function App() {
     _feedback: string,
     currentComplexity: string,
     tip: string,
+    language?: CodeLanguage,
   ) => {
     const id = activeProblem.id;
     setProgressMap((prev) => {
@@ -203,12 +218,45 @@ export default function App() {
         [id]: {
           ...current,
           userSolution: code,
+          userSolutionLanguage: language ?? current.userSolutionLanguage ?? 'python',
           lastReviewCurrentComplexity: currentComplexity,
           lastTip: tip,
         },
       };
     });
   };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.isContentEditable;
+
+      if (e.key === '/' && !isEditable && !customModalOpen) {
+        e.preventDefault();
+        setActiveView('study');
+        window.setTimeout(() => {
+          document.getElementById('problem-search')?.focus();
+        }, 0);
+        return;
+      }
+
+      if (activeView === 'study' && !isEditable && !customModalOpen && e.altKey) {
+        if (e.key === 'ArrowLeft' && adjacent.prev) {
+          e.preventDefault();
+          handleSelectProblem(adjacent.prev.id);
+        } else if (e.key === 'ArrowRight' && adjacent.next) {
+          e.preventDefault();
+          handleSelectProblem(adjacent.next.id);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeView, adjacent.next, adjacent.prev, customModalOpen]);
 
   const handleCustomProblemCreated = (note: ProblemNote) => {
     setCustomProblems((prev) => [note, ...prev]);
@@ -280,6 +328,7 @@ export default function App() {
                 nextUnsolved={adjacent.nextUnsolved}
                 onChangeLanguage={setCodeLanguage}
                 onToggleSolved={handleToggleSolved}
+                onToggleStarred={handleToggleStarred}
                 onSelectRelated={handleSelectRelated}
                 onSelectProblemId={handleSelectProblem}
                 onOpenTopicSyntax={(topic) => {

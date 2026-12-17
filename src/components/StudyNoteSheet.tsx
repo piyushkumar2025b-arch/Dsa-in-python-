@@ -12,6 +12,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Star,
   WrapText,
 } from 'lucide-react';
 import { TOPIC_SYNTAX_MAP } from '../data/topicSyntax';
@@ -40,6 +41,7 @@ interface StudyNoteSheetProps {
   nextUnsolved?: ProblemNavRef | null;
   onChangeLanguage: (lang: CodeLanguage) => void;
   onToggleSolved: () => void;
+  onToggleStarred?: () => void;
   onSelectRelated: (problemName: string) => void;
   onSelectProblemId?: (id: string) => void;
   onOpenTopicSyntax?: (topic: string) => void;
@@ -87,6 +89,7 @@ export function StudyNoteSheet({
   nextUnsolved,
   onChangeLanguage,
   onToggleSolved,
+  onToggleStarred,
   onSelectRelated,
   onSelectProblemId,
   onOpenTopicSyntax,
@@ -329,6 +332,25 @@ export function StudyNoteSheet({
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
           </div>
+
+          {onToggleStarred && (
+            <button
+              type="button"
+              onClick={onToggleStarred}
+              aria-pressed={Boolean(progress.starred)}
+              aria-label={progress.starred ? 'Remove bookmark' : 'Bookmark problem'}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap min-h-[40px] ${
+                progress.starred
+                  ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              <Star
+                className={`w-3.5 h-3.5 ${progress.starred ? 'fill-amber-500 text-amber-500' : ''}`}
+              />
+              {progress.starred ? 'Starred' : 'Star'}
+            </button>
+          )}
 
           <button
             type="button"
@@ -638,6 +660,19 @@ export function StudyNoteSheet({
                 );
               })}
             </div>
+
+            {approaches.length > 1 && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 px-0.5 tabular-nums">
+                {approaches.map((approach, idx) => (
+                  <span
+                    key={`cmp-${approach.title}`}
+                    className={idx === activeApproachIdx ? 'font-semibold text-slate-800' : ''}
+                  >
+                    {approach.title.split(':')[0]}: {approach.complexity}
+                  </span>
+                ))}
+              </div>
+            )}
 
             {/* High-contrast syntax-highlighted multi-language code frame */}
             <div className="bg-[#0B1120] border border-slate-800 rounded-xl overflow-hidden">
