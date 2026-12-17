@@ -28,6 +28,14 @@ test('catalog contains all 149 problems across 18 topics with valid patterns', (
     assert.equal(p.hints.length, 3, `${p.name} should have 3 hints`);
     assert.ok(p.commonMistakes.length >= 2, `${p.name} should have >=2 mistakes`);
     assert.ok(p.relatedProblems.length >= 2, `${p.name} should have >=2 related problems`);
+    assert.ok(
+      p.simpleDescription && p.simpleDescription.trim().length >= 30,
+      `${p.name} should have a detailed simpleDescription`,
+    );
+    assert.ok(
+      Array.isArray(p.easySteps) && p.easySteps.length >= 3,
+      `${p.name} should have at least 3 easySteps`,
+    );
     assert.ok(p.solution && p.solution.trim().length > 15, `${p.name} should have a Python solution`);
     assert.ok(p.solution.includes('#'), `${p.name} solution should include inline # comments`);
     assert.ok(
@@ -156,6 +164,8 @@ test('getNoteSolutions, sortSolutionsByPreference, and formatStudyNoteAsText han
 
   const txtC = formatStudyNoteAsText(twoSum, 'c');
   assert.ok(txtC.includes('PROBLEM: Two Sum'));
+  assert.ok(txtC.includes('SIMPLE DESCRIPTION:'));
+  assert.ok(txtC.includes('STEPS TO SOLVE:'));
   assert.ok(txtC.includes('C (C99) SOLUTIONS:'));
   assert.ok(txtC.includes('ONE-LINE MEMORY TRICK:'));
   assert.equal(slugifyProblemName('Longest Common Subsequence!'), 'longest-common-subsequence');

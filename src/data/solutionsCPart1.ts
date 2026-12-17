@@ -35,7 +35,7 @@ bool containsDuplicate(int* nums, int numsSize) {
     qsort(nums, numsSize, sizeof(int), cmpInt); // equal values become adjacent
     for (int i = 1; i < numsSize; i++) {
         if (nums[i] == nums[i - 1]) { // adjacent match means duplicate
-            return true;
+            return true;  // all checks passed — return true
         }
     }
     return false;
@@ -71,7 +71,7 @@ bool isAnagram(const char* s, const char* t) {
 #include <string.h>
 
 static int cmpChar(const void* a, const void* b) {
-    return (*(const char*)a) - (*(const char*)b);
+    return (*(const char*)a) - (*(const char*)b);  // return final computed answer
 }
 
 bool isAnagram(const char* s, const char* t) {
@@ -81,7 +81,7 @@ bool isAnagram(const char* s, const char* t) {
     char* b = malloc(n + 1);
     strcpy(a, s);
     strcpy(b, t);
-    qsort(a, n, sizeof(char), cmpChar);
+    qsort(a, n, sizeof(char), cmpChar);  // sort elements so duplicates or bounds sit in order
     qsort(b, n, sizeof(char), cmpChar);
     bool same = strcmp(a, b) == 0; // sorted anagrams are identical
     free(a);
@@ -100,12 +100,12 @@ bool isAnagram(const char* s, const char* t) {
 int* twoSum(int* nums, int numsSize, int target, int* returnSize) {
     int* res = malloc(2 * sizeof(int)); // allocate 2-element result
     *returnSize = 2;
-    for (int i = 0; i < numsSize; i++) {
+    for (int i = 0; i < numsSize; i++) {  // scan through each element one step at a time
         for (int j = i + 1; j < numsSize; j++) {
             if (nums[i] + nums[j] == target) { // found valid pair
                 res[0] = i;
                 res[1] = j;
-                return res;
+                return res;  // return final computed answer
             }
         }
     }
@@ -161,7 +161,7 @@ int* twoSum(int* nums, int numsSize, int target, int* returnSize) {
 typedef struct { char* sorted; char* orig; } WordKey;
 
 static int cmpChar(const void* a, const void* b) {
-    return (*(const char*)a) - (*(const char*)b);
+    return (*(const char*)a) - (*(const char*)b);  // return final computed answer
 }
 static int cmpEntry(const void* a, const void* b) {
     return strcmp(((const WordKey*)a)->sorted, ((const WordKey*)b)->sorted);
@@ -206,9 +206,9 @@ static int cmpSig(const void* a, const void* b) {
 }
 
 char*** groupAnagrams(char** strs, int n, int* retSize, int** retCols) {
-    SigItem* items = malloc(n * sizeof(SigItem));
+    SigItem* items = malloc(n * sizeof(SigItem));  // allocate dynamic array storage on the heap
     for (int i = 0; i < n; i++) {
-        int cnt[26] = {0};
+        int cnt[26] = {0};  // initialize counts or DP table with starting zeros
         for (int j = 0; strs[i][j]; j++) cnt[strs[i][j] - 'a']++;
         for (int c = 0; c < 26; c++) items[i].sig[c] = (char)('0' + cnt[c]); // compact key
         items[i].sig[26] = '\\0';
@@ -272,7 +272,7 @@ int* topKFrequent(int* nums, int n, int k, int* returnSize) {
 
 int* topKFrequent(int* nums, int n, int k, int* returnSize) {
     int minV = nums[0], maxV = nums[0];
-    for (int i = 1; i < n; i++) {
+    for (int i = 1; i < n; i++) {  // scan through each element one step at a time
         if (nums[i] < minV) minV = nums[i];
         if (nums[i] > maxV) maxV = nums[i];
     }
@@ -302,7 +302,7 @@ int* topKFrequent(int* nums, int n, int k, int* returnSize) {
       code: `#include <stdlib.h>
 
 int* productExceptSelf(int* nums, int n, int* returnSize) {
-    int* left = malloc(n * sizeof(int));
+    int* left = malloc(n * sizeof(int));  // allocate dynamic array storage on the heap
     int* right = malloc(n * sizeof(int));
     int* res = malloc(n * sizeof(int));
     left[0] = 1;
@@ -328,7 +328,7 @@ int* productExceptSelf(int* nums, int n, int* returnSize) {
       code: `#include <stdlib.h>
 
 int* productExceptSelf(int* nums, int n, int* returnSize) {
-    int* res = malloc(n * sizeof(int));
+    int* res = malloc(n * sizeof(int));  // allocate dynamic array storage on the heap
     int prefix = 1;
     for (int i = 0; i < n; i++) {
         res[i] = prefix;      // store left product directly in result
@@ -340,7 +340,7 @@ int* productExceptSelf(int* nums, int n, int* returnSize) {
         suffix *= nums[i];
     }
     *returnSize = n;
-    return res;
+    return res;  // return final computed answer
 }`,
     },
   ],
@@ -374,7 +374,7 @@ bool isValidSudoku(char** board, int boardSize, int* boardColSize) {
 
 bool isValidSudoku(char** board, int boardSize, int* boardColSize) {
     int rows[9] = {0}, cols[9] = {0}, boxes[9] = {0};
-    for (int r = 0; r < 9; r++) {
+    for (int r = 0; r < 9; r++) {  // loop through each row or index in sequence
         for (int c = 0; c < 9; c++) {
             if (board[r][c] == '.') continue;
             int bit = 1 << (board[r][c] - '1'); // unique bit per digit
@@ -444,9 +444,9 @@ char** decode(const char* s, int* retSize) {
 char* encodeEscaped(char** strs, int n) {
     int cap = 32;
     for (int i = 0; i < n; i++) cap += 2 * strlen(strs[i]) + 4;
-    char* out = malloc(cap);
+    char* out = malloc(cap);  // allocate dynamic array storage on the heap
     int p = 0;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         for (int j = 0; strs[i][j]; j++) {
             if (strs[i][j] == '/' || strs[i][j] == ':') out[p++] = '/'; // escape symbol
             out[p++] = strs[i][j];
@@ -468,7 +468,7 @@ char* encodeEscaped(char** strs, int n) {
 
 static int cmpInt(const void* a, const void* b) {
     int x = *(const int*)a, y = *(const int*)b;
-    return (x > y) - (x < y);
+    return (x > y) - (x < y);  // return final computed answer
 }
 
 int longestConsecutive(int* nums, int n) {
@@ -491,9 +491,9 @@ int longestConsecutive(int* nums, int n) {
 #include <stdlib.h>
 
 int longestConsecutive(int* nums, int n) {
-    if (n == 0) return 0;
+    if (n == 0) return 0;  // early return once base or match condition is met
     int cap = n * 2 + 7;
-    int* keys = malloc(cap * sizeof(int));
+    int* keys = malloc(cap * sizeof(int));  // allocate dynamic array storage on the heap
     bool* used = calloc(cap, sizeof(bool));
     for (int i = 0; i < n; i++) {
         unsigned int h = (unsigned int)nums[i] * 2654435761u % cap;
@@ -541,7 +541,7 @@ bool isPalindrome(const char* s) {
         if (tolower((unsigned char)s[l]) != tolower((unsigned char)s[r])) {
             return false; // mismatch found
         }
-        l++;
+        l++;  // advance left pointer inward
         r--;
     }
     return true;
@@ -557,7 +557,7 @@ bool isPalindrome(const char* s) {
 
 bool isPalindrome(const char* s) {
     int n = strlen(s), m = 0;
-    char* clean = malloc(n + 1);
+    char* clean = malloc(n + 1);  // allocate dynamic array storage on the heap
     for (int i = 0; i < n; i++) {
         if (isalnum((unsigned char)s[i])) {
             clean[m++] = (char)tolower((unsigned char)s[i]); // keep lowercase alnum
@@ -566,7 +566,7 @@ bool isPalindrome(const char* s) {
     for (int i = 0; i < m / 2; i++) {
         if (clean[i] != clean[m - 1 - i]) { // mirror compare
             free(clean);
-            return false;
+            return false;  // condition failed — return false
         }
     }
     free(clean);
@@ -583,7 +583,7 @@ bool isPalindrome(const char* s) {
 
 int* twoSum(int* numbers, int n, int target, int* returnSize) {
     int l = 0, r = n - 1;
-    int* res = malloc(2 * sizeof(int));
+    int* res = malloc(2 * sizeof(int));  // allocate dynamic array storage on the heap
     *returnSize = 2;
     while (l < r) {
         int sum = numbers[l] + numbers[r];
@@ -604,13 +604,13 @@ int* twoSum(int* numbers, int n, int target, int* returnSize) {
       code: `#include <stdlib.h>
 
 int* twoSum(int* numbers, int n, int target, int* returnSize) {
-    int* res = malloc(2 * sizeof(int));
+    int* res = malloc(2 * sizeof(int));  // allocate dynamic array storage on the heap
     *returnSize = 2;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         int need = target - numbers[i];
         int l = i + 1, r = n - 1; // search only to the right of i
         while (l <= r) {
-            int mid = l + (r - l) / 2;
+            int mid = l + (r - l) / 2;  // pick midpoint safely without integer overflow
             if (numbers[mid] == need) {
                 res[0] = i + 1;
                 res[1] = mid + 1;
@@ -680,12 +680,12 @@ static int cmpInt(const void* a, const void* b) {
 }
 
 int** threeSum(int* nums, int n, int* retSize, int** retCols) {
-    qsort(nums, n, sizeof(int), cmpInt);
+    qsort(nums, n, sizeof(int), cmpInt);  // sort elements so duplicates or bounds sit in order
     int cap = 64, count = 0;
-    int** res = malloc(cap * sizeof(int*));
+    int** res = malloc(cap * sizeof(int*));  // allocate dynamic array storage on the heap
     for (int i = 0; i < n - 2; i++) {
         if (i > 0 && nums[i] == nums[i - 1]) continue;
-        for (int j = i + 1; j < n - 1; j++) {
+        for (int j = i + 1; j < n - 1; j++) {  // scan through each element one step at a time
             if (j > i + 1 && nums[j] == nums[j - 1]) continue;
             int need = -(nums[i] + nums[j]); // exact 3rd value needed
             int l = j + 1, r = n - 1;
@@ -724,7 +724,7 @@ int** threeSum(int* nums, int n, int* retSize, int** retCols) {
         if (height[l] < height[r]) l++; // move shorter wall inward
         else r--;
     }
-    return best;
+    return best;  // return final computed answer
 }`,
     },
     {
@@ -732,7 +732,7 @@ int** threeSum(int* nums, int n, int* retSize, int** retCols) {
       complexity: 'Time O(n²) · Space O(1)',
       code: `int maxArea(int* height, int n) {
     int best = 0;
-    for (int l = 0; l < n; l++) {
+    for (int l = 0; l < n; l++) {  // advance left pointer inward
         for (int r = l + 1; r < n; r++) {
             int h = height[l] < height[r] ? height[l] : height[r]; // shorter wall sets level
             int area = h * (r - l);
@@ -751,11 +751,11 @@ int** threeSum(int* nums, int n, int* retSize, int** retCols) {
       code: `#include <stdlib.h>
 
 int trap(int* height, int n) {
-    if (n == 0) return 0;
+    if (n == 0) return 0;  // early return once base or match condition is met
     int* leftMax = malloc(n * sizeof(int));
-    int* rightMax = malloc(n * sizeof(int));
+    int* rightMax = malloc(n * sizeof(int));  // allocate dynamic array storage on the heap
     leftMax[0] = height[0];
-    for (int i = 1; i < n; i++) {
+    for (int i = 1; i < n; i++) {  // scan through each element one step at a time
         leftMax[i] = height[i] > leftMax[i - 1] ? height[i] : leftMax[i - 1];
     }
     rightMax[n - 1] = height[n - 1];
@@ -814,13 +814,13 @@ int trap(int* height, int n) {
       complexity: 'Time O(n²) · Space O(1)',
       code: `int maxProfit(int* prices, int n) {
     int best = 0;
-    for (int buy = 0; buy < n; buy++) {
+    for (int buy = 0; buy < n; buy++) {  // scan through each element one step at a time
         for (int sell = buy + 1; sell < n; sell++) {
             int profit = prices[sell] - prices[buy]; // sell must happen after buy
             if (profit > best) best = profit;
         }
     }
-    return best;
+    return best;  // return final computed answer
 }`,
     },
   ],
@@ -835,7 +835,7 @@ int lengthOfLongestSubstring(const char* s) {
     int last[256];
     for (int i = 0; i < 256; i++) last[i] = -1; // -1 means unseen
     int l = 0, best = 0;
-    for (int r = 0; s[r] != '\\0'; r++) {
+    for (int r = 0; s[r] != '\\0'; r++) {  // loop through each row or index in sequence
         unsigned char ch = (unsigned char)s[r];
         if (last[ch] >= l) l = last[ch] + 1; // jump left past previous duplicate
         last[ch] = r;
@@ -849,9 +849,9 @@ int lengthOfLongestSubstring(const char* s) {
       title: 'Way 2: Sliding Window With Frequency Array (Easiest)',
       complexity: 'Time O(n) · Space O(1)',
       code: `int lengthOfLongestSubstring(const char* s) {
-    int freq[256] = {0};
+    int freq[256] = {0};  // initialize counts or DP table with starting zeros
     int l = 0, best = 0;
-    for (int r = 0; s[r] != '\\0'; r++) {
+    for (int r = 0; s[r] != '\\0'; r++) {  // loop through each row or index in sequence
         unsigned char ch = (unsigned char)s[r];
         freq[ch]++;
         while (freq[ch] > 1) { // shrink left until duplicate clears
@@ -870,7 +870,7 @@ int lengthOfLongestSubstring(const char* s) {
       title: 'Way 1: Sliding Window With maxFreq (Optimal)',
       complexity: 'Time O(n) · Space O(1)',
       code: `int characterReplacement(const char* s, int k) {
-    int count[26] = {0};
+    int count[26] = {0};  // initialize counts or DP table with starting zeros
     int l = 0, maxFreq = 0, best = 0;
     for (int r = 0; s[r] != '\\0'; r++) {
         int idx = s[r] - 'A';
@@ -889,9 +889,9 @@ int lengthOfLongestSubstring(const char* s) {
       title: 'Way 2: Recompute Window Max Explicitly (Easiest)',
       complexity: 'Time O(26 · n) · Space O(1)',
       code: `int characterReplacement(const char* s, int k) {
-    int count[26] = {0};
+    int count[26] = {0};  // initialize counts or DP table with starting zeros
     int l = 0, best = 0;
-    for (int r = 0; s[r] != '\\0'; r++) {
+    for (int r = 0; s[r] != '\\0'; r++) {  // loop through each row or index in sequence
         count[s[r] - 'A']++;
         while (1) {
             int top = 0;
@@ -916,7 +916,7 @@ int lengthOfLongestSubstring(const char* s) {
 
 static bool sameCounts(const int a[26], const int b[26]) {
     for (int i = 0; i < 26; i++) if (a[i] != b[i]) return false;
-    return true;
+    return true;  // all checks passed — return true
 }
 
 bool checkInclusion(const char* s1, const char* s2) {
@@ -944,9 +944,9 @@ bool checkInclusion(const char* s1, const char* s2) {
 
 bool checkInclusion(const char* s1, const char* s2) {
     int n1 = strlen(s1), n2 = strlen(s2);
-    if (n1 > n2) return false;
+    if (n1 > n2) return false;  // early return once base or match condition is met
     int need[26] = {0}, win[26] = {0};
-    for (int i = 0; i < n1; i++) {
+    for (int i = 0; i < n1; i++) {  // scan through each element one step at a time
         need[s1[i] - 'a']++;
         win[s2[i] - 'a']++;
     }
@@ -962,7 +962,7 @@ bool checkInclusion(const char* s1, const char* s2) {
         if (win[out] == need[out]) matches++;
         else if (win[out] == need[out] - 1) matches--;
     }
-    return matches == 26;
+    return matches == 26;  // return final computed answer
 }`,
     },
   ],
@@ -976,7 +976,7 @@ bool checkInclusion(const char* s1, const char* s2) {
 #include <string.h>
 
 char* minWindow(const char* s, const char* t) {
-    int need[128] = {0}, have[128] = {0};
+    int need[128] = {0}, have[128] = {0};  // initialize counts or DP table with starting zeros
     int required = 0;
     for (int i = 0; t[i]; i++) {
         if (need[(unsigned char)t[i]]++ == 0) required++; // count distinct chars needed
@@ -1011,7 +1011,7 @@ char* minWindow(const char* s, const char* t) {
 #include <string.h>
 
 char* minWindow(const char* s, const char* t) {
-    int need[128] = {0};
+    int need[128] = {0};  // initialize counts or DP table with starting zeros
     int missing = strlen(t);
     for (int i = 0; i < missing; i++) need[(unsigned char)t[i]]++;
     int l = 0, bestStart = 0, bestLen = INT_MAX;
@@ -1043,7 +1043,7 @@ char* minWindow(const char* s, const char* t) {
 
 int* maxSlidingWindow(int* nums, int n, int k, int* returnSize) {
     int outLen = n - k + 1;
-    int* res = malloc(outLen * sizeof(int));
+    int* res = malloc(outLen * sizeof(int));  // allocate dynamic array storage on the heap
     for (int i = 0; i < outLen; i++) {
         int best = nums[i];
         for (int j = i + 1; j < i + k; j++) {
@@ -1052,7 +1052,7 @@ int* maxSlidingWindow(int* nums, int n, int k, int* returnSize) {
         res[i] = best;
     }
     *returnSize = outLen;
-    return res;
+    return res;  // return final computed answer
 }`,
     },
     {
@@ -1090,7 +1090,7 @@ int* maxSlidingWindow(int* nums, int n, int k, int* returnSize) {
 
 bool isValid(const char* s) {
     int n = strlen(s);
-    char* st = malloc(n + 1);
+    char* st = malloc(n + 1);  // allocate dynamic array storage on the heap
     int top = 0;
     for (int i = 0; i < n; i++) {
         char c = s[i];
@@ -1149,11 +1149,11 @@ typedef struct {
 } MinStack;
 
 MinStack* minStackCreate(void) {
-    MinStack* obj = malloc(sizeof(MinStack));
-    obj->vals = malloc(30000 * sizeof(int));
+    MinStack* obj = malloc(sizeof(MinStack));  // allocate dynamic array storage on the heap
+    obj->vals = malloc(30000 * sizeof(int));  // allocate dynamic array storage on the heap
     obj->mins = malloc(30000 * sizeof(int)); // mins[i] = min of vals[0..i]
     obj->top = 0;
-    return obj;
+    return obj;  // return final computed answer
 }
 
 void minStackPush(MinStack* obj, int val) {
@@ -1183,13 +1183,13 @@ typedef struct StackNode {
 typedef struct { StackNode* head; } MinStack;
 
 MinStack* minStackCreate(void) {
-    MinStack* obj = malloc(sizeof(MinStack));
+    MinStack* obj = malloc(sizeof(MinStack));  // allocate dynamic array storage on the heap
     obj->head = NULL;
-    return obj;
+    return obj;  // return final computed answer
 }
 
 void minStackPush(MinStack* obj, int val) {
-    StackNode* node = malloc(sizeof(StackNode));
+    StackNode* node = malloc(sizeof(StackNode));  // allocate dynamic array storage on the heap
     node->val = val;
     // Store minimum seen from this node downward
     node->minVal = (obj->head == NULL || val < obj->head->minVal) ? val : obj->head->minVal;
@@ -1215,7 +1215,7 @@ int minStackGetMin(MinStack* obj) { return obj->head->minVal; }`,
 #include <string.h>
 
 int evalRPN(char** tokens, int n) {
-    long* st = malloc(n * sizeof(long));
+    long* st = malloc(n * sizeof(long));  // allocate dynamic array storage on the heap
     int top = 0;
     for (int i = 0; i < n; i++) {
         char* t = tokens[i];
@@ -1247,9 +1247,9 @@ static long evalRec(char** tokens, int* idx) {
         if (t[0] == '+') return left + right;
         if (t[0] == '-') return left - right;
         if (t[0] == '*') return left * right;
-        return left / right;
+        return left / right;  // return final computed answer
     }
-    return strtol(t, NULL, 10);
+    return strtol(t, NULL, 10);  // return final computed answer
 }
 
 int evalRPN(char** tokens, int n) {
@@ -1286,7 +1286,7 @@ static void dfs(int n, int open, int close, char* cur, int len,
 
 char** generateParenthesis(int n, int* returnSize) {
     int cap = 32, count = 0;
-    char** res = malloc(cap * sizeof(char*));
+    char** res = malloc(cap * sizeof(char*));  // allocate dynamic array storage on the heap
     char* cur = malloc(2 * n + 1);
     dfs(n, 0, 0, cur, 0, &res, &count, &cap);
     free(cur);
@@ -1303,11 +1303,11 @@ char** generateParenthesis(int n, int* returnSize) {
 
 static bool isBalanced(const char* s, int len) {
     int bal = 0;
-    for (int i = 0; i < len; i++) {
+    for (int i = 0; i < len; i++) {  // scan through each element one step at a time
         bal += (s[i] == '(') ? 1 : -1;
         if (bal < 0) return false; // closed before opening
     }
-    return bal == 0;
+    return bal == 0;  // return final computed answer
 }
 
 static void genAll(int pos, int total, char* buf, char*** res, int* cnt, int* cap) {
@@ -1335,7 +1335,7 @@ int* dailyTemperatures(int* temps, int n, int* returnSize) {
     int* res = calloc(n, sizeof(int)); // initialized to 0 days
     int* st = malloc(n * sizeof(int)); // indices waiting for warmer day
     int top = 0;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         while (top > 0 && temps[i] > temps[st[top - 1]]) {
             int prev = st[--top];
             res[prev] = i - prev; // days waited until warmer day i
@@ -1353,7 +1353,7 @@ int* dailyTemperatures(int* temps, int n, int* returnSize) {
       code: `#include <stdlib.h>
 
 int* dailyTemperatures(int* temps, int n, int* returnSize) {
-    int* res = calloc(n, sizeof(int));
+    int* res = calloc(n, sizeof(int));  // allocate dynamic array storage on the heap
     for (int i = 0; i < n; i++) {
         for (int j = i + 1; j < n; j++) {
             if (temps[j] > temps[i]) { // first warmer future day
@@ -1363,7 +1363,7 @@ int* dailyTemperatures(int* temps, int n, int* returnSize) {
         }
     }
     *returnSize = n;
-    return res;
+    return res;  // return final computed answer
 }`,
     },
   ],
@@ -1381,7 +1381,7 @@ static int cmpPosDesc(const void* a, const void* b) {
 }
 
 int carFleet(int target, int* position, int n, int* speed, int speedSize) {
-    Car* cars = malloc(n * sizeof(Car));
+    Car* cars = malloc(n * sizeof(Car));  // allocate dynamic array storage on the heap
     for (int i = 0; i < n; i++) {
         cars[i].pos = position[i];
         cars[i].time = (double)(target - position[i]) / speed[i]; // ETA to target
@@ -1407,11 +1407,11 @@ int carFleet(int target, int* position, int n, int* speed, int speedSize) {
 typedef struct { int pos; int spd; } CarInfo;
 
 static int cmpAsc(const void* a, const void* b) {
-    return ((const CarInfo*)a)->pos - ((const CarInfo*)b)->pos;
+    return ((const CarInfo*)a)->pos - ((const CarInfo*)b)->pos;  // return final computed answer
 }
 
 int carFleet(int target, int* position, int n, int* speed, int speedSize) {
-    CarInfo* cars = malloc(n * sizeof(CarInfo));
+    CarInfo* cars = malloc(n * sizeof(CarInfo));  // allocate dynamic array storage on the heap
     for (int i = 0; i < n; i++) cars[i] = (CarInfo){position[i], speed[i]};
     qsort(cars, n, sizeof(CarInfo), cmpAsc);
     double* st = malloc(n * sizeof(double));
@@ -1436,7 +1436,7 @@ int carFleet(int target, int* position, int n, int* speed, int speedSize) {
       code: `#include <stdlib.h>
 
 int largestRectangleArea(int* heights, int n) {
-    int* st = malloc((n + 1) * sizeof(int));
+    int* st = malloc((n + 1) * sizeof(int));  // allocate dynamic array storage on the heap
     int top = 0, best = 0;
     for (int i = 0; i <= n; i++) {
         int curH = (i == n) ? 0 : heights[i]; // sentinel 0 flushes stack at end
@@ -1447,7 +1447,7 @@ int largestRectangleArea(int* heights, int n) {
         }
         st[top++] = i;
     }
-    free(st);
+    free(st);  // free temporary heap memory to prevent leaks
     return best;
 }`,
     },
@@ -1456,7 +1456,7 @@ int largestRectangleArea(int* heights, int n) {
       complexity: 'Time O(n²) · Space O(1)',
       code: `int largestRectangleArea(int* heights, int n) {
     int best = 0;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         int l = i, r = i;
         while (l > 0 && heights[l - 1] >= heights[i]) l--;     // expand left while >= h[i]
         while (r + 1 < n && heights[r + 1] >= heights[i]) r++; // expand right while >= h[i]
@@ -1490,9 +1490,9 @@ int largestRectangleArea(int* heights, int n) {
       code: `static int binSearch(int* nums, int l, int r, int target) {
     if (l > r) return -1; // empty search range
     int mid = l + (r - l) / 2;
-    if (nums[mid] == target) return mid;
+    if (nums[mid] == target) return mid;  // early return once base or match condition is met
     if (nums[mid] < target) return binSearch(nums, mid + 1, r, target);
-    return binSearch(nums, l, mid - 1, target);
+    return binSearch(nums, l, mid - 1, target);  // return final computed answer
 }
 
 int search(int* nums, int n, int target) {
@@ -1510,14 +1510,14 @@ int search(int* nums, int n, int target) {
 bool searchMatrix(int** matrix, int rows, int* matrixColSize, int target) {
     int cols = matrixColSize[0];
     int l = 0, r = rows * cols - 1;
-    while (l <= r) {
+    while (l <= r) {  // keep narrowing search range until pointers meet
         int mid = l + (r - l) / 2;
         int val = matrix[mid / cols][mid % cols]; // convert 1D index -> (row, col)
         if (val == target) return true;
         if (val < target) l = mid + 1;
         else r = mid - 1;
     }
-    return false;
+    return false;  // condition failed — return false
 }`,
     },
     {
@@ -1527,14 +1527,14 @@ bool searchMatrix(int** matrix, int rows, int* matrixColSize, int target) {
 
 bool searchMatrix(int** matrix, int rows, int* matrixColSize, int target) {
     int cols = matrixColSize[0];
-    int top = 0, bot = rows - 1, row = -1;
+    int top = 0, bot = rows - 1, row = -1;  // stack tracks pending elements in LIFO order
     while (top <= bot) {
-        int mid = top + (bot - top) / 2;
+        int mid = top + (bot - top) / 2;  // pick midpoint safely without integer overflow
         if (target < matrix[mid][0]) bot = mid - 1;
         else if (target > matrix[mid][cols - 1]) top = mid + 1;
         else { row = mid; break; } // target falls inside this row's range
     }
-    if (row == -1) return false;
+    if (row == -1) return false;  // early return once base or match condition is met
     int l = 0, r = cols - 1;
     while (l <= r) {
         int mid = l + (r - l) / 2;
@@ -1577,7 +1577,7 @@ bool searchMatrix(int** matrix, int rows, int* matrixColSize, int target) {
         for (int i = 0; i < n; i++) hours += (piles[i] + k - 1) / k;
         if (hours <= h) return k; // first valid speed is the minimum
     }
-    return maxPile;
+    return maxPile;  // return final computed answer
 }`,
     },
   ],
@@ -1588,7 +1588,7 @@ bool searchMatrix(int** matrix, int rows, int* matrixColSize, int target) {
       complexity: 'Time O(log n) · Space O(1)',
       code: `int findMin(int* nums, int n) {
     int l = 0, r = n - 1;
-    while (l < r) {
+    while (l < r) {  // keep narrowing search range until pointers meet
         int mid = l + (r - l) / 2;
         if (nums[mid] > nums[r]) l = mid + 1; // min lies strictly right of mid
         else r = mid;                         // mid could be the minimum
@@ -1615,7 +1615,7 @@ bool searchMatrix(int** matrix, int rows, int* matrixColSize, int target) {
       complexity: 'Time O(log n) · Space O(1)',
       code: `int search(int* nums, int n, int target) {
     int l = 0, r = n - 1;
-    while (l <= r) {
+    while (l <= r) {  // keep narrowing search range until pointers meet
         int mid = l + (r - l) / 2;
         if (nums[mid] == target) return mid;
         if (nums[l] <= nums[mid]) { // left half [l..mid] is sorted
@@ -1633,13 +1633,13 @@ bool searchMatrix(int** matrix, int rows, int* matrixColSize, int target) {
       title: 'Way 2: Find Pivot + Binary Search Side (Easiest)',
       complexity: 'Time O(log n) · Space O(1)',
       code: `static int bsearchRange(int* nums, int l, int r, int target) {
-    while (l <= r) {
+    while (l <= r) {  // keep narrowing search range until pointers meet
         int m = l + (r - l) / 2;
-        if (nums[m] == target) return m;
+        if (nums[m] == target) return m;  // early return once base or match condition is met
         if (nums[m] < target) l = m + 1;
         else r = m - 1;
     }
-    return -1;
+    return -1;  // no valid match found — return default value
 }
 
 int search(int* nums, int n, int target) {
@@ -1668,10 +1668,10 @@ typedef struct { char* key; Entry* arr; int size; int cap; } Bucket;
 typedef struct { Bucket* buckets; int count; int cap; } TimeMap;
 
 static Bucket* findBucket(TimeMap* obj, const char* key) {
-    for (int i = 0; i < obj->count; i++) {
+    for (int i = 0; i < obj->count; i++) {  // scan through each element one step at a time
         if (strcmp(obj->buckets[i].key, key) == 0) return &obj->buckets[i];
     }
-    return NULL;
+    return NULL;  // no valid match found — return default value
 }
 
 void timeMapSet(TimeMap* obj, const char* key, const char* val, int timestamp) {
@@ -1714,7 +1714,7 @@ const char* simpleGet(LogItem* logs, int count, const char* key, int timestamp) 
     // Walk newest-to-oldest so first matching key with ts <= timestamp wins
     for (int i = count - 1; i >= 0; i--) {
         if (logs[i].ts <= timestamp && strcmp(logs[i].key, key) == 0) {
-            return logs[i].val;
+            return logs[i].val;  // return final computed answer
         }
     }
     return ""; // no value recorded at or before timestamp
@@ -1729,12 +1729,13 @@ const char* simpleGet(LogItem* logs, int count, const char* key, int timestamp) 
       code: `double findMedianSortedArrays(int* A, int m, int* B, int n) {
     int total = m + n;
     int i = 0, j = 0, prev = 0, curr = 0;
+    // scan through each element one step at a time
     for (int step = 0; step <= total / 2; step++) {
         prev = curr; // keep previous value for even-length average
         if (i < m && (j >= n || A[i] <= B[j])) curr = A[i++];
         else curr = B[j++];
     }
-    return (total % 2 == 1) ? curr : (prev + curr) / 2.0;
+    return (total % 2 == 1) ? curr : (prev + curr) / 2.0;  // return final computed answer
 }`,
     },
     {
@@ -1804,7 +1805,7 @@ double findMedianSortedArrays(int* A, int m, int* B, int n) {
       code: `struct ListNode* mergeTwoLists(struct ListNode* l1, struct ListNode* l2) {
     struct ListNode dummy = {0, NULL}; // stack-allocated anchor node
     struct ListNode* tail = &dummy;
-    while (l1 && l2) {
+    while (l1 && l2) {  // repeat step until stopping condition is met
         if (l1->val <= l2->val) {
             tail->next = l1;
             l1 = l1->next;
@@ -1815,7 +1816,7 @@ double findMedianSortedArrays(int* A, int m, int* B, int n) {
         tail = tail->next;
     }
     tail->next = l1 ? l1 : l2; // append whichever list still has nodes
-    return dummy.next;
+    return dummy.next;  // return final computed answer
 }`,
     },
     {
@@ -1839,7 +1840,7 @@ double findMedianSortedArrays(int* A, int m, int* B, int n) {
       title: 'Way 1: Find Middle + Reverse Half + Interleave (Optimal)',
       complexity: 'Time O(n) · Space O(1)',
       code: `void reorderList(struct ListNode* head) {
-    if (!head || !head->next) return;
+    if (!head || !head->next) return;  // early return once base or match condition is met
     struct ListNode *slow = head, *fast = head;
     while (fast->next && fast->next->next) {
         slow = slow->next;
@@ -1900,7 +1901,7 @@ struct ListNode* removeNthFromEnd(struct ListNode* head, int n) {
     }
     struct ListNode* toDel = slow->next; // slow sits right before target
     slow->next = toDel->next;
-    free(toDel);
+    free(toDel);  // free temporary heap memory to prevent leaks
     return dummy.next;
 }`,
     },
@@ -1952,7 +1953,7 @@ struct Node* copyRandomList(struct Node* head) {
       code: `#include <stdlib.h>
 
 struct Node* copyRandomList(struct Node* head) {
-    if (!head) return NULL;
+    if (!head) return NULL;  // base case: stop early when input or node is empty
     struct Node* oldArr[1005];
     struct Node* newArr[1005];
     int n = 0;
@@ -1962,7 +1963,7 @@ struct Node* copyRandomList(struct Node* head) {
         newArr[n]->val = c->val;
         n++;
     }
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         newArr[i]->next = (i + 1 < n) ? newArr[i + 1] : NULL;
         for (int j = 0; j < n && oldArr[i]->random; j++) {
             if (oldArr[j] == oldArr[i]->random) {
@@ -1971,7 +1972,7 @@ struct Node* copyRandomList(struct Node* head) {
             }
         }
     }
-    return newArr[0];
+    return newArr[0];  // return final computed answer
 }`,
     },
   ],
@@ -1986,9 +1987,10 @@ struct ListNode* addTwoNumbers(struct ListNode* l1, struct ListNode* l2) {
     struct ListNode dummy = {0, NULL};
     struct ListNode* tail = &dummy;
     int carry = 0;
-    while (l1 || l2 || carry) {
+    while (l1 || l2 || carry) {  // repeat step until stopping condition is met
         int sum = carry + (l1 ? l1->val : 0) + (l2 ? l2->val : 0);
         carry = sum / 10; // carry to next higher digit
+        // allocate dynamic array storage on the heap
         struct ListNode* node = malloc(sizeof(struct ListNode));
         node->val = sum % 10;
         node->next = NULL;
@@ -1997,7 +1999,7 @@ struct ListNode* addTwoNumbers(struct ListNode* l1, struct ListNode* l2) {
         if (l1) l1 = l1->next;
         if (l2) l2 = l2->next;
     }
-    return dummy.next;
+    return dummy.next;  // return final computed answer
 }`,
     },
     {
@@ -2011,11 +2013,11 @@ static struct ListNode* addCarry(struct ListNode* l1, struct ListNode* l2, int c
     struct ListNode* node = malloc(sizeof(struct ListNode));
     node->val = sum % 10;
     node->next = addCarry(l1 ? l1->next : NULL, l2 ? l2->next : NULL, sum / 10);
-    return node;
+    return node;  // return final computed answer
 }
 
 struct ListNode* addTwoNumbers(struct ListNode* l1, struct ListNode* l2) {
-    return addCarry(l1, l2, 0);
+    return addCarry(l1, l2, 0);  // return final computed answer
 }`,
     },
   ],
@@ -2044,7 +2046,7 @@ bool hasCycle(struct ListNode* head) {
 bool hasCycle(struct ListNode* head) {
     // Problem lists have at most 10^4 nodes; any longer walk implies a cycle
     int steps = 0;
-    while (head) {
+    while (head) {  // repeat step until stopping condition is met
         head = head->next;
         if (++steps > 10005) return true; // exceeded max possible acyclic length
     }
@@ -2078,11 +2080,11 @@ bool hasCycle(struct ListNode* head) {
 #include <stdlib.h>
 
 int findDuplicate(int* nums, int n) {
-    bool* seen = calloc(n, sizeof(bool));
+    bool* seen = calloc(n, sizeof(bool));  // allocate dynamic array storage on the heap
     for (int i = 0; i < n; i++) {
         if (seen[nums[i]]) { // already saw this value
             free(seen);
-            return nums[i];
+            return nums[i];  // return final computed answer
         }
         seen[nums[i]] = true;
     }
@@ -2116,7 +2118,7 @@ static void pushFront(LRUCache* obj, DNode* x) {
 
 int lRUCacheGet(LRUCache* obj, int key) {
     DNode* x = obj->map[key];
-    if (!x) return -1;
+    if (!x) return -1;  // base case: stop early when input or node is empty
     unlinkNode(x);
     pushFront(obj, x); // mark recently used
     return x->val;
@@ -2145,7 +2147,7 @@ void lRUCachePut(LRUCache* obj, int key, int value) {
       code: `typedef struct { int key, val, stamp; } Slot;
 
 int lruGetSimple(Slot* arr, int cap, int* clockTick, int key) {
-    for (int i = 0; i < cap; i++) {
+    for (int i = 0; i < cap; i++) {  // scan through each element one step at a time
         if (arr[i].stamp > 0 && arr[i].key == key) {
             arr[i].stamp = ++(*clockTick); // refresh recency timestamp
             return arr[i].val;
@@ -2162,17 +2164,17 @@ int lruGetSimple(Slot* arr, int cap, int* clockTick, int key) {
       complexity: 'Time O(N log k) · Space O(log k)',
       code: `static struct ListNode* merge2(struct ListNode* a, struct ListNode* b) {
     struct ListNode dummy = {0, NULL}, *t = &dummy;
-    while (a && b) {
+    while (a && b) {  // repeat step until stopping condition is met
         if (a->val <= b->val) { t->next = a; a = a->next; }
         else { t->next = b; b = b->next; }
         t = t->next;
     }
     t->next = a ? a : b;
-    return dummy.next;
+    return dummy.next;  // return final computed answer
 }
 
 struct ListNode* mergeKLists(struct ListNode** lists, int k) {
-    if (k == 0) return NULL;
+    if (k == 0) return NULL;  // early return once base or match condition is met
     for (int step = 1; step < k; step *= 2) {
         for (int i = 0; i + step < k; i += step * 2) {
             lists[i] = merge2(lists[i], lists[i + step]); // merge adjacent pairs
@@ -2186,9 +2188,9 @@ struct ListNode* mergeKLists(struct ListNode** lists, int k) {
       complexity: 'Time O(N · k) · Space O(1)',
       code: `struct ListNode* mergeKLists(struct ListNode** lists, int k) {
     struct ListNode dummy = {0, NULL}, *tail = &dummy;
-    while (1) {
+    while (1) {  // repeat step until stopping condition is met
         int bestIdx = -1;
-        for (int i = 0; i < k; i++) {
+        for (int i = 0; i < k; i++) {  // scan through each element one step at a time
             if (lists[i] && (bestIdx == -1 || lists[i]->val < lists[bestIdx]->val)) {
                 bestIdx = i; // find smallest current head among k lists
             }
@@ -2210,7 +2212,7 @@ struct ListNode* mergeKLists(struct ListNode** lists, int k) {
       code: `struct ListNode* reverseKGroup(struct ListNode* head, int k) {
     struct ListNode dummy = {0, head};
     struct ListNode* groupPrev = &dummy;
-    while (1) {
+    while (1) {  // repeat step until stopping condition is met
         struct ListNode* kth = groupPrev;
         for (int i = 0; i < k && kth; i++) kth = kth->next;
         if (!kth) break; // fewer than k nodes remain -> leave as-is

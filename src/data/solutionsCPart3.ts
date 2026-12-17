@@ -14,14 +14,14 @@ export const SOLUTIONS_C_PART_3: Record<string, SolutionApproach[]> = {
         prev2 = prev1;
         prev1 = cur;
     }
-    return prev1;
+    return prev1;  // return final computed answer
 }`,
     },
     {
       title: 'Way 2: 1D DP Array (Easiest)',
       complexity: 'Time O(n) · Space O(n)',
       code: `int climbStairs(int n) {
-    if (n <= 2) return n;
+    if (n <= 2) return n;  // early return once base or match condition is met
     int dp[50];
     dp[1] = 1; dp[2] = 2; // base cases
     for (int i = 3; i <= n; i++) {
@@ -45,7 +45,7 @@ export const SOLUTIONS_C_PART_3: Record<string, SolutionApproach[]> = {
         prev2 = prev1;
         prev1 = cur;
     }
-    return prev1;
+    return prev1;  // return final computed answer
 }`,
     },
     {
@@ -53,7 +53,7 @@ export const SOLUTIONS_C_PART_3: Record<string, SolutionApproach[]> = {
       complexity: 'Time O(n) · Space O(n)',
       code: `int minCostClimbingStairs(int* cost, int n) {
     int dp[1005] = {0}; // dp[i] = min cost to stand on step i
-    for (int i = 2; i <= n; i++) {
+    for (int i = 2; i <= n; i++) {  // scan through each element one step at a time
         int from1 = dp[i - 1] + cost[i - 1];
         int from2 = dp[i - 2] + cost[i - 2];
         dp[i] = from1 < from2 ? from1 : from2;
@@ -75,7 +75,7 @@ export const SOLUTIONS_C_PART_3: Record<string, SolutionApproach[]> = {
         prev2 = prev1;
         prev1 = cur;
     }
-    return prev1;
+    return prev1;  // return final computed answer
 }`,
     },
     {
@@ -84,9 +84,9 @@ export const SOLUTIONS_C_PART_3: Record<string, SolutionApproach[]> = {
       code: `#include <stdlib.h>
 
 int rob(int* nums, int n) {
-    if (n == 1) return nums[0];
+    if (n == 1) return nums[0];  // early return once base or match condition is met
     int* dp = malloc(n * sizeof(int));
-    dp[0] = nums[0];
+    dp[0] = nums[0];  // combine smaller subproblem answers into DP state
     dp[1] = nums[0] > nums[1] ? nums[0] : nums[1];
     for (int i = 2; i < n; i++) {
         int take = nums[i] + dp[i - 2];
@@ -105,13 +105,13 @@ int rob(int* nums, int n) {
       complexity: 'Time O(n) · Space O(1)',
       code: `static int robLine(int* nums, int l, int r) {
     int prev2 = 0, prev1 = 0;
-    for (int i = l; i <= r; i++) {
+    for (int i = l; i <= r; i++) {  // scan through each element one step at a time
         int take = nums[i] + prev2;
         int cur = take > prev1 ? take : prev1;
         prev2 = prev1;
         prev1 = cur;
     }
-    return prev1;
+    return prev1;  // return final computed answer
 }
 
 int rob(int* nums, int n) {
@@ -125,11 +125,11 @@ int rob(int* nums, int n) {
       title: 'Way 2: Explicit 1D DP Helper (Easiest)',
       complexity: 'Time O(n) · Space O(n)',
       code: `static int robSlice(int* a, int len) {
-    if (len <= 0) return 0;
+    if (len <= 0) return 0;  // early return once base or match condition is met
     if (len == 1) return a[0];
-    int dp[105];
+    int dp[105];  // combine smaller subproblem answers into DP state
     dp[0] = a[0];
-    dp[1] = a[0] > a[1] ? a[0] : a[1];
+    dp[1] = a[0] > a[1] ? a[0] : a[1];  // combine smaller subproblem answers into DP state
     for (int i = 2; i < len; i++) {
         dp[i] = (a[i] + dp[i - 2] > dp[i - 1]) ? a[i] + dp[i - 2] : dp[i - 1];
     }
@@ -163,7 +163,7 @@ char* longestPalindrome(const char* s) {
         expand(s, n, i, i, &bestStart, &bestLen);     // odd-length center
         expand(s, n, i, i + 1, &bestStart, &bestLen); // even-length center
     }
-    char* res = malloc(bestLen + 1);
+    char* res = malloc(bestLen + 1);  // allocate dynamic array storage on the heap
     memcpy(res, s + bestStart, bestLen);
     res[bestLen] = '\\0';
     return res;
@@ -178,7 +178,7 @@ char* longestPalindrome(const char* s) {
 
 char* longestPalindrome(const char* s) {
     int n = strlen(s), start = 0, bestLen = 1;
-    bool dp[1005][1005] = {false};
+    bool dp[1005][1005] = {false};  // combine smaller subproblem answers into DP state
     for (int r = 0; r < n; r++) {
         for (int l = r; l >= 0; l--) {
             if (s[l] == s[r] && (r - l <= 2 || dp[l + 1][r - 1])) { // ends match & inside ok
@@ -187,9 +187,9 @@ char* longestPalindrome(const char* s) {
             }
         }
     }
-    char* res = malloc(bestLen + 1);
+    char* res = malloc(bestLen + 1);  // allocate dynamic array storage on the heap
     memcpy(res, s + start, bestLen); res[bestLen] = '\\0';
-    return res;
+    return res;  // return final computed answer
 }`,
     },
   ],
@@ -206,7 +206,7 @@ static int countFrom(const char* s, int n, int l, int r) {
         cnt++; // found another palindrome centered here
         l--; r++;
     }
-    return cnt;
+    return cnt;  // return final computed answer
 }
 
 int countSubstrings(const char* s) {
@@ -226,8 +226,8 @@ int countSubstrings(const char* s) {
 
 int countSubstrings(const char* s) {
     int n = strlen(s), count = 0;
-    bool dp[1005][1005] = {false};
-    for (int r = 0; r < n; r++) {
+    bool dp[1005][1005] = {false};  // combine smaller subproblem answers into DP state
+    for (int r = 0; r < n; r++) {  // loop through each row or index in sequence
         for (int l = r; l >= 0; l--) {
             if (s[l] == s[r] && (r - l <= 2 || dp[l + 1][r - 1])) { // palindrome check
                 dp[l][r] = true;
@@ -235,7 +235,7 @@ int countSubstrings(const char* s) {
             }
         }
     }
-    return count;
+    return count;  // return final computed answer
 }`,
     },
   ],
@@ -270,7 +270,7 @@ int numDecodings(const char* s) {
     int dp[105] = {0};
     dp[0] = 1; // empty prefix has 1 way
     dp[1] = (s[0] == '0') ? 0 : 1;
-    for (int i = 2; i <= n; i++) {
+    for (int i = 2; i <= n; i++) {  // scan through each element one step at a time
         if (s[i - 1] != '0') dp[i] += dp[i - 1];
         int two = (s[i - 2] - '0') * 10 + (s[i - 1] - '0');
         if (two >= 10 && two <= 26) dp[i] += dp[i - 2]; // valid 2-digit letter
@@ -290,7 +290,7 @@ int coinChange(int* coins, int n, int amount) {
     int* dp = malloc((amount + 1) * sizeof(int));
     for (int i = 0; i <= amount; i++) dp[i] = amount + 1; // sentinel infinity
     dp[0] = 0;
-    for (int a = 1; a <= amount; a++) {
+    for (int a = 1; a <= amount; a++) {  // scan through each element one step at a time
         for (int i = 0; i < n; i++) {
             if (coins[i] <= a && dp[a - coins[i]] + 1 < dp[a]) {
                 dp[a] = dp[a - coins[i]] + 1; // use coin[i] for fewer coins
@@ -298,7 +298,7 @@ int coinChange(int* coins, int n, int amount) {
         }
     }
     int ans = dp[amount] > amount ? -1 : dp[amount];
-    free(dp);
+    free(dp);  // free temporary heap memory to prevent leaks
     return ans;
 }`,
     },
@@ -306,11 +306,11 @@ int coinChange(int* coins, int n, int amount) {
       title: 'Way 2: Top-Down Memoized Recursion (Easiest to Trace)',
       complexity: 'Time O(amount · coins) · Space O(amount)',
       code: `static int dfs(int* coins, int n, int rem, int* memo) {
-    if (rem == 0) return 0;
+    if (rem == 0) return 0;  // early return once base or match condition is met
     if (rem < 0) return -1;
     if (memo[rem] != -2) return memo[rem]; // -2 = uncomputed
     int best = rem + 1;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         int sub = dfs(coins, n, rem - coins[i], memo);
         if (sub >= 0 && sub + 1 < best) best = sub + 1;
     }
@@ -325,14 +325,14 @@ int coinChange(int* coins, int n, int amount) {
       complexity: 'Time O(n) · Space O(1)',
       code: `int maxProduct(int* nums, int n) {
     int curMin = nums[0], curMax = nums[0], best = nums[0];
-    for (int i = 1; i < n; i++) {
+    for (int i = 1; i < n; i++) {  // scan through each element one step at a time
         int x = nums[i];
         if (x < 0) { int t = curMax; curMax = curMin; curMin = t; } // negative flips min/max
         curMax = x > curMax * x ? x : curMax * x;
         curMin = x < curMin * x ? x : curMin * x;
         if (curMax > best) best = curMax;
     }
-    return best;
+    return best;  // return final computed answer
 }`,
     },
     {
@@ -340,13 +340,13 @@ int coinChange(int* coins, int n, int amount) {
       complexity: 'Time O(n) · Space O(1)',
       code: `int maxProduct(int* nums, int n) {
     int left = 1, right = 1, best = nums[0];
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         left = (left == 0 ? 1 : left) * nums[i];          // reset at zero
         right = (right == 0 ? 1 : right) * nums[n - 1 - i];
         int hi = left > right ? left : right;
         if (hi > best) best = hi;
     }
-    return best;
+    return best;  // return final computed answer
 }`,
     },
   ],
@@ -364,7 +364,7 @@ bool wordBreak(const char* s, char** dict, int dictSize) {
     bool* dp = calloc(n + 1, sizeof(bool));
     dp[n] = true; // empty suffix is valid
     for (int i = n - 1; i >= 0; i--) {
-        for (int w = 0; w < dictSize; w++) {
+        for (int w = 0; w < dictSize; w++) {  // scan through each element one step at a time
             int len = strlen(dict[w]);
             if (i + len <= n && dp[i + len] && strncmp(s + i, dict[w], len) == 0) {
                 dp[i] = true; // matched word dict[w] + valid remainder
@@ -372,7 +372,7 @@ bool wordBreak(const char* s, char** dict, int dictSize) {
             }
         }
     }
-    bool ans = dp[0];
+    bool ans = dp[0];  // combine smaller subproblem answers into DP state
     free(dp);
     return ans;
 }`,
@@ -386,14 +386,14 @@ bool wordBreak(const char* s, char** dict, int dictSize) {
 
 bool wordBreak(const char* s, char** dict, int dictSize) {
     int n = strlen(s);
-    bool* vis = calloc(n + 1, sizeof(bool));
+    bool* vis = calloc(n + 1, sizeof(bool));  // allocate dynamic array storage on the heap
     int* q = malloc((n + 1) * sizeof(int));
     int h = 0, t = 0;
     vis[0] = true; q[t++] = 0;
-    while (h < t) {
+    while (h < t) {  // repeat step until stopping condition is met
         int i = q[h++];
         if (i == n) { free(vis); free(q); return true; }
-        for (int w = 0; w < dictSize; w++) {
+        for (int w = 0; w < dictSize; w++) {  // scan through each element one step at a time
             int len = strlen(dict[w]);
             if (i + len <= n && !vis[i + len] && strncmp(s + i, dict[w], len) == 0) {
                 vis[i + len] = true; q[t++] = i + len; // jump to end of matched word
@@ -413,14 +413,14 @@ bool wordBreak(const char* s, char** dict, int dictSize) {
       code: `#include <stdlib.h>
 
 int lengthOfLIS(int* nums, int n) {
-    int* dp = malloc(n * sizeof(int));
+    int* dp = malloc(n * sizeof(int));  // allocate dynamic array storage on the heap
     int best = 1;
     for (int i = 0; i < n; i++) {
         dp[i] = 1; // element alone has LIS length 1
         for (int j = 0; j < i; j++) {
             if (nums[j] < nums[i] && dp[j] + 1 > dp[i]) dp[i] = dp[j] + 1;
         }
-        if (dp[i] > best) best = dp[i];
+        if (dp[i] > best) best = dp[i];  // combine smaller subproblem answers into DP state
     }
     free(dp);
     return best;
@@ -434,7 +434,7 @@ int lengthOfLIS(int* nums, int n) {
 int lengthOfLIS(int* nums, int n) {
     int* tails = malloc(n * sizeof(int)); // smallest ending value for each LIS length
     int len = 0;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         int l = 0, r = len;
         while (l < r) {
             int m = l + (r - l) / 2;
@@ -461,14 +461,14 @@ bool canPartition(int* nums, int n) {
     for (int i = 0; i < n; i++) total += nums[i];
     if (total % 2 != 0) return false; // odd sum cannot split evenly
     int target = total / 2;
-    bool* dp = calloc(target + 1, sizeof(bool));
+    bool* dp = calloc(target + 1, sizeof(bool));  // allocate dynamic array storage on the heap
     dp[0] = true;
     for (int i = 0; i < n; i++) {
         for (int s = target; s >= nums[i]; s--) { // backward loop prevents reusing nums[i]
             if (dp[s - nums[i]]) dp[s] = true;
         }
     }
-    bool ans = dp[target];
+    bool ans = dp[target];  // combine smaller subproblem answers into DP state
     free(dp);
     return ans;
 }`,
@@ -479,7 +479,7 @@ bool canPartition(int* nums, int n) {
       code: `#include <stdbool.h>
 
 bool canPartition2D(int* nums, int n, int target) {
-    static bool dp[205][10005];
+    static bool dp[205][10005];  // combine smaller subproblem answers into DP state
     for (int i = 0; i <= n; i++) for (int s = 0; s <= target; s++) dp[i][s] = false;
     dp[0][0] = true;
     for (int i = 1; i <= n; i++) {
@@ -509,7 +509,7 @@ int uniquePaths(int m, int n) {
         }
     }
     int ans = row[n - 1];
-    free(row);
+    free(row);  // free temporary heap memory to prevent leaks
     return ans;
 }`,
     },
@@ -538,9 +538,9 @@ int uniquePaths(int m, int n) {
 
 int longestCommonSubsequence(const char* a, const char* b) {
     int m = strlen(a), n = strlen(b);
-    static int dp[1005][1005];
+    static int dp[1005][1005];  // combine smaller subproblem answers into DP state
     for (int i = 0; i <= m; i++) dp[i][n] = 0;
-    for (int j = 0; j <= n; j++) dp[m][j] = 0;
+    for (int j = 0; j <= n; j++) dp[m][j] = 0;  // scan through each element one step at a time
     for (int i = m - 1; i >= 0; i--) {
         for (int j = n - 1; j >= 0; j--) {
             if (a[i] == b[j]) dp[i][j] = 1 + dp[i + 1][j + 1]; // match diagonal
@@ -558,17 +558,17 @@ int longestCommonSubsequence(const char* a, const char* b) {
 
 int longestCommonSubsequence(const char* a, const char* b) {
     int m = strlen(a), n = strlen(b);
-    int* dp = calloc(n + 1, sizeof(int));
+    int* dp = calloc(n + 1, sizeof(int));  // allocate dynamic array storage on the heap
     for (int i = m - 1; i >= 0; i--) {
         int diag = 0; // holds dp[i+1][j+1]
         for (int j = n - 1; j >= 0; j--) {
-            int saved = dp[j];
+            int saved = dp[j];  // combine smaller subproblem answers into DP state
             if (a[i] == b[j]) dp[j] = 1 + diag;
             else if (dp[j + 1] > dp[j]) dp[j] = dp[j + 1];
             diag = saved;
         }
     }
-    int ans = dp[0];
+    int ans = dp[0];  // combine smaller subproblem answers into DP state
     free(dp);
     return ans;
 }`,
@@ -603,7 +603,7 @@ int longestCommonSubsequence(const char* a, const char* b) {
         int buy = -prices[i] + dp[i + 1][1];
         dp[i][0] = buy > dp[i + 1][0] ? buy : dp[i + 1][0];
     }
-    return dp[0][0];
+    return dp[0][0];  // combine smaller subproblem answers into DP state
 }`,
     },
   ],
@@ -622,7 +622,7 @@ int change(int amount, int* coins, int n) {
             dp[a] += dp[a - coins[i]]; // add combinations using coins[i]
         }
     }
-    int ans = (int)dp[amount];
+    int ans = (int)dp[amount];  // combine smaller subproblem answers into DP state
     free(dp);
     return ans;
 }`,
@@ -632,7 +632,7 @@ int change(int amount, int* coins, int n) {
       complexity: 'Time O(coins · amount) · Space O(coins · amount)',
       code: `int change(int amount, int* coins, int n) {
     static unsigned long long dp[305][5005];
-    for (int i = 0; i <= n; i++) {
+    for (int i = 0; i <= n; i++) {  // scan through each element one step at a time
         dp[i][0] = 1;
         for (int a = 1; a <= amount; a++) dp[i][a] = 0;
     }
@@ -659,13 +659,13 @@ int findTargetSumWays(int* nums, int n, int target) {
     if (abs(target) > total || (total + target) % 2 != 0) return 0;
     int posSum = (total + target) / 2; // count subsets summing to posSum
     int* dp = calloc(posSum + 1, sizeof(int));
-    dp[0] = 1;
+    dp[0] = 1;  // combine smaller subproblem answers into DP state
     for (int i = 0; i < n; i++) {
         for (int s = posSum; s >= nums[i]; s--) dp[s] += dp[s - nums[i]];
     }
-    int ans = dp[posSum];
+    int ans = dp[posSum];  // combine smaller subproblem answers into DP state
     free(dp);
-    return ans;
+    return ans;  // return final computed answer
 }`,
     },
     {
@@ -673,12 +673,12 @@ int findTargetSumWays(int* nums, int n, int target) {
       complexity: 'Time O(2^n) · Space O(n)',
       code: `static int dfs(int* nums, int n, int i, int cur, int target) {
     if (i == n) return cur == target ? 1 : 0; // reached end of expression
-    return dfs(nums, n, i + 1, cur + nums[i], target) +
+    return dfs(nums, n, i + 1, cur + nums[i], target) +  // return final computed answer
            dfs(nums, n, i + 1, cur - nums[i], target);
 }
 
 int findTargetSumWays(int* nums, int n, int target) {
-    return dfs(nums, n, 0, 0, target);
+    return dfs(nums, n, 0, 0, target);  // return final computed answer
 }`,
     },
   ],
@@ -694,7 +694,7 @@ int findTargetSumWays(int* nums, int n, int target) {
 bool isInterleave(const char* s1, const char* s2, const char* s3) {
     int m = strlen(s1), n = strlen(s2);
     if (m + n != (int)strlen(s3)) return false;
-    bool* dp = calloc(n + 1, sizeof(bool));
+    bool* dp = calloc(n + 1, sizeof(bool));  // allocate dynamic array storage on the heap
     dp[0] = true;
     for (int j = 1; j <= n; j++) dp[j] = dp[j - 1] && s2[j - 1] == s3[j - 1];
     for (int i = 1; i <= m; i++) {
@@ -704,7 +704,7 @@ bool isInterleave(const char* s1, const char* s2, const char* s3) {
                     (dp[j - 1] && s2[j - 1] == s3[i + j - 1]); // match from s1 or s2
         }
     }
-    bool ans = dp[n];
+    bool ans = dp[n];  // combine smaller subproblem answers into DP state
     free(dp);
     return ans;
 }`,
@@ -726,7 +726,7 @@ bool isInterleave(const char* s1, const char* s2, const char* s3) {
             if (j > 0 && s2[j - 1] == s3[i + j - 1]) dp[i][j] = dp[i][j] || dp[i][j - 1]; // take from s2
         }
     }
-    return dp[m][n];
+    return dp[m][n];  // combine smaller subproblem answers into DP state
 }`,
     },
   ],
@@ -738,19 +738,19 @@ bool isInterleave(const char* s1, const char* s2, const char* s3) {
       code: `static int dfs(int** m, int R, int C, int r, int c, int memo[205][205]) {
     if (memo[r][c]) return memo[r][c]; // reuse cached longest path from (r, c)
     int best = 1, dr[4] = {1, -1, 0, 0}, dc[4] = {0, 0, 1, -1};
-    for (int d = 0; d < 4; d++) {
+    for (int d = 0; d < 4; d++) {  // scan through each element one step at a time
         int nr = r + dr[d], nc = c + dc[d];
         if (nr >= 0 && nc >= 0 && nr < R && nc < C && m[nr][nc] > m[r][c]) {
             int cand = 1 + dfs(m, R, C, nr, nc, memo);
             if (cand > best) best = cand;
         }
     }
-    return memo[r][c] = best;
+    return memo[r][c] = best;  // combine smaller subproblem answers into DP state
 }
 
 int longestIncreasingPath(int** matrix, int R, int* colSize) {
     int C = colSize[0], best = 0;
-    static int memo[205][205];
+    static int memo[205][205];  // combine smaller subproblem answers into DP state
     for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) memo[r][c] = 0;
     for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) {
         int len = dfs(matrix, R, C, r, c, memo);
@@ -769,7 +769,7 @@ static int cmpCell(const void* a, const void* b) { return ((const MCell*)a)->val
 
 int longestIncreasingPath(int** mat, int R, int* colSize) {
     int C = colSize[0], total = R * C, best = 1;
-    MCell* cells = malloc(total * sizeof(MCell));
+    MCell* cells = malloc(total * sizeof(MCell));  // allocate dynamic array storage on the heap
     int dp[205][205], idx = 0, dr[4] = {1, -1, 0, 0}, dc[4] = {0, 0, 1, -1};
     for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) {
         dp[r][c] = 1; cells[idx++] = (MCell){mat[r][c], r, c};
@@ -777,7 +777,7 @@ int longestIncreasingPath(int** mat, int R, int* colSize) {
     qsort(cells, total, sizeof(MCell), cmpCell); // process strictly smaller values first
     for (int i = 0; i < total; i++) {
         int r = cells[i].r, c = cells[i].c;
-        for (int d = 0; d < 4; d++) {
+        for (int d = 0; d < 4; d++) {  // scan through each element one step at a time
             int nr = r + dr[d], nc = c + dc[d];
             if (nr >= 0 && nc >= 0 && nr < R && nc < C && mat[nr][nc] > mat[r][c]) {
                 if (dp[r][c] + 1 > dp[nr][nc]) dp[nr][nc] = dp[r][c] + 1;
@@ -785,7 +785,7 @@ int longestIncreasingPath(int** mat, int R, int* colSize) {
         }
         if (dp[r][c] > best) best = dp[r][c];
     }
-    free(cells);
+    free(cells);  // free temporary heap memory to prevent leaks
     return best;
 }`,
     },
@@ -807,9 +807,9 @@ int numDistinct(const char* s, const char* t) {
             if (s[i] == t[j - 1]) dp[j] += dp[j - 1];
         }
     }
-    int ans = (int)dp[n];
+    int ans = (int)dp[n];  // combine smaller subproblem answers into DP state
     free(dp);
-    return ans;
+    return ans;  // return final computed answer
 }`,
     },
     {
@@ -820,11 +820,11 @@ int numDistinct(const char* s, const char* t) {
 int numDistinct(const char* s, const char* t) {
     int m = strlen(s), n = strlen(t);
     static unsigned long long dp[1005][1005];
-    for (int i = 0; i <= m; i++) {
+    for (int i = 0; i <= m; i++) {  // scan through each element one step at a time
         dp[i][0] = 1;
         for (int j = 1; j <= n; j++) dp[i][j] = 0;
     }
-    for (int i = 1; i <= m; i++) {
+    for (int i = 1; i <= m; i++) {  // scan through each element one step at a time
         for (int j = 1; j <= n; j++) {
             dp[i][j] = dp[i - 1][j]; // skip s[i-1]
             if (s[i - 1] == t[j - 1]) dp[i][j] += dp[i - 1][j - 1]; // match char
@@ -902,7 +902,7 @@ int minDistance(const char* a, const char* b) {
     a[n + 1] = 1; // virtual 1-coin borders
     static int dp[305][305];
     for (int i = 0; i <= n + 1; i++) for (int j = 0; j <= n + 1; j++) dp[i][j] = 0;
-    for (int len = 1; len <= n; len++) {
+    for (int len = 1; len <= n; len++) {  // scan through each element one step at a time
         for (int l = 1; l + len - 1 <= n; l++) {
             int r = l + len - 1;
             for (int k = l; k <= r; k++) { // burst balloon k LAST inside [l..r]
@@ -911,17 +911,17 @@ int minDistance(const char* a, const char* b) {
             }
         }
     }
-    return dp[1][n];
+    return dp[1][n];  // combine smaller subproblem answers into DP state
 }`,
     },
     {
       title: 'Way 2: Top-Down Memoized Interval DFS (Easiest to Follow)',
       complexity: 'Time O(n³) · Space O(n²)',
       code: `static int solve(int* a, int l, int r, int memo[305][305]) {
-    if (l > r) return 0;
+    if (l > r) return 0;  // early return once base or match condition is met
     if (memo[l][r] != -1) return memo[l][r];
     int best = 0;
-    for (int k = l; k <= r; k++) {
+    for (int k = l; k <= r; k++) {  // scan through each element one step at a time
         int val = a[l - 1] * a[k] * a[r + 1] + solve(a, l, k - 1, memo) + solve(a, k + 1, r, memo);
         if (val > best) best = val; // keep best last-burst choice k
     }
@@ -942,7 +942,7 @@ bool isMatch(const char* s, const char* p) {
     bool dp[25][25] = {false};
     dp[m][n] = true; // empty string matches empty pattern
     for (int i = m; i >= 0; i--) {
-        for (int j = n - 1; j >= 0; j--) {
+        for (int j = n - 1; j >= 0; j--) {  // scan through each element one step at a time
             bool first = (i < m) && (s[i] == p[j] || p[j] == '.');
             if (j + 1 < n && p[j + 1] == '*') {
                 dp[i][j] = dp[i][j + 2] || (first && dp[i + 1][j]); // 0x or >=1x
@@ -951,7 +951,7 @@ bool isMatch(const char* s, const char* p) {
             }
         }
     }
-    return dp[0][0];
+    return dp[0][0];  // combine smaller subproblem answers into DP state
 }`,
     },
     {
@@ -960,13 +960,13 @@ bool isMatch(const char* s, const char* p) {
       code: `#include <stdbool.h>
 
 bool isMatch(const char* s, const char* p) {
-    if (*p == '\\0') return *s == '\\0';
+    if (*p == '\\0') return *s == '\\0';  // early return once base or match condition is met
     bool first = (*s != '\\0') && (*s == *p || *p == '.');
     if (p[1] == '*') {
         // Either skip "<char>*" (0 times) OR consume 1 matching char and repeat
         return isMatch(s, p + 2) || (first && isMatch(s + 1, p));
     }
-    return first && isMatch(s + 1, p + 1);
+    return first && isMatch(s + 1, p + 1);  // return final computed answer
 }`,
     },
   ],
@@ -978,11 +978,11 @@ bool isMatch(const char* s, const char* p) {
       complexity: 'Time O(n) · Space O(1)',
       code: `int maxSubArray(int* nums, int n) {
     int cur = nums[0], best = nums[0];
-    for (int i = 1; i < n; i++) {
+    for (int i = 1; i < n; i++) {  // scan through each element one step at a time
         cur = (cur + nums[i] > nums[i]) ? cur + nums[i] : nums[i]; // extend or restart
         if (cur > best) best = cur;
     }
-    return best;
+    return best;  // return final computed answer
 }`,
     },
     {
@@ -990,12 +990,12 @@ bool isMatch(const char* s, const char* p) {
       complexity: 'Time O(n) · Space O(1)',
       code: `int maxSubArray(int* nums, int n) {
     int prefix = 0, minPrefix = 0, best = nums[0];
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         prefix += nums[i];
         if (prefix - minPrefix > best) best = prefix - minPrefix; // best subarray ending here
         if (prefix < minPrefix) minPrefix = prefix;
     }
-    return best;
+    return best;  // return final computed answer
 }`,
     },
   ],
@@ -1008,11 +1008,11 @@ bool isMatch(const char* s, const char* p) {
 
 bool canJump(int* nums, int n) {
     int reach = 0;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         if (i > reach) return false; // cannot reach index i
         if (i + nums[i] > reach) reach = i + nums[i];
     }
-    return true;
+    return true;  // all checks passed — return true
 }`,
     },
     {
@@ -1022,7 +1022,7 @@ bool canJump(int* nums, int n) {
 
 bool canJump(int* nums, int n) {
     int goal = n - 1;
-    for (int i = n - 2; i >= 0; i--) {
+    for (int i = n - 2; i >= 0; i--) {  // scan through each element one step at a time
         if (i + nums[i] >= goal) goal = i; // index i can reach current goal
     }
     return goal == 0; // true if start reaches goal
@@ -1036,14 +1036,14 @@ bool canJump(int* nums, int n) {
       complexity: 'Time O(n) · Space O(1)',
       code: `int jump(int* nums, int n) {
     int jumps = 0, curEnd = 0, farthest = 0;
-    for (int i = 0; i < n - 1; i++) {
+    for (int i = 0; i < n - 1; i++) {  // scan through each element one step at a time
         if (i + nums[i] > farthest) farthest = i + nums[i];
         if (i == curEnd) { // reached end of current jump wave
             jumps++;
             curEnd = farthest;
         }
     }
-    return jumps;
+    return jumps;  // return final computed answer
 }`,
     },
     {
@@ -1052,9 +1052,9 @@ bool canJump(int* nums, int n) {
       code: `#include <stdlib.h>
 
 int jump(int* nums, int n) {
-    int* dp = malloc(n * sizeof(int));
+    int* dp = malloc(n * sizeof(int));  // allocate dynamic array storage on the heap
     for (int i = 1; i < n; i++) dp[i] = n + 1;
-    dp[0] = 0;
+    dp[0] = 0;  // combine smaller subproblem answers into DP state
     for (int i = 0; i < n; i++) {
         for (int s = 1; s <= nums[i] && i + s < n; s++) {
             if (dp[i] + 1 < dp[i + s]) dp[i + s] = dp[i] + 1; // fewer jumps to i + s
@@ -1073,7 +1073,7 @@ int jump(int* nums, int n) {
       complexity: 'Time O(n) · Space O(1)',
       code: `int canCompleteCircuit(int* gas, int n, int* cost, int costSize) {
     int totalDiff = 0, tank = 0, start = 0;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         int diff = gas[i] - cost[i];
         totalDiff += diff;
         tank += diff;
@@ -1082,7 +1082,7 @@ int jump(int* nums, int n) {
             tank = 0;
         }
     }
-    return totalDiff >= 0 ? start : -1;
+    return totalDiff >= 0 ? start : -1;  // return final computed answer
 }`,
     },
     {
@@ -1092,7 +1092,7 @@ int jump(int* nums, int n) {
     for (int start = 0; start < n; start++) {
         if (gas[start] < cost[start]) continue; // cannot even leave start
         int tank = 0, steps = 0;
-        while (steps < n) {
+        while (steps < n) {  // repeat step until stopping condition is met
             int idx = (start + steps) % n;
             tank += gas[idx] - cost[idx];
             if (tank < 0) break; // ran out of gas
@@ -1117,9 +1117,9 @@ static int cmpInt(const void* a, const void* b) {
 }
 
 bool isNStraightHand(int* hand, int n, int groupSize) {
-    if (n % groupSize != 0) return false;
+    if (n % groupSize != 0) return false;  // early return once base or match condition is met
     qsort(hand, n, sizeof(int), cmpInt);
-    bool* used = calloc(n, sizeof(bool));
+    bool* used = calloc(n, sizeof(bool));  // allocate dynamic array storage on the heap
     for (int i = 0; i < n; i++) {
         if (used[i]) continue;
         int need = hand[i], found = 0;
@@ -1145,12 +1145,12 @@ bool isNStraightHand(int* hand, int n, int groupSize) {
 typedef struct { int val, cnt; } CardRun;
 
 bool matchStraights(CardRun* runs, int u, int groupSize) {
-    for (int i = 0; i < u; i++) {
+    for (int i = 0; i < u; i++) {  // scan through each element one step at a time
         if (runs[i].cnt == 0) continue;
         int take = runs[i].cnt; // must start 'take' groups with runs[i].val
         for (int k = 0; k < groupSize; k++) {
             if (i + k >= u || runs[i + k].val != runs[i].val + k || runs[i + k].cnt < take) {
-                return false;
+                return false;  // condition failed — return false
             }
             runs[i + k].cnt -= take; // subtract used cards from consecutive slots
         }
@@ -1168,14 +1168,14 @@ bool matchStraights(CardRun* runs, int u, int groupSize) {
 
 bool mergeTriplets(int** triplets, int n, int* colSize, int* target, int tSize) {
     bool ok0 = false, ok1 = false, ok2 = false;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         int* t = triplets[i];
         if (t[0] > target[0] || t[1] > target[1] || t[2] > target[2]) continue; // poison triplet
         if (t[0] == target[0]) ok0 = true;
         if (t[1] == target[1]) ok1 = true;
         if (t[2] == target[2]) ok2 = true;
     }
-    return ok0 && ok1 && ok2;
+    return ok0 && ok1 && ok2;  // return final computed answer
 }`,
     },
     {
@@ -1185,7 +1185,7 @@ bool mergeTriplets(int** triplets, int n, int* colSize, int* target, int tSize) 
 
 bool mergeTriplets(int** triplets, int n, int* colSize, int* target, int tSize) {
     int cur[3] = {0, 0, 0};
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         int* t = triplets[i];
         if (t[0] <= target[0] && t[1] <= target[1] && t[2] <= target[2]) {
             if (t[0] > cur[0]) cur[0] = t[0]; // merge safe triplet via elementwise max
@@ -1193,6 +1193,7 @@ bool mergeTriplets(int** triplets, int n, int* colSize, int* target, int tSize) 
             if (t[2] > cur[2]) cur[2] = t[2];
         }
     }
+    // return final computed answer
     return cur[0] == target[0] && cur[1] == target[1] && cur[2] == target[2];
 }`,
     },
@@ -1205,9 +1206,9 @@ bool mergeTriplets(int** triplets, int n, int* colSize, int* target, int tSize) 
       code: `#include <stdlib.h>
 
 int* partitionLabels(const char* s, int* returnSize) {
-    int last[26] = {0}, n = 0;
+    int last[26] = {0}, n = 0;  // initialize counts or DP table with starting zeros
     for (int i = 0; s[i]; i++) { last[s[i] - 'a'] = i; n++; }
-    int* res = malloc(26 * sizeof(int));
+    int* res = malloc(26 * sizeof(int));  // allocate dynamic array storage on the heap
     int start = 0, end = 0, count = 0;
     for (int i = 0; i < n; i++) {
         if (last[s[i] - 'a'] > end) end = last[s[i] - 'a']; // extend partition end
@@ -1226,11 +1227,11 @@ int* partitionLabels(const char* s, int* returnSize) {
       code: `#include <stdlib.h>
 
 int* partitionLabels(const char* s, int* returnSize) {
-    int last[26] = {0}, len = 0;
+    int last[26] = {0}, len = 0;  // initialize counts or DP table with starting zeros
     while (s[len]) { last[s[len] - 'a'] = len; len++; }
-    int* res = malloc(26 * sizeof(int));
+    int* res = malloc(26 * sizeof(int));  // allocate dynamic array storage on the heap
     int i = 0, cnt = 0;
-    while (i < len) {
+    while (i < len) {  // repeat step until stopping condition is met
         int end = last[s[i] - 'a'];
         for (int j = i; j <= end; j++) {
             if (last[s[j] - 'a'] > end) end = last[s[j] - 'a']; // pull end outward
@@ -1271,7 +1272,7 @@ bool checkValidString(const char* s) {
 
 bool checkValidString(const char* s) {
     int n = strlen(s), oTop = 0, sTop = 0;
-    int* opens = malloc(n * sizeof(int));
+    int* opens = malloc(n * sizeof(int));  // allocate dynamic array storage on the heap
     int* stars = malloc(n * sizeof(int));
     for (int i = 0; i < n; i++) {
         if (s[i] == '(') opens[oTop++] = i;
@@ -1298,7 +1299,7 @@ bool checkValidString(const char* s) {
 
 int** insert(int** intervals, int n, int* colSize, int* newIv, int newSz,
              int* retSize, int** retCols) {
-    int** res = malloc((n + 1) * sizeof(int*));
+    int** res = malloc((n + 1) * sizeof(int*));  // allocate dynamic array storage on the heap
     int m = 0, i = 0, ns = newIv[0], ne = newIv[1];
     while (i < n && intervals[i][1] < ns) { // strictly before new interval
         res[m] = malloc(2 * sizeof(int));
@@ -1327,10 +1328,10 @@ int** insert(int** intervals, int n, int* colSize, int* newIv, int newSz,
 #include <stdlib.h>
 
 int** insertOnePass(int** ivs, int n, int* newIv, int* retSize) {
-    int** res = malloc((n + 1) * sizeof(int*));
+    int** res = malloc((n + 1) * sizeof(int*));  // allocate dynamic array storage on the heap
     int m = 0, s = newIv[0], e = newIv[1];
     bool placed = false;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         if (ivs[i][1] < s) { res[m++] = ivs[i]; }
         else if (ivs[i][0] > e) {
             if (!placed) { res[m] = malloc(2 * sizeof(int)); res[m][0] = s; res[m][1] = e; m++; placed = true; }
@@ -1342,7 +1343,7 @@ int** insertOnePass(int** ivs, int n, int* newIv, int* retSize) {
     }
     if (!placed) { res[m] = malloc(2 * sizeof(int)); res[m][0] = s; res[m][1] = e; m++; }
     *retSize = m;
-    return res;
+    return res;  // return final computed answer
 }`,
     },
   ],
@@ -1361,7 +1362,7 @@ static int cmpStart(const void* a, const void* b) {
 
 int** merge(int** ivs, int n, int* colSize, int* retSize, int** retCols) {
     qsort(ivs, n, sizeof(int*), cmpStart);
-    int** res = malloc(n * sizeof(int*));
+    int** res = malloc(n * sizeof(int*));  // allocate dynamic array storage on the heap
     int m = 0;
     for (int i = 0; i < n; i++) {
         if (m == 0 || ivs[i][0] > res[m - 1][1]) { // no overlap -> add new interval
@@ -1383,11 +1384,11 @@ int** merge(int** ivs, int n, int* colSize, int* retSize, int** retCols) {
       code: `#include <stdlib.h>
 
 static int cmpIv(const void* a, const void* b) {
-    return (*(int* const*)a)[0] - (*(int* const*)b)[0];
+    return (*(int* const*)a)[0] - (*(int* const*)b)[0];  // return final computed answer
 }
 
 int mergeInPlace(int** ivs, int n) {
-    qsort(ivs, n, sizeof(int*), cmpIv);
+    qsort(ivs, n, sizeof(int*), cmpIv);  // sort elements so duplicates or bounds sit in order
     int write = 0;
     for (int i = 1; i < n; i++) {
         if (ivs[i][0] <= ivs[write][1]) { // overlap -> merge into ivs[write]
@@ -1408,13 +1409,13 @@ int mergeInPlace(int** ivs, int n) {
       code: `#include <stdlib.h>
 
 static int cmpStart(const void* a, const void* b) {
-    return (*(int* const*)a)[0] - (*(int* const*)b)[0];
+    return (*(int* const*)a)[0] - (*(int* const*)b)[0];  // return final computed answer
 }
 
 int eraseOverlapIntervals(int** ivs, int n, int* colSize) {
     qsort(ivs, n, sizeof(int*), cmpStart);
     int removed = 0, prevEnd = ivs[0][1];
-    for (int i = 1; i < n; i++) {
+    for (int i = 1; i < n; i++) {  // scan through each element one step at a time
         if (ivs[i][0] >= prevEnd) {
             prevEnd = ivs[i][1]; // non-overlapping -> advance prevEnd
         } else {
@@ -1435,7 +1436,7 @@ static int cmpEnd(const void* a, const void* b) {
 }
 
 int eraseOverlapIntervals(int** ivs, int n, int* colSize) {
-    qsort(ivs, n, sizeof(int*), cmpEnd);
+    qsort(ivs, n, sizeof(int*), cmpEnd);  // sort elements so duplicates or bounds sit in order
     int kept = 1, end = ivs[0][1];
     for (int i = 1; i < n; i++) {
         if (ivs[i][0] >= end) { // compatible interval -> keep it
@@ -1443,7 +1444,7 @@ int eraseOverlapIntervals(int** ivs, int n, int* colSize) {
             end = ivs[i][1];
         }
     }
-    return n - kept;
+    return n - kept;  // return final computed answer
 }`,
     },
   ],
@@ -1456,7 +1457,7 @@ int eraseOverlapIntervals(int** ivs, int n, int* colSize) {
 #include <stdlib.h>
 
 static int cmpStart(const void* a, const void* b) {
-    return (*(int* const*)a)[0] - (*(int* const*)b)[0];
+    return (*(int* const*)a)[0] - (*(int* const*)b)[0];  // return final computed answer
 }
 
 bool canAttendMeetings(int** intervals, int n, int* colSize) {
@@ -1464,7 +1465,7 @@ bool canAttendMeetings(int** intervals, int n, int* colSize) {
     for (int i = 1; i < n; i++) {
         if (intervals[i][0] < intervals[i - 1][1]) return false; // overlap found
     }
-    return true;
+    return true;  // all checks passed — return true
 }`,
     },
     {
@@ -1473,13 +1474,13 @@ bool canAttendMeetings(int** intervals, int n, int* colSize) {
       code: `#include <stdbool.h>
 
 bool canAttendMeetings(int** ivs, int n, int* colSize) {
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         for (int j = i + 1; j < n; j++) {
             // Two intervals overlap iff each starts before the other ends
             if (ivs[i][0] < ivs[j][1] && ivs[j][0] < ivs[i][1]) return false;
         }
     }
-    return true;
+    return true;  // all checks passed — return true
 }`,
     },
   ],
@@ -1496,13 +1497,13 @@ int minMeetingRooms(int** ivs, int n, int* colSize) {
     int *starts = malloc(n * sizeof(int)), *ends = malloc(n * sizeof(int));
     for (int i = 0; i < n; i++) { starts[i] = ivs[i][0]; ends[i] = ivs[i][1]; }
     qsort(starts, n, sizeof(int), cmpInt);
-    qsort(ends, n, sizeof(int), cmpInt);
+    qsort(ends, n, sizeof(int), cmpInt);  // sort elements so duplicates or bounds sit in order
     int rooms = 0, best = 0, s = 0, e = 0;
     while (s < n) {
         if (starts[s] < ends[e]) { rooms++; s++; if (rooms > best) best = rooms; } // need room
         else { rooms--; e++; } // meeting ended -> free room
     }
-    free(starts); free(ends);
+    free(starts); free(ends);  // free temporary heap memory to prevent leaks
     return best;
 }`,
     },
@@ -1518,12 +1519,12 @@ static int cmpEv(const void* a, const void* b) {
 }
 
 int minMeetingRooms(int** ivs, int n, int* colSize) {
-    Ev* ev = malloc(2 * n * sizeof(Ev));
+    Ev* ev = malloc(2 * n * sizeof(Ev));  // allocate dynamic array storage on the heap
     for (int i = 0; i < n; i++) { ev[2 * i] = (Ev){ivs[i][0], 1}; ev[2 * i + 1] = (Ev){ivs[i][1], -1}; }
-    qsort(ev, 2 * n, sizeof(Ev), cmpEv);
+    qsort(ev, 2 * n, sizeof(Ev), cmpEv);  // sort elements so duplicates or bounds sit in order
     int cur = 0, best = 0;
     for (int i = 0; i < 2 * n; i++) { cur += ev[i].delta; if (cur > best) best = cur; }
-    free(ev);
+    free(ev);  // free temporary heap memory to prevent leaks
     return best;
 }`,
     },
@@ -1541,12 +1542,12 @@ static int cmpIv(const void* a, const void* b) { return (*(int* const*)a)[0] - (
 static int cmpQ(const void* a, const void* b) { return ((const QItem*)a)->q - ((const QItem*)b)->q; }
 
 int* minInterval(int** ivs, int n, int* colSize, int* queries, int qn, int* retSize) {
-    qsort(ivs, n, sizeof(int*), cmpIv);
+    qsort(ivs, n, sizeof(int*), cmpIv);  // sort elements so duplicates or bounds sit in order
     QItem* qs = malloc(qn * sizeof(QItem));
     for (int i = 0; i < qn; i++) qs[i] = (QItem){queries[i], i};
-    qsort(qs, qn, sizeof(QItem), cmpQ);
+    qsort(qs, qn, sizeof(QItem), cmpQ);  // sort elements so duplicates or bounds sit in order
     HeapNode* h = malloc((n + 1) * sizeof(HeapNode));
-    int* res = malloc(qn * sizeof(int));
+    int* res = malloc(qn * sizeof(int));  // allocate dynamic array storage on the heap
     int hSz = 0, ivIdx = 0;
     for (int k = 0; k < qn; k++) {
         int q = qs[k].q;
@@ -1581,10 +1582,10 @@ int* minInterval(int** ivs, int n, int* colSize, int* queries, int qn, int* retS
 #include <stdlib.h>
 
 int* minInterval(int** ivs, int n, int* colSize, int* queries, int qn, int* retSize) {
-    int* res = malloc(qn * sizeof(int));
+    int* res = malloc(qn * sizeof(int));  // allocate dynamic array storage on the heap
     for (int k = 0; k < qn; k++) {
         int best = INT_MAX, q = queries[k];
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < n; i++) {  // scan through each element one step at a time
             if (ivs[i][0] <= q && q <= ivs[i][1]) {
                 int len = ivs[i][1] - ivs[i][0] + 1;
                 if (len < best) best = len; // keep shortest covering interval
@@ -1593,7 +1594,7 @@ int* minInterval(int** ivs, int n, int* colSize, int* queries, int qn, int* retS
         res[k] = (best == INT_MAX) ? -1 : best;
     }
     *retSize = qn;
-    return res;
+    return res;  // return final computed answer
 }`,
     },
   ],
@@ -1604,7 +1605,7 @@ int* minInterval(int** ivs, int n, int* colSize, int* queries, int qn, int* retS
       title: 'Way 1: Transpose + Reverse Each Row (Optimal & Easiest)',
       complexity: 'Time O(n²) · Space O(1)',
       code: `void rotate(int** matrix, int n, int* colSize) {
-    for (int r = 0; r < n; r++) {
+    for (int r = 0; r < n; r++) {  // loop through each row or index in sequence
         for (int c = r + 1; c < n; c++) {
             int t = matrix[r][c]; matrix[r][c] = matrix[c][r]; matrix[c][r] = t; // transpose
         }
@@ -1620,8 +1621,8 @@ int* minInterval(int** ivs, int n, int* colSize, int* queries, int qn, int* retS
       title: 'Way 2: Layer-by-Layer 4-Corner Ring Rotation',
       complexity: 'Time O(n²) · Space O(1)',
       code: `void rotate(int** m, int n, int* colSize) {
-    for (int l = 0, r = n - 1; l < r; l++, r--) {
-        for (int i = 0; i < r - l; i++) {
+    for (int l = 0, r = n - 1; l < r; l++, r--) {  // advance left pointer inward
+        for (int i = 0; i < r - l; i++) {  // scan through each element one step at a time
             int topLeft = m[l][l + i]; // rotate 4 cells clockwise
             m[l][l + i] = m[r - i][l];
             m[r - i][l] = m[r][r - i];
@@ -1660,11 +1661,11 @@ int* spiralOrder(int** m, int R, int* colSize, int* retSize) {
 
 int* spiralOrder(int** m, int R, int* colSize, int* retSize) {
     int C = colSize[0], total = R * C;
-    int* res = malloc(total * sizeof(int));
+    int* res = malloc(total * sizeof(int));  // allocate dynamic array storage on the heap
     bool* vis = calloc(total, sizeof(bool));
     int dr[4] = {0, 1, 0, -1}, dc[4] = {1, 0, -1, 0}; // right, down, left, up
     int r = 0, c = 0, d = 0;
-    for (int k = 0; k < total; k++) {
+    for (int k = 0; k < total; k++) {  // scan through each element one step at a time
         res[k] = m[r][c]; vis[r * C + c] = true;
         int nr = r + dr[d], nc = c + dc[d];
         if (nr < 0 || nc < 0 || nr >= R || nc >= C || vis[nr * C + nc]) d = (d + 1) % 4; // turn right
@@ -1686,9 +1687,9 @@ int* spiralOrder(int** m, int R, int* colSize, int* retSize) {
 
 void setZeroes(int** m, int R, int* colSize) {
     int C = colSize[0];
-    bool* zRow = calloc(R, sizeof(bool));
+    bool* zRow = calloc(R, sizeof(bool));  // allocate dynamic array storage on the heap
     bool* zCol = calloc(C, sizeof(bool));
-    for (int r = 0; r < R; r++)
+    for (int r = 0; r < R; r++)  // loop through each row or index in sequence
         for (int c = 0; c < C; c++)
             if (m[r][c] == 0) { zRow[r] = true; zCol[c] = true; } // mark row and col
     for (int r = 0; r < R; r++)
@@ -1705,15 +1706,15 @@ void setZeroes(int** m, int R, int* colSize) {
 void setZeroes(int** m, int R, int* colSize) {
     int C = colSize[0];
     bool row0Zero = false;
-    for (int r = 0; r < R; r++) {
-        for (int c = 0; c < C; c++) {
+    for (int r = 0; r < R; r++) {  // loop through each row or index in sequence
+        for (int c = 0; c < C; c++) {  // scan through each element one step at a time
             if (m[r][c] == 0) {
                 m[0][c] = 0; // mark column c in top row
                 if (r > 0) m[r][0] = 0; else row0Zero = true;
             }
         }
     }
-    for (int r = 1; r < R; r++)
+    for (int r = 1; r < R; r++)  // loop through each row or index in sequence
         for (int c = 1; c < C; c++)
             if (m[r][0] == 0 || m[0][c] == 0) m[r][c] = 0;
     if (m[0][0] == 0) for (int r = 0; r < R; r++) m[r][0] = 0;
@@ -1731,11 +1732,11 @@ void setZeroes(int** m, int R, int* colSize) {
 static int nextNum(int n) {
     int sum = 0;
     while (n > 0) { int d = n % 10; sum += d * d; n /= 10; } // sum of squared digits
-    return sum;
+    return sum;  // return final computed answer
 }
 
 bool isHappy(int n) {
-    int slow = n, fast = nextNum(n);
+    int slow = n, fast = nextNum(n);  // slow/fast pointers move at 1x and 2x speed
     while (fast != 1 && slow != fast) {
         slow = nextNum(slow);
         fast = nextNum(nextNum(fast)); // detect cycle without hash set
@@ -1750,12 +1751,12 @@ bool isHappy(int n) {
 
 bool isHappy(int n) {
     // Every unhappy number eventually enters the single 4 -> 16 -> 37 -> ... cycle
-    while (n != 1 && n != 4) {
+    while (n != 1 && n != 4) {  // repeat step until stopping condition is met
         int sum = 0;
         while (n > 0) { int d = n % 10; sum += d * d; n /= 10; }
         n = sum;
     }
-    return n == 1;
+    return n == 1;  // return final computed answer
 }`,
     },
   ],
@@ -1768,7 +1769,7 @@ bool isHappy(int n) {
 #include <string.h>
 
 int* plusOne(int* digits, int n, int* returnSize) {
-    for (int i = n - 1; i >= 0; i--) {
+    for (int i = n - 1; i >= 0; i--) {  // scan through each element one step at a time
         if (digits[i] < 9) {
             digits[i]++; // simple increment, no further carry
             int* res = malloc(n * sizeof(int));
@@ -1790,9 +1791,9 @@ int* plusOne(int* digits, int n, int* returnSize) {
       code: `#include <stdlib.h>
 
 int* plusOne(int* digits, int n, int* returnSize) {
-    int* res = malloc((n + 1) * sizeof(int));
+    int* res = malloc((n + 1) * sizeof(int));  // allocate dynamic array storage on the heap
     int carry = 1;
-    for (int i = n - 1; i >= 0; i--) {
+    for (int i = n - 1; i >= 0; i--) {  // scan through each element one step at a time
         int sum = digits[i] + carry;
         res[i + 1] = sum % 10;
         carry = sum / 10;
@@ -1827,13 +1828,13 @@ int* plusOne(int* digits, int n, int* returnSize) {
       code: `static double fastPow(double x, long n) {
     if (n == 0) return 1.0;
     double half = fastPow(x, n / 2); // compute x^(n/2) once
-    return (n % 2 == 0) ? half * half : half * half * x;
+    return (n % 2 == 0) ? half * half : half * half * x;  // return final computed answer
 }
 
 double myPow(double x, int n) {
     long exp = n;
     if (exp < 0) { x = 1.0 / x; exp = -exp; }
-    return fastPow(x, exp);
+    return fastPow(x, exp);  // return final computed answer
 }`,
     },
   ],
@@ -1848,7 +1849,7 @@ double myPow(double x, int n) {
 char* multiply(const char* a, const char* b) {
     if (a[0] == '0' || b[0] == '0') return strdup("0");
     int m = strlen(a), n = strlen(b);
-    int* pos = calloc(m + n, sizeof(int));
+    int* pos = calloc(m + n, sizeof(int));  // allocate dynamic array storage on the heap
     for (int i = m - 1; i >= 0; i--) {
         for (int j = n - 1; j >= 0; j--) {
             int mul = (a[i] - '0') * (b[j] - '0');
@@ -1874,7 +1875,7 @@ char* multiply(const char* a, const char* b) {
 char* multiply(const char* a, const char* b) {
     if (a[0] == '0' || b[0] == '0') return strdup("0");
     int m = strlen(a), n = strlen(b);
-    int* acc = calloc(m + n, sizeof(int));
+    int* acc = calloc(m + n, sizeof(int));  // allocate dynamic array storage on the heap
     for (int i = m - 1; i >= 0; i--)
         for (int j = n - 1; j >= 0; j--)
             acc[i + j + 1] += (a[i] - '0') * (b[j] - '0'); // raw digit products
@@ -1883,7 +1884,7 @@ char* multiply(const char* a, const char* b) {
     char* out = malloc(m + n + 1);
     int k = acc[0] == 0 ? 1 : 0, p = 0;
     while (k < m + n) out[p++] = (char)('0' + acc[k++]);
-    out[p] = '\\0'; free(acc); return out;
+    out[p] = '\\0'; free(acc); return out;  // free temporary heap memory to prevent leaks
 }`,
     },
   ],
@@ -1908,7 +1909,7 @@ void detectSquaresAdd(DetectSquares* obj, int* p, int size) {
 
 int detectSquaresCount(DetectSquares* obj, int* q, int size) {
     int qx = q[0], qy = q[1], total = 0;
-    for (int i = 0; i < obj->n; i++) {
+    for (int i = 0; i < obj->n; i++) {  // scan through each element one step at a time
         int px = obj->pts[i][0], py = obj->pts[i][1];
         if (abs(px - qx) != abs(py - qy) || px == qx) continue; // must form non-zero square diagonal
         total += obj->cnt[qx][py] * obj->cnt[px][qy];           // multiply other two corners
@@ -1923,7 +1924,7 @@ int detectSquaresCount(DetectSquares* obj, int* q, int size) {
 
 int countSameX(int cnt[1001][1001], int qx, int qy) {
     int total = 0;
-    for (int y = 0; y <= 1000; y++) {
+    for (int y = 0; y <= 1000; y++) {  // scan through each element one step at a time
         if (y == qy || cnt[qx][y] == 0) continue;
         int side = abs(y - qy);
         if (qx - side >= 0)   total += cnt[qx][y] * cnt[qx - side][qy] * cnt[qx - side][y]; // square left
@@ -1941,7 +1942,7 @@ int countSameX(int cnt[1001][1001], int qx, int qy) {
       complexity: 'Time O(n) · Space O(1)',
       code: `int singleNumber(int* nums, int n) {
     int res = 0;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         res ^= nums[i]; // duplicate pairs cancel out (a ^ a = 0)
     }
     return res;
@@ -1957,11 +1958,11 @@ static int cmpInt(const void* a, const void* b) {
 }
 
 int singleNumber(int* nums, int n) {
-    qsort(nums, n, sizeof(int), cmpInt);
+    qsort(nums, n, sizeof(int), cmpInt);  // sort elements so duplicates or bounds sit in order
     for (int i = 0; i + 1 < n; i += 2) {
         if (nums[i] != nums[i + 1]) return nums[i]; // unpaired element
     }
-    return nums[n - 1];
+    return nums[n - 1];  // return final computed answer
 }`,
     },
   ],
@@ -1974,11 +1975,11 @@ int singleNumber(int* nums, int n) {
 
 int hammingWeight(uint32_t n) {
     int count = 0;
-    while (n) {
+    while (n) {  // repeat step until stopping condition is met
         n &= (n - 1); // strips the lowest 1-bit in a single step
         count++;
     }
-    return count;
+    return count;  // return final computed answer
 }`,
     },
     {
@@ -1988,11 +1989,11 @@ int hammingWeight(uint32_t n) {
 
 int hammingWeight(uint32_t n) {
     int count = 0;
-    for (int i = 0; i < 32; i++) {
+    for (int i = 0; i < 32; i++) {  // scan through each element one step at a time
         count += (n & 1u); // add 1 if lowest bit is set
         n >>= 1;
     }
-    return count;
+    return count;  // return final computed answer
 }`,
     },
   ],
@@ -2004,13 +2005,13 @@ int hammingWeight(uint32_t n) {
       code: `#include <stdlib.h>
 
 int* countBits(int n, int* returnSize) {
-    int* dp = malloc((n + 1) * sizeof(int));
+    int* dp = malloc((n + 1) * sizeof(int));  // allocate dynamic array storage on the heap
     dp[0] = 0;
     for (int i = 1; i <= n; i++) {
         dp[i] = dp[i >> 1] + (i & 1); // bits of i/2 plus parity bit
     }
     *returnSize = n + 1;
-    return dp;
+    return dp;  // return final computed answer
 }`,
     },
     {
@@ -2019,14 +2020,14 @@ int* countBits(int n, int* returnSize) {
       code: `#include <stdlib.h>
 
 int* countBits(int n, int* returnSize) {
-    int* res = malloc((n + 1) * sizeof(int));
+    int* res = malloc((n + 1) * sizeof(int));  // allocate dynamic array storage on the heap
     for (int i = 0; i <= n; i++) {
         int x = i, ones = 0;
         while (x) { x &= (x - 1); ones++; } // count set bits of i
         res[i] = ones;
     }
     *returnSize = n + 1;
-    return res;
+    return res;  // return final computed answer
 }`,
     },
   ],
@@ -2039,11 +2040,11 @@ int* countBits(int n, int* returnSize) {
 
 uint32_t reverseBits(uint32_t n) {
     uint32_t res = 0;
-    for (int i = 0; i < 32; i++) {
+    for (int i = 0; i < 32; i++) {  // scan through each element one step at a time
         res = (res << 1) | (n & 1u); // push lowest bit of n onto res
         n >>= 1;
     }
-    return res;
+    return res;  // return final computed answer
 }`,
     },
     {
@@ -2052,12 +2053,12 @@ uint32_t reverseBits(uint32_t n) {
       code: `#include <stdint.h>
 
 uint32_t reverseBits(uint32_t n) {
-    n = (n >> 16) | (n << 16);
-    n = ((n & 0xff00ff00u) >> 8) | ((n & 0x00ff00ffu) << 8);
-    n = ((n & 0xf0f0f0f0u) >> 4) | ((n & 0x0f0f0f0fu) << 4);
-    n = ((n & 0xccccccccu) >> 2) | ((n & 0x33333333u) << 2);
-    n = ((n & 0xaaaaaaaau) >> 1) | ((n & 0x55555555u) << 1); // swap adjacent bits
-    return n;
+    n = (n >> 16) | (n << 16);                                     // swap 16-bit halves
+    n = ((n & 0xff00ff00u) >> 8) | ((n & 0x00ff00ffu) << 8);      // swap adjacent bytes
+    n = ((n & 0xf0f0f0f0u) >> 4) | ((n & 0x0f0f0f0fu) << 4);      // swap 4-bit nibbles
+    n = ((n & 0xccccccccu) >> 2) | ((n & 0x33333333u) << 2);      // swap 2-bit pairs
+    n = ((n & 0xaaaaaaaau) >> 1) | ((n & 0x55555555u) << 1);      // swap adjacent single bits
+    return n;  // return reversed 32-bit integer
 }`,
     },
   ],
@@ -2091,7 +2092,7 @@ uint32_t reverseBits(uint32_t n) {
       title: 'Way 1: Half-Adder XOR + Shifted Carry (Optimal)',
       complexity: 'Time O(1) · Space O(1)',
       code: `int getSum(int a, int b) {
-    while (b != 0) {
+    while (b != 0) {  // repeat step until stopping condition is met
         unsigned int carry = (unsigned int)(a & b) << 1; // unsigned shift avoids UB
         a = a ^ b; // sum without carry
         b = (int)carry;
@@ -2118,7 +2119,7 @@ uint32_t reverseBits(uint32_t n) {
 
 int reverse(int x) {
     int rev = 0;
-    while (x != 0) {
+    while (x != 0) {  // repeat step until stopping condition is met
         int d = x % 10;
         x /= 10;
         if (rev > INT_MAX / 10 || (rev == INT_MAX / 10 && d > 7)) return 0;  // +overflow
@@ -2135,7 +2136,7 @@ int reverse(int x) {
 
 int reverse(int x) {
     long long rev = 0;
-    while (x != 0) {
+    while (x != 0) {  // repeat step until stopping condition is met
         rev = rev * 10 + (x % 10); // build reversed integer in 64-bit variable
         x /= 10;
     }

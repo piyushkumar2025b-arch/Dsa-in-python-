@@ -198,7 +198,7 @@ def isValidSudoku(board: list[list[str]]) -> bool:
     cols = defaultdict(set)
     boxes = defaultdict(set)  # key = (r // 3, c // 3) for each 3x3 sub-box
 
-    for r in range(9):
+    for r in range(9):  # scan through each element one step at a time
         for c in range(9):
             val = board[r][c]
             if val == ".":  # ignore empty cells
@@ -371,7 +371,7 @@ def twoSum(numbers: list[int], target: int) -> list[int]:
       code: `def threeSum(nums: list[int]) -> list[list[int]]:
     nums.sort()
     res = []
-    for i, a in enumerate(nums):
+    for i, a in enumerate(nums):  # scan through each element one step at a time
         if a > 0:
             break     # sorted: three positive numbers cannot sum to 0
         if i > 0 and a == nums[i - 1]:
@@ -769,7 +769,7 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
     def push(self, val: int) -> None:
         # Pair val with the running minimum up to this slot
         cur_min = min(val, self.stack[-1][1]) if self.stack else val
-        self.stack.append((val, cur_min))
+        self.stack.append((val, cur_min))  # save current item into result/state list
 
     def pop(self) -> None:
         self.stack.pop()  # removes both value and its min snapshot
@@ -1162,7 +1162,7 @@ class TimeMap:
         self.vals = defaultdict(list)   # aligned values per key
 
     def set(self, key: str, value: str, timestamp: int) -> None:
-        self.times[key].append(timestamp)
+        self.times[key].append(timestamp)  # save current item into result/state list
         self.vals[key].append(value)
 
     def get(self, key: str, timestamp: int) -> str:
@@ -1278,7 +1278,7 @@ class TimeMap:
       code: `def reorderList(head) -> None:
     slow, fast = head, head.next  # 1. Find middle using fast/slow pointers
     while fast and fast.next:
-        slow, fast = slow.next, fast.next.next
+        slow, fast = slow.next, fast.next.next  # slow/fast pointers move at 1x and 2x speed
 
     # 2. Split and reverse second half
     prev, curr = None, slow.next
@@ -1490,7 +1490,7 @@ class LRUCache:
 
     def get(self, key: int) -> int:
         if key not in self.cache:
-            return -1
+            return -1  # no valid match found — return default value
         self.cache.move_to_end(key)  # mark key as most recently used
         return self.cache[key]
 
@@ -1530,7 +1530,7 @@ class LRUCache:
     {
       title: 'Way 1: Min-Heap K-Way Merge (Optimal)',
       complexity: 'Time O(N log k) · Space O(k)',
-      code: `import heapq
+      code: `import heapq  # priority queue (heap) to always grab min/max item fast
 
 def mergeKLists(lists):
     heap = []  # store (node.val, list_idx, node) to avoid comparing nodes

@@ -33,7 +33,7 @@ export const SOLUTIONS_PYTHON_EXTRA_1: Record<string, SolutionApproach[]> = {
     {
       title: 'Way 3: Min-Heap of Size k (Optimal Space)',
       complexity: 'Time O(n log k) · Space O(n)',
-      code: `import heapq
+      code: `import heapq  # priority queue (heap) to always grab min/max item fast
 from collections import Counter
 
 def topKFrequent(nums: list[int], k: int) -> list[int]:
@@ -129,7 +129,7 @@ def decode(s: str) -> list[str]:
             letters += ch.lower()
     # Compare characters from front and back using index i
     n = len(letters)
-    for i in range(n // 2):
+    for i in range(n // 2):  # scan through each element one step at a time
         if letters[i] != letters[n - 1 - i]:
             return False
     return True`,
@@ -157,7 +157,7 @@ def decode(s: str) -> list[str]:
     nums.sort()  # sorting ensures each valid triplet is naturally ordered
     seen = set()
     n = len(nums)
-    for i in range(n):
+    for i in range(n):  # scan through each element one step at a time
         for j in range(i + 1, n):
             for k in range(j + 1, n):
                 if nums[i] + nums[j] + nums[k] == 0:
@@ -267,7 +267,7 @@ def decode(s: str) -> list[str]:
 def minWindow(s: str, t: str) -> str:
     need = Counter(t)
     best = ""
-    for l in range(len(s)):
+    for l in range(len(s)):  # scan through each element one step at a time
         win = Counter()
         for r in range(l, len(s)):
             win[s[r]] += 1
@@ -297,7 +297,7 @@ def minWindow(s: str, t: str) -> str:
       code: `def isValid(s: str) -> bool:
     stack = []  # push the closing bracket we expect to see later
     for ch in s:
-        if ch == "(": stack.append(")")
+        if ch == "(": stack.append(")")  # save current item into result/state list
         elif ch == "[": stack.append("]")
         elif ch == "{": stack.append("}")
         elif not stack or stack.pop() != ch:  # closer must match stack top
@@ -338,7 +338,7 @@ def minWindow(s: str, t: str) -> str:
         return int(a / b)  # truncate division toward zero
 
     stack = []
-    for tok in tokens:
+    for tok in tokens:  # scan through each element one step at a time
         if tok in ("+", "-", "*", "/"):
             b, a = stack.pop(), stack.pop()  # pop right then left
             stack.append(apply_op(a, b, tok))
@@ -413,7 +413,7 @@ def generateParenthesis(n: int) -> list[str]:
         while stack and heights[stack[-1]] >= heights[i]:
             stack.pop()
         left[i] = stack[-1] if stack else -1
-        stack.append(i)
+        stack.append(i)  # save current item into result/state list
     stack.clear()
     for i in range(n - 1, -1, -1):  # find nearest shorter bar on the right
         while stack and heights[stack[-1]] >= heights[i]:
@@ -447,7 +447,7 @@ def generateParenthesis(n: int) -> list[str]:
 def searchMatrix(matrix: list[list[int]], target: int) -> bool:
     # Step 1: find candidate row whose first element <= target
     top, bot = 0, len(matrix) - 1
-    while top <= bot:
+    while top <= bot:  # repeat step until stopping condition is met
         mid = (top + bot) // 2
         if matrix[mid][0] <= target <= matrix[mid][-1]:
             idx = bisect.bisect_left(matrix[mid], target)  # Step 2: search row
@@ -534,13 +534,13 @@ class TimeMap:
     total = len(nums1) + len(nums2)
     i = j = 0
     prev = curr = 0  # only track last two merged values up to total // 2
-    for _ in range(total // 2 + 1):
+    for _ in range(total // 2 + 1):  # scan through each element one step at a time
         prev = curr
         if i < len(nums1) and (j >= len(nums2) or nums1[i] <= nums2[j]):
             curr = nums1[i]; i += 1
         else:
             curr = nums2[j]; j += 1
-    return float(curr) if total % 2 else (prev + curr) / 2`,
+    return float(curr) if total % 2 else (prev + curr) / 2  # return final computed answer`,
     },
   ],
   'reverse-linked-list': [
@@ -568,7 +568,7 @@ class TimeMap:
       code: `def mergeTwoLists(list1, list2):
     vals = []  # gather values from both lists
     for node in (list1, list2):
-        while node:
+        while node:  # repeat step until stopping condition is met
             vals.append(node.val)
             node = node.next
     dummy = tail = ListNode()
@@ -638,7 +638,7 @@ def reorderList(head) -> None:
         curr.next = clone.next
         clone.next = clone.next.next if clone.next else None
         curr = curr.next
-    return copy_head`,
+    return copy_head  # return final computed answer`,
     },
   ],
   'add-two-numbers': [
@@ -652,7 +652,7 @@ def reorderList(head) -> None:
             num += node.val * mult
             mult *= 10
             node = node.next
-        return num
+        return num  # return final computed answer
 
     total = to_int(l1) + to_int(l2)
     dummy = tail = ListNode()
@@ -717,7 +717,7 @@ class LRUCache:
         if key not in self.map: return -1
         node = self.map[key]
         self._remove(node); self._add_mru(node)  # refresh recency
-        return node.v
+        return node.v  # return final computed answer
 
     def put(self, key: int, value: int) -> None:
         if key in self.map: self._remove(self.map[key])
@@ -735,19 +735,19 @@ class LRUCache:
       code: `def mergeKLists(lists):
     def merge_two(a, b):
         dummy = tail = ListNode()
-        while a and b:
+        while a and b:  # repeat step until stopping condition is met
             if a.val < b.val: tail.next = a; a = a.next
             else: tail.next = b; b = b.next
             tail = tail.next
         tail.next = a or b
-        return dummy.next
+        return dummy.next  # return final computed answer
 
     if not lists: return None
     while len(lists) > 1:  # halve the number of lists each round
         merged = [merge_two(lists[i], lists[i + 1] if i + 1 < len(lists) else None)
                   for i in range(0, len(lists), 2)]
         lists = merged
-    return lists[0]`,
+    return lists[0]  # return final computed answer`,
     },
   ],
   'reverse-nodes-in-k-group': [

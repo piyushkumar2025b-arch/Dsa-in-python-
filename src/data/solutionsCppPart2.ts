@@ -12,11 +12,11 @@ using namespace std;
 class Solution {
 public:
     TreeNode* invertTree(TreeNode* root) {
-        if (!root) return nullptr;
+        if (!root) return nullptr;  // base case: stop early when input or node is empty
         swap(root->left, root->right); // swap child pointers
         invertTree(root->left);
         invertTree(root->right);
-        return root;
+        return root;  // return final computed answer
     }
 };`,
     },
@@ -30,15 +30,15 @@ using namespace std;
 class Solution {
 public:
     TreeNode* invertTree(TreeNode* root) {
-        if (!root) return nullptr;
+        if (!root) return nullptr;  // base case: stop early when input or node is empty
         queue<TreeNode*> q({root});
-        while (!q.empty()) {
+        while (!q.empty()) {  // process remaining nodes while queue is non-empty
             TreeNode* node = q.front(); q.pop();
             swap(node->left, node->right); // invert current node
             if (node->left) q.push(node->left);
             if (node->right) q.push(node->right);
         }
-        return root;
+        return root;  // return final computed answer
     }
 };`,
     },
@@ -54,8 +54,9 @@ using namespace std;
 class Solution {
 public:
     int maxDepth(TreeNode* root) {
-        if (!root) return 0; // empty tree depth
-        return 1 + max(maxDepth(root->left), maxDepth(root->right));
+        if (!root) return 0; // base case: empty subtree has height 0
+        // Take the deeper child subtree and add 1 for root
+        return 1 + max(maxDepth(root->left), maxDepth(root->right)); // post-order height
     }
 };`,
     },
@@ -68,8 +69,8 @@ using namespace std;
 class Solution {
 public:
     int maxDepth(TreeNode* root) {
-        if (!root) return 0;
-        queue<TreeNode*> q({root});
+        if (!root) return 0;  // base case: stop early when input or node is empty
+        queue<TreeNode*> q({root});  // FIFO queue for level-by-level / BFS traversal
         int depth = 0;
         while (!q.empty()) {
             for (int i = q.size(); i > 0; i--) { // snapshot current level
@@ -79,7 +80,7 @@ public:
             }
             depth++;
         }
-        return depth;
+        return depth;  // return final computed answer
     }
 };`,
     },
@@ -95,10 +96,10 @@ using namespace std;
 class Solution {
     int best = 0;
     int height(TreeNode* n) {
-        if (!n) return 0;
+        if (!n) return 0;  // base case: stop early when input or node is empty
         int l = height(n->left), r = height(n->right);
         best = max(best, l + r); // path through n uses l + r edges
-        return 1 + max(l, r);
+        return 1 + max(l, r);  // update best value seen so far
     }
 public:
     int diameterOfBinaryTree(TreeNode* root) { height(root); return best; }
@@ -111,10 +112,11 @@ public:
 using namespace std;
 
 class Solution {
+    // update best value seen so far
     int depth(TreeNode* n) { return n ? 1 + max(depth(n->left), depth(n->right)) : 0; }
 public:
     int diameterOfBinaryTree(TreeNode* root) {
-        if (!root) return 0;
+        if (!root) return 0;  // base case: stop early when input or node is empty
         int viaRoot = depth(root->left) + depth(root->right); // arch through root
         return max({viaRoot, diameterOfBinaryTree(root->left), diameterOfBinaryTree(root->right)});
     }
@@ -132,11 +134,11 @@ using namespace std;
 
 class Solution {
     int check(TreeNode* n) {
-        if (!n) return 0;
+        if (!n) return 0;  // base case: stop early when input or node is empty
         int l = check(n->left); if (l == -1) return -1;
         int r = check(n->right); if (r == -1) return -1;
         if (abs(l - r) > 1) return -1; // height difference > 1 -> unbalanced
-        return 1 + max(l, r);
+        return 1 + max(l, r);  // update best value seen so far
     }
 public:
     bool isBalanced(TreeNode* root) { return check(root) != -1; }
@@ -153,8 +155,8 @@ class Solution {
     int h(TreeNode* n) { return n ? 1 + max(h(n->left), h(n->right)) : 0; }
 public:
     bool isBalanced(TreeNode* root) {
-        if (!root) return true;
-        return abs(h(root->left) - h(root->right)) <= 1 &&
+        if (!root) return true;  // base case: stop early when input or node is empty
+        return abs(h(root->left) - h(root->right)) <= 1 &&  // return final computed answer
                isBalanced(root->left) && isBalanced(root->right); // check children too
     }
 };`,
@@ -168,8 +170,9 @@ public:
       code: `class Solution {
 public:
     bool isSameTree(TreeNode* p, TreeNode* q) {
-        if (!p && !q) return true;
+        if (!p && !q) return true;  // base case: stop early when input or node is empty
         if (!p || !q || p->val != q->val) return false; // structure or value differs
+        // return final computed answer
         return isSameTree(p->left, q->left) && isSameTree(p->right, q->right);
     }
 };`,
@@ -183,7 +186,7 @@ using namespace std;
 class Solution {
 public:
     bool isSameTree(TreeNode* p, TreeNode* q) {
-        queue<pair<TreeNode*, TreeNode*>> bfs;
+        queue<pair<TreeNode*, TreeNode*>> bfs;  // FIFO queue for level-by-level / BFS traversal
         bfs.push({p, q});
         while (!bfs.empty()) {
             auto [a, b] = bfs.front(); bfs.pop(); // compare paired nodes
@@ -192,7 +195,7 @@ public:
             bfs.push({a->left, b->left});
             bfs.push({a->right, b->right});
         }
-        return true;
+        return true;  // all checks passed — return true
     }
 };`,
     },
@@ -204,7 +207,8 @@ public:
       complexity: 'Time O(m · n) · Space O(h)',
       code: `class Solution {
     bool same(TreeNode* a, TreeNode* b) {
-        if (!a && !b) return true;
+        if (!a && !b) return true;  // base case: stop early when input or node is empty
+        // early return once base or match condition is met
         if (!a || !b || a->val != b->val) return false;
         return same(a->left, b->left) && same(a->right, b->right);
     }
@@ -225,7 +229,7 @@ using namespace std;
 class Solution {
     void serialize(TreeNode* n, string& out) {
         if (!n) { out += "#,"; return; } // preserve null leaves
-        out += "^" + to_string(n->val) + ",";
+        out += "^" + to_string(n->val) + ","; // delimiter prevents "12" matching "2"
         serialize(n->left, out);
         serialize(n->right, out);
     }
@@ -233,7 +237,7 @@ public:
     bool isSubtree(TreeNode* root, TreeNode* subRoot) {
         string s1, s2;
         serialize(root, s1); serialize(subRoot, s2);
-        return s1.find(s2) != string::npos;
+        return s1.find(s2) != string::npos; // check if subRoot appears inside root
     }
 };`,
     },
@@ -246,12 +250,12 @@ public:
       code: `class Solution {
 public:
     TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
-        while (root) {
+        while (root) {  // repeat step until stopping condition is met
             if (p->val < root->val && q->val < root->val) root = root->left;
             else if (p->val > root->val && q->val > root->val) root = root->right;
             else return root; // split point reached
         }
-        return nullptr;
+        return nullptr;  // no valid match found — return default value
     }
 };`,
     },
@@ -265,7 +269,7 @@ public:
             return lowestCommonAncestor(root->left, p, q);  // both smaller
         if (p->val > root->val && q->val > root->val)
             return lowestCommonAncestor(root->right, p, q); // both larger
-        return root;
+        return root;  // return final computed answer
     }
 };`,
     },
@@ -283,12 +287,12 @@ class Solution {
 public:
     vector<vector<int>> levelOrder(TreeNode* root) {
         vector<vector<int>> res;
-        if (!root) return res;
+        if (!root) return res;  // base case: stop early when input or node is empty
         queue<TreeNode*> q({root});
         while (!q.empty()) {
             int sz = q.size(); // freeze current level node count
             vector<int> level;
-            while (sz--) {
+            while (sz--) {  // repeat step until stopping condition is met
                 TreeNode* n = q.front(); q.pop();
                 level.push_back(n->val);
                 if (n->left) q.push(n->left);
@@ -308,10 +312,10 @@ using namespace std;
 
 class Solution {
     void dfs(TreeNode* n, int depth, vector<vector<int>>& res) {
-        if (!n) return;
+        if (!n) return;  // base case: stop early when input or node is empty
         if (depth == (int)res.size()) res.push_back({}); // open new level bucket
-        res[depth].push_back(n->val);
-        dfs(n->left, depth + 1, res);
+        res[depth].push_back(n->val);  // save current item into result/state list
+        dfs(n->left, depth + 1, res);  // recursively explore next branch or subproblem
         dfs(n->right, depth + 1, res);
     }
 public:
@@ -334,11 +338,11 @@ class Solution {
 public:
     vector<int> rightSideView(TreeNode* root) {
         vector<int> res;
-        if (!root) return res;
+        if (!root) return res;  // base case: stop early when input or node is empty
         queue<TreeNode*> q({root});
-        while (!q.empty()) {
+        while (!q.empty()) {  // process remaining nodes while queue is non-empty
             int sz = q.size();
-            for (int i = 0; i < sz; i++) {
+            for (int i = 0; i < sz; i++) {  // scan through each element one step at a time
                 TreeNode* n = q.front(); q.pop();
                 if (i == sz - 1) res.push_back(n->val); // rightmost node at depth
                 if (n->left) q.push(n->left);
@@ -357,7 +361,7 @@ using namespace std;
 
 class Solution {
     void dfs(TreeNode* n, int d, vector<int>& res) {
-        if (!n) return;
+        if (!n) return;  // base case: stop early when input or node is empty
         if (d == (int)res.size()) res.push_back(n->val); // first node seen at depth d
         dfs(n->right, d + 1, res);                        // traverse right before left
         dfs(n->left, d + 1, res);
@@ -379,9 +383,9 @@ using namespace std;
 
 class Solution {
     int dfs(TreeNode* n, int maxVal) {
-        if (!n) return 0;
+        if (!n) return 0;  // base case: stop early when input or node is empty
         int good = n->val >= maxVal ? 1 : 0; // node >= every ancestor
-        int nextMax = max(maxVal, n->val);
+        int nextMax = max(maxVal, n->val);  // update best value seen so far
         return good + dfs(n->left, nextMax) + dfs(n->right, nextMax);
     }
 public:
@@ -398,10 +402,10 @@ using namespace std;
 class Solution {
 public:
     int goodNodes(TreeNode* root) {
-        stack<pair<TreeNode*, int>> st;
+        stack<pair<TreeNode*, int>> st;  // stack tracks pending elements in LIFO order
         st.push({root, root->val});
         int count = 0;
-        while (!st.empty()) {
+        while (!st.empty()) {  // repeat step until stopping condition is met
             auto [node, mx] = st.top(); st.pop();
             if (node->val >= mx) count++; // no ancestor exceeded node->val
             int nextMx = max(mx, node->val); // propagate path maximum
@@ -422,8 +426,9 @@ public:
 
 class Solution {
     bool valid(TreeNode* n, long low, long high) {
-        if (!n) return true;
+        if (!n) return true;  // base case: stop early when input or node is empty
         if (n->val <= low || n->val >= high) return false; // outside valid BST bounds
+        // return final computed answer
         return valid(n->left, low, n->val) && valid(n->right, n->val, high);
     }
 public:
@@ -439,11 +444,11 @@ class Solution {
     long prev = LONG_MIN;
 public:
     bool isValidBST(TreeNode* root) {
-        if (!root) return true;
+        if (!root) return true;  // base case: stop early when input or node is empty
         if (!isValidBST(root->left)) return false;
         if (root->val <= prev) return false; // inorder must strictly increase
         prev = root->val;
-        return isValidBST(root->right);
+        return isValidBST(root->right);  // return final computed answer
     }
 };`,
     },
@@ -459,7 +464,7 @@ using namespace std;
 class Solution {
 public:
     int kthSmallest(TreeNode* root, int k) {
-        stack<TreeNode*> st;
+        stack<TreeNode*> st;  // stack tracks pending elements in LIFO order
         TreeNode* curr = root;
         while (curr || !st.empty()) {
             while (curr) { st.push(curr); curr = curr->left; } // go as left as possible
@@ -467,7 +472,7 @@ public:
             if (--k == 0) return curr->val; // k-th visited node in sorted order
             curr = curr->right;
         }
-        return -1;
+        return -1;  // no valid match found — return default value
     }
 };`,
     },
@@ -479,7 +484,7 @@ using namespace std;
 
 class Solution {
     void inorder(TreeNode* n, vector<int>& vals) {
-        if (!n) return;
+        if (!n) return;  // base case: stop early when input or node is empty
         inorder(n->left, vals);
         vals.push_back(n->val); // sorted order
         inorder(n->right, vals);
@@ -487,7 +492,7 @@ class Solution {
 public:
     int kthSmallest(TreeNode* root, int k) {
         vector<int> vals; inorder(root, vals);
-        return vals[k - 1];
+        return vals[k - 1];  // return final computed answer
     }
 };`,
     },
@@ -503,7 +508,7 @@ using namespace std;
 
 class Solution {
     int preIdx = 0;
-    unordered_map<int, int> inPos;
+    unordered_map<int, int> inPos;  // hash map for fast O(1) value/index lookups
     TreeNode* build(vector<int>& pre, int l, int r) {
         if (l > r) return nullptr;
         int val = pre[preIdx++]; // next preorder item is current root
@@ -511,7 +516,7 @@ class Solution {
         int mid = inPos[val];    // O(1) split index
         node->left = build(pre, l, mid - 1);
         node->right = build(pre, mid + 1, r);
-        return node;
+        return node;  // return final computed answer
     }
 public:
     TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
@@ -528,13 +533,13 @@ using namespace std;
 
 class Solution {
     TreeNode* build(vector<int>& pre, int& pIdx, vector<int>& in, int l, int r) {
-        if (l > r) return nullptr;
-        int val = pre[pIdx++], mid = l;
+        if (l > r) return nullptr;  // early return once base or match condition is met
+        int val = pre[pIdx++], mid = l;  // pick midpoint safely without integer overflow
         while (in[mid] != val) mid++; // find root inside inorder slice
         TreeNode* root = new TreeNode(val);
         root->left = build(pre, pIdx, in, l, mid - 1);
         root->right = build(pre, pIdx, in, mid + 1, r);
-        return root;
+        return root;  // return final computed answer
     }
 public:
     TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
@@ -574,12 +579,12 @@ using namespace std;
 
 class Solution {
     pair<int, int> solve(TreeNode* n) {
-        if (!n) return {0, INT_MIN};
+        if (!n) return {0, INT_MIN};  // base case: stop early when input or node is empty
         auto [lb, lBest] = solve(n->left);
-        auto [rb, rBest] = solve(n->right);
+        auto [rb, rBest] = solve(n->right);  // recursively explore next branch or subproblem
         int lg = max(0, lb), rg = max(0, rb);
         int bestHere = max({lBest, rBest, n->val + lg + rg}); // best inside subtree
-        return {n->val + max(lg, rg), bestHere};
+        return {n->val + max(lg, rg), bestHere};  // update best value seen so far
     }
 public:
     int maxPathSum(TreeNode* root) { return solve(root).second; }
@@ -601,7 +606,7 @@ class Trie {
 public:
     void insert(string word) {
         Node* cur = root;
-        for (char c : word) {
+        for (char c : word) {  // scan through each element one step at a time
             if (!cur->next[c - 'a']) cur->next[c - 'a'] = new Node();
             cur = cur->next[c - 'a'];
         }
@@ -609,9 +614,9 @@ public:
     }
     bool search(string word) {
         Node* cur = root;
-        for (char c : word) {
+        for (char c : word) {  // scan through each element one step at a time
             cur = cur->next[c - 'a'];
-            if (!cur) return false;
+            if (!cur) return false;  // base case: stop early when input or node is empty
         }
         return cur->end;
     }
@@ -637,15 +642,16 @@ class Trie {
     Node* root = new Node();
     Node* walk(const string& s) {
         Node* cur = root;
-        for (char c : s) {
+        for (char c : s) {  // scan through each element one step at a time
             if (!cur->next.count(c)) return nullptr; // missing edge
             cur = cur->next[c];
         }
-        return cur;
+        return cur;  // return final computed answer
     }
 public:
     void insert(string word) {
         Node* cur = root;
+        // loop through each row or index in sequence
         for (char c : word) cur = cur->next[c] ? cur->next[c] : (cur->next[c] = new Node());
         cur->end = true;
     }
@@ -666,13 +672,13 @@ class WordDictionary {
     struct Node { Node* next[26] = {}; bool end = false; };
     Node* root = new Node();
     bool dfs(Node* n, const string& w, size_t i) {
-        if (!n) return false;
+        if (!n) return false;  // base case: stop early when input or node is empty
         if (i == w.size()) return n->end;
         if (w[i] == '.') { // try all 26 branches for wildcard
             for (Node* child : n->next) if (child && dfs(child, w, i + 1)) return true;
-            return false;
+            return false;  // condition failed — return false
         }
-        return dfs(n->next[w[i] - 'a'], w, i + 1);
+        return dfs(n->next[w[i] - 'a'], w, i + 1);  // return final computed answer
     }
 public:
     void addWord(string word) {
@@ -697,6 +703,7 @@ using namespace std;
 class WordDictionary {
     unordered_map<int, vector<string>> byLen; // group words by exact length
 public:
+    // save current item into result/state list
     void addWord(string word) { byLen[word.size()].push_back(word); }
     bool search(string word) {
         for (const string& w : byLen[word.size()]) {
@@ -704,9 +711,9 @@ public:
             for (size_t i = 0; i < w.size(); i++) {
                 if (word[i] != '.' && word[i] != w[i]) { ok = false; break; }
             }
-            if (ok) return true;
+            if (ok) return true;  // early return once base or match condition is met
         }
-        return false;
+        return false;  // condition failed — return false
     }
 };`,
     },
@@ -736,7 +743,7 @@ class Solution {
 public:
     vector<string> findWords(vector<vector<char>>& board, vector<string>& words) {
         Node* root = new Node();
-        for (const string& w : words) {
+        for (const string& w : words) {  // scan through each element one step at a time
             Node* cur = root;
             for (char c : w) cur = cur->next[c - 'a'] ? cur->next[c - 'a'] : (cur->next[c - 'a'] = new Node());
             cur->word = w;
@@ -757,18 +764,18 @@ using namespace std;
 
 class Solution {
     bool existWord(vector<vector<char>>& b, int r, int c, const string& w, size_t i) {
-        if (i == w.size()) return true;
+        if (i == w.size()) return true;  // early return once base or match condition is met
         if (r < 0 || c < 0 || r >= (int)b.size() || c >= (int)b[0].size() || b[r][c] != w[i]) return false;
         char ch = b[r][c]; b[r][c] = '#'; // mark cell used
         bool ok = existWord(b, r + 1, c, w, i + 1) || existWord(b, r - 1, c, w, i + 1) ||
                   existWord(b, r, c + 1, w, i + 1) || existWord(b, r, c - 1, w, i + 1);
         b[r][c] = ch;
-        return ok;
+        return ok;  // return final computed answer
     }
 public:
     vector<string> findWords(vector<vector<char>>& board, vector<string>& words) {
         vector<string> res;
-        for (const string& w : words) {
+        for (const string& w : words) {  // scan through each element one step at a time
             bool found = false;
             for (int r = 0; r < (int)board.size() && !found; r++)
                 for (int c = 0; c < (int)board[0].size() && !found; c++)
@@ -795,7 +802,7 @@ class KthLargest {
     priority_queue<int, vector<int>, greater<int>> minH; // keeps k largest values
 public:
     KthLargest(int k, vector<int>& nums) : k(k) {
-        for (int n : nums) add(n);
+        for (int n : nums) add(n);  // scan through each element one step at a time
     }
     int add(int val) {
         minH.push(val);
@@ -816,12 +823,13 @@ class KthLargest {
     vector<int> sorted;
 public:
     KthLargest(int k, vector<int>& nums) : k(k), sorted(nums) {
+        // sort elements so duplicates or bounds sit in order
         sort(sorted.begin(), sorted.end());
     }
     int add(int val) {
         auto pos = lower_bound(sorted.begin(), sorted.end(), val);
         sorted.insert(pos, val); // keep vector sorted
-        return sorted[sorted.size() - k];
+        return sorted[sorted.size() - k];  // return final computed answer
     }
 };`,
     },
@@ -858,13 +866,13 @@ using namespace std;
 class Solution {
 public:
     int lastStoneWeight(vector<int>& stones) {
-        while (stones.size() > 1) {
+        while (stones.size() > 1) {  // repeat step until stopping condition is met
             sort(stones.begin(), stones.end()); // heaviest sit at back
             int y = stones.back(); stones.pop_back();
             int x = stones.back(); stones.pop_back();
-            if (y != x) stones.push_back(y - x);
+            if (y != x) stones.push_back(y - x);  // save current item into result/state list
         }
-        return stones.empty() ? 0 : stones[0];
+        return stones.empty() ? 0 : stones[0];  // return final computed answer
     }
 };`,
     },
@@ -884,8 +892,8 @@ public:
         sort(points.begin(), points.end(), [](const auto& a, const auto& b) {
             return a[0] * a[0] + a[1] * a[1] < b[0] * b[0] + b[1] * b[1]; // squared dist
         });
-        points.resize(k);
-        return points;
+        points.resize(k); // keep only the first k closest points
+        return points;    // return sliced result vector
     }
 };`,
     },
@@ -900,6 +908,7 @@ class Solution {
 public:
     vector<vector<int>> kClosest(vector<vector<int>>& points, int k) {
         priority_queue<pair<int, int>> pq; // max-heap of {dist2, index}
+        // scan through each element one step at a time
         for (int i = 0; i < (int)points.size(); i++) {
             int d = points[i][0] * points[i][0] + points[i][1] * points[i][1];
             pq.push({d, i});
@@ -907,7 +916,7 @@ public:
         }
         vector<vector<int>> res;
         while (!pq.empty()) { res.push_back(points[pq.top().second]); pq.pop(); }
-        return res;
+        return res;  // return final computed answer
     }
 };`,
     },
@@ -929,7 +938,7 @@ public:
             pq.push(n);
             if ((int)pq.size() > k) pq.pop(); // drop smallest
         }
-        return pq.top();
+        return pq.top();  // return final computed answer
     }
 };`,
     },
@@ -945,8 +954,8 @@ public:
     int findKthLargest(vector<int>& nums, int k) {
         // Places the k-th largest element directly at index nums.size() - k
         int target = (int)nums.size() - k;
-        nth_element(nums.begin(), nums.begin() + target, nums.end());
-        return nums[target];
+        nth_element(nums.begin(), nums.begin() + target, nums.end()); // O(n) partition
+        return nums[target]; // value at target is now exact k-th largest
     }
 };`,
     },
@@ -963,8 +972,8 @@ using namespace std;
 class Solution {
 public:
     int leastInterval(vector<char>& tasks, int n) {
-        int freq[26] = {0};
-        for (char t : tasks) freq[t - 'A']++;
+        int freq[26] = {0};  // initialize counts or DP table with starting zeros
+        for (char t : tasks) freq[t - 'A']++;  // scan through each element one step at a time
         int maxF = *max_element(freq, freq + 26);
         int ties = count(freq, freq + 26, maxF); // tasks sharing max frequency
         return max((int)tasks.size(), (maxF - 1) * (n + 1) + ties);
@@ -981,7 +990,7 @@ using namespace std;
 class Solution {
 public:
     int leastInterval(vector<char>& tasks, int n) {
-        int freq[26] = {0};
+        int freq[26] = {0};  // initialize counts or DP table with starting zeros
         for (char t : tasks) freq[t - 'A']++;
         priority_queue<int> pq;
         for (int f : freq) if (f > 0) pq.push(f);
@@ -1035,10 +1044,10 @@ public:
         vector<int> feed;
         while (!pq.empty() && (int)feed.size() < 10) {
             auto [t, tid, u, idx] = pq.top(); pq.pop();
-            feed.push_back(tid);
+            feed.push_back(tid);  // save current item into result/state list
             if (idx > 0) pq.push({tweets[u][idx - 1].first, tweets[u][idx - 1].second, u, idx - 1});
         }
-        return feed;
+        return feed;  // return final computed answer
     }
 };`,
     },
@@ -1052,8 +1061,10 @@ using namespace std;
 
 class Twitter {
     vector<pair<int, int>> allTweets; // {userId, tweetId}
+    // hash map for fast O(1) value/index lookups
     unordered_map<int, unordered_set<int>> follows;
 public:
+    // save current item into result/state list
     void postTweet(int userId, int tweetId) { allTweets.push_back({userId, tweetId}); }
     void follow(int a, int b) { follows[a].insert(b); }
     void unfollow(int a, int b) { follows[a].erase(b); }
@@ -1063,7 +1074,7 @@ public:
             int author = allTweets[i].first;
             if (author == userId || follows[userId].count(author)) res.push_back(allTweets[i].second);
         }
-        return res;
+        return res;  // return final computed answer
     }
 };`,
     },
@@ -1088,7 +1099,7 @@ public:
     }
     double findMedian() {
         if (lo.size() > hi.size()) return lo.top();
-        return (lo.top() + hi.top()) / 2.0;
+        return (lo.top() + hi.top()) / 2.0;  // return final computed answer
     }
 };`,
     },
@@ -1107,8 +1118,8 @@ public:
         arr.insert(lower_bound(arr.begin(), arr.end(), num), num);
     }
     double findMedian() {
-        int n = arr.size();
-        return (n % 2 == 1) ? arr[n / 2] : (arr[n / 2 - 1] + arr[n / 2]) / 2.0;
+        int n = arr.size(); // odd length -> middle item, even -> average of two middles
+        return (n % 2 == 1) ? arr[n / 2] : (arr[n / 2 - 1] + arr[n / 2]) / 2.0; // exact median
     }
 };`,
     },
@@ -1126,7 +1137,7 @@ class Solution {
     void dfs(vector<int>& nums, int start, vector<int>& path, vector<vector<int>>& res) {
         res.push_back(path); // every partial path is a valid subset
         for (int i = start; i < (int)nums.size(); i++) {
-            path.push_back(nums[i]);
+            path.push_back(nums[i]);  // save current item into result/state list
             dfs(nums, i + 1, path, res);
             path.pop_back(); // backtrack
         }
@@ -1134,7 +1145,7 @@ class Solution {
 public:
     vector<vector<int>> subsets(vector<int>& nums) {
         vector<vector<int>> res; vector<int> path;
-        dfs(nums, 0, path, res);
+        dfs(nums, 0, path, res);  // recursively explore next branch or subproblem
         return res;
     }
 };`,
@@ -1149,15 +1160,15 @@ class Solution {
 public:
     vector<vector<int>> subsets(vector<int>& nums) {
         vector<vector<int>> res = {{}};
-        for (int x : nums) {
+        for (int x : nums) {  // scan through each element one step at a time
             int sz = res.size();
-            for (int i = 0; i < sz; i++) {
+            for (int i = 0; i < sz; i++) {  // scan through each element one step at a time
                 auto copy = res[i];
                 copy.push_back(x); // clone existing subset and append x
                 res.push_back(move(copy));
             }
         }
-        return res;
+        return res;  // return final computed answer
     }
 };`,
     },
@@ -1173,7 +1184,7 @@ using namespace std;
 class Solution {
     void dfs(vector<int>& c, int start, int rem, vector<int>& path, vector<vector<int>>& res) {
         if (rem == 0) { res.push_back(path); return; }
-        if (rem < 0) return;
+        if (rem < 0) return;  // early return once base or match condition is met
         for (int i = start; i < (int)c.size(); i++) {
             path.push_back(c[i]);
             dfs(c, i, rem - c[i], path, res); // pass i (not i+1) so c[i] can repeat
@@ -1183,8 +1194,8 @@ class Solution {
 public:
     vector<vector<int>> combinationSum(vector<int>& candidates, int target) {
         vector<vector<int>> res; vector<int> path;
-        dfs(candidates, 0, target, path, res);
-        return res;
+        dfs(candidates, 0, target, path, res);  // recursively explore next branch or subproblem
+        return res;  // return final computed answer
     }
 };`,
     },
@@ -1200,7 +1211,7 @@ class Solution {
         if (rem == 0) { res.push_back(path); return; }
         for (int i = start; i < (int)c.size() && c[i] <= rem; i++) { // prune > rem
             path.push_back(c[i]);
-            dfs(c, i, rem - c[i], path, res);
+            dfs(c, i, rem - c[i], path, res);  // recursively explore next branch or subproblem
             path.pop_back();
         }
     }
@@ -1208,8 +1219,8 @@ public:
     vector<vector<int>> combinationSum(vector<int>& candidates, int target) {
         sort(candidates.begin(), candidates.end());
         vector<vector<int>> res; vector<int> path;
-        dfs(candidates, 0, target, path, res);
-        return res;
+        dfs(candidates, 0, target, path, res);  // recursively explore next branch or subproblem
+        return res;  // return final computed answer
     }
 };`,
     },
@@ -1225,7 +1236,9 @@ using namespace std;
 
 class Solution {
     void dfs(vector<int>& nums, int idx, vector<vector<int>>& res) {
+        // save current item into result/state list
         if (idx == (int)nums.size()) { res.push_back(nums); return; }
+        // scan through each element one step at a time
         for (int i = idx; i < (int)nums.size(); i++) {
             swap(nums[idx], nums[i]); // pick nums[i] for slot idx
             dfs(nums, idx + 1, res);
@@ -1250,8 +1263,9 @@ public:
     vector<vector<int>> permute(vector<int>& nums) {
         sort(nums.begin(), nums.end()); // start from lexicographically smallest
         vector<vector<int>> res;
+        // save current item into result/state list
         do { res.push_back(nums); } while (next_permutation(nums.begin(), nums.end()));
-        return res;
+        return res;  // return final computed answer
     }
 };`,
     },
@@ -1267,17 +1281,17 @@ using namespace std;
 
 class Solution {
     void dfs(vector<int>& nums, int start, vector<int>& path, vector<vector<int>>& res) {
-        res.push_back(path);
+        res.push_back(path);  // save current item into result/state list
         for (int i = start; i < (int)nums.size(); i++) {
             if (i > start && nums[i] == nums[i - 1]) continue; // skip duplicate sibling
             path.push_back(nums[i]);
-            dfs(nums, i + 1, path, res);
+            dfs(nums, i + 1, path, res);  // recursively explore next branch or subproblem
             path.pop_back();
         }
     }
 public:
     vector<vector<int>> subsetsWithDup(vector<int>& nums) {
-        sort(nums.begin(), nums.end());
+        sort(nums.begin(), nums.end());  // sort elements so duplicates or bounds sit in order
         vector<vector<int>> res; vector<int> path;
         dfs(nums, 0, path, res);
         return res;
@@ -1294,9 +1308,10 @@ using namespace std;
 class Solution {
 public:
     vector<vector<int>> subsetsWithDup(vector<int>& nums) {
-        sort(nums.begin(), nums.end());
+        sort(nums.begin(), nums.end());  // sort elements so duplicates or bounds sit in order
         vector<vector<int>> res = {{}};
         int prevEnd = 0;
+        // scan through each element one step at a time
         for (int i = 0; i < (int)nums.size(); i++) {
             // For duplicate numbers, extend only subsets newly added in previous step
             int start = (i > 0 && nums[i] == nums[i - 1]) ? prevEnd : 0;
@@ -1305,7 +1320,7 @@ public:
                 auto copy = res[j]; copy.push_back(nums[i]); res.push_back(move(copy));
             }
         }
-        return res;
+        return res;  // return final computed answer
     }
 };`,
     },
@@ -1326,15 +1341,15 @@ class Solution {
             if (i > start && c[i] == c[i - 1]) continue; // prevent duplicate combinations
             path.push_back(c[i]);
             dfs(c, i + 1, rem - c[i], path, res);
-            path.pop_back();
+            path.pop_back();  // remove item (backtrack or advance window/queue)
         }
     }
 public:
     vector<vector<int>> combinationSum2(vector<int>& candidates, int target) {
         sort(candidates.begin(), candidates.end());
         vector<vector<int>> res; vector<int> path;
-        dfs(candidates, 0, target, path, res);
-        return res;
+        dfs(candidates, 0, target, path, res);  // recursively explore next branch or subproblem
+        return res;  // return final computed answer
     }
 };`,
     },
@@ -1359,8 +1374,8 @@ public:
     vector<vector<int>> combinationSum2(vector<int>& candidates, int target) {
         sort(candidates.begin(), candidates.end());
         vector<vector<int>> res; vector<int> path;
-        dfs(candidates, 0, target, path, res);
-        return res;
+        dfs(candidates, 0, target, path, res);  // recursively explore next branch or subproblem
+        return res;  // return final computed answer
     }
 };`,
     },
@@ -1376,13 +1391,13 @@ using namespace std;
 
 class Solution {
     bool dfs(vector<vector<char>>& b, int r, int c, const string& w, size_t i) {
-        if (i == w.size()) return true;
+        if (i == w.size()) return true;  // early return once base or match condition is met
         if (r < 0 || c < 0 || r >= (int)b.size() || c >= (int)b[0].size() || b[r][c] != w[i]) return false;
         char saved = b[r][c]; b[r][c] = '#'; // mark visited
         bool ok = dfs(b, r + 1, c, w, i + 1) || dfs(b, r - 1, c, w, i + 1) ||
                   dfs(b, r, c + 1, w, i + 1) || dfs(b, r, c - 1, w, i + 1);
         b[r][c] = saved; // restore cell
-        return ok;
+        return ok;  // return final computed answer
     }
 public:
     bool exist(vector<vector<char>>& board, string word) {
@@ -1402,13 +1417,13 @@ using namespace std;
 
 class Solution {
     bool dfs(vector<vector<char>>& b, vector<vector<bool>>& vis, int r, int c, const string& w, size_t i) {
-        if (i == w.size()) return true;
+        if (i == w.size()) return true;  // early return once base or match condition is met
         if (r < 0 || c < 0 || r >= (int)b.size() || c >= (int)b[0].size() || vis[r][c] || b[r][c] != w[i]) return false;
         vis[r][c] = true; // separate visited grid keeps board intact
         bool ok = dfs(b, vis, r + 1, c, w, i + 1) || dfs(b, vis, r - 1, c, w, i + 1) ||
                   dfs(b, vis, r, c + 1, w, i + 1) || dfs(b, vis, r, c - 1, w, i + 1);
         vis[r][c] = false;
-        return ok;
+        return ok;  // return final computed answer
     }
 public:
     bool exist(vector<vector<char>>& board, string word) {
@@ -1416,7 +1431,7 @@ public:
         for (int r = 0; r < (int)board.size(); r++)
             for (int c = 0; c < (int)board[0].size(); c++)
                 if (dfs(board, vis, r, c, word, 0)) return true;
-        return false;
+        return false;  // condition failed — return false
     }
 };`,
     },
@@ -1432,15 +1447,15 @@ using namespace std;
 
 class Solution {
     bool isPal(const string& s, int l, int r) {
-        while (l < r) if (s[l++] != s[r--]) return false;
-        return true;
+        while (l < r) if (s[l++] != s[r--]) return false;  // advance left pointer inward
+        return true;  // all checks passed — return true
     }
     void dfs(const string& s, int start, vector<string>& path, vector<vector<string>>& res) {
         if (start == (int)s.size()) { res.push_back(path); return; }
         for (int end = start; end < (int)s.size(); end++) {
             if (!isPal(s, start, end)) continue; // branch only on palindromic prefix
             path.push_back(s.substr(start, end - start + 1));
-            dfs(s, end + 1, path, res);
+            dfs(s, end + 1, path, res);  // recursively explore next branch or subproblem
             path.pop_back();
         }
     }
@@ -1466,7 +1481,7 @@ class Solution {
         for (int end = start; end < (int)s.size(); end++) {
             if (!pal[start][end]) continue; // O(1) palindrome check
             path.push_back(s.substr(start, end - start + 1));
-            dfs(s, end + 1, pal, path, res);
+            dfs(s, end + 1, pal, path, res);  // recursively explore next branch or subproblem
             path.pop_back();
         }
     }
@@ -1474,11 +1489,11 @@ public:
     vector<vector<string>> partition(string s) {
         int n = s.size();
         vector<vector<bool>> pal(n, vector<bool>(n, false));
-        for (int r = 0; r < n; r++)
+        for (int r = 0; r < n; r++)  // loop through each row or index in sequence
             for (int l = r; l >= 0; l--)
                 pal[l][r] = (s[l] == s[r]) && (r - l <= 2 || pal[l + 1][r - 1]);
         vector<vector<string>> res; vector<string> path;
-        dfs(s, 0, pal, path, res);
+        dfs(s, 0, pal, path, res);  // recursively explore next branch or subproblem
         return res;
     }
 };`,
@@ -1505,9 +1520,9 @@ class Solution {
     }
 public:
     vector<string> letterCombinations(string digits) {
-        if (digits.empty()) return {};
+        if (digits.empty()) return {};  // early return once base or match condition is met
         vector<string> res; string cur;
-        dfs(digits, 0, cur, res);
+        dfs(digits, 0, cur, res);  // recursively explore next branch or subproblem
         return res;
     }
 };`,
@@ -1522,17 +1537,17 @@ using namespace std;
 class Solution {
 public:
     vector<string> letterCombinations(string digits) {
-        if (digits.empty()) return {};
+        if (digits.empty()) return {};  // early return once base or match condition is met
         const vector<string> MAP = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
         vector<string> res = {""};
-        for (char d : digits) {
+        for (char d : digits) {  // scan through each element one step at a time
             vector<string> next;
             for (const string& prefix : res) {
                 for (char ch : MAP[d - '0']) next.push_back(prefix + ch); // append each letter
             }
             res = move(next);
         }
-        return res;
+        return res;  // return final computed answer
     }
 };`,
     },
@@ -1550,7 +1565,7 @@ class Solution {
     void dfs(int r, int n, vector<bool>& col, vector<bool>& d1, vector<bool>& d2,
              vector<string>& board, vector<vector<string>>& res) {
         if (r == n) { res.push_back(board); return; }
-        for (int c = 0; c < n; c++) {
+        for (int c = 0; c < n; c++) {  // scan through each element one step at a time
             if (col[c] || d1[r - c + n] || d2[r + c]) continue;
             col[c] = d1[r - c + n] = d2[r + c] = true; board[r][c] = 'Q';
             dfs(r + 1, n, col, d1, d2, board, res);
@@ -1562,8 +1577,8 @@ public:
         vector<vector<string>> res;
         vector<string> board(n, string(n, '.'));
         vector<bool> col(n), d1(2 * n), d2(2 * n);
-        dfs(0, n, col, d1, d2, board, res);
-        return res;
+        dfs(0, n, col, d1, d2, board, res);  // recursively explore next branch or subproblem
+        return res;  // return final computed answer
     }
 };`,
     },
@@ -1577,16 +1592,16 @@ using namespace std;
 
 class Solution {
     bool safe(const vector<int>& q, int row, int col) {
-        for (int r = 0; r < row; r++) {
+        for (int r = 0; r < row; r++) {  // loop through each row or index in sequence
             if (q[r] == col || abs(q[r] - col) == row - r) return false; // column or diag clash
         }
-        return true;
+        return true;  // all checks passed — return true
     }
     void dfs(int r, int n, vector<int>& q, vector<vector<string>>& res) {
         if (r == n) {
             vector<string> board(n, string(n, '.'));
             for (int i = 0; i < n; i++) board[i][q[i]] = 'Q';
-            res.push_back(move(board));
+            res.push_back(move(board));  // save current item into result/state list
             return;
         }
         for (int c = 0; c < n; c++) if (safe(q, r, c)) { q[r] = c; dfs(r + 1, n, q, res); }
@@ -1609,6 +1624,7 @@ using namespace std;
 
 class Solution {
     void sink(vector<vector<char>>& g, int r, int c) {
+        // early return once base or match condition is met
         if (r < 0 || c < 0 || r >= (int)g.size() || c >= (int)g[0].size() || g[r][c] != '1') return;
         g[r][c] = '0'; // sink visited cell
         sink(g, r + 1, c); sink(g, r - 1, c); sink(g, r, c + 1); sink(g, r, c - 1);
@@ -1619,7 +1635,7 @@ public:
         for (int r = 0; r < (int)grid.size(); r++)
             for (int c = 0; c < (int)grid[0].size(); c++)
                 if (grid[r][c] == '1') { count++; sink(grid, r, c); } // new island
-        return count;
+        return count;  // return final computed answer
     }
 };`,
     },
@@ -1635,14 +1651,14 @@ public:
     int numIslands(vector<vector<char>>& grid) {
         int R = grid.size(), C = grid[0].size(), count = 0;
         int dirs[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        for (int r = 0; r < R; r++) {
+        for (int r = 0; r < R; r++) {  // loop through each row or index in sequence
             for (int c = 0; c < C; c++) {
                 if (grid[r][c] != '1') continue;
                 count++; grid[r][c] = '0';
                 queue<pair<int, int>> q({{r, c}});
-                while (!q.empty()) {
+                while (!q.empty()) {  // process remaining nodes while queue is non-empty
                     auto [cr, cc] = q.front(); q.pop();
-                    for (auto& d : dirs) {
+                    for (auto& d : dirs) {  // scan through each element one step at a time
                         int nr = cr + d[0], nc = cc + d[1];
                         if (nr >= 0 && nc >= 0 && nr < R && nc < C && grid[nr][nc] == '1') {
                             grid[nr][nc] = '0'; q.push({nr, nc}); // mark on enqueue
@@ -1667,6 +1683,7 @@ using namespace std;
 
 class Solution {
     int dfs(vector<vector<int>>& g, int r, int c) {
+        // early return once base or match condition is met
         if (r < 0 || c < 0 || r >= (int)g.size() || c >= (int)g[0].size() || g[r][c] != 1) return 0;
         g[r][c] = 0; // sink land cell
         return 1 + dfs(g, r + 1, c) + dfs(g, r - 1, c) + dfs(g, r, c + 1) + dfs(g, r, c - 1);
@@ -1677,7 +1694,7 @@ public:
         for (int r = 0; r < (int)grid.size(); r++)
             for (int c = 0; c < (int)grid[0].size(); c++)
                 if (grid[r][c] == 1) best = max(best, dfs(grid, r, c)); // track largest area
-        return best;
+        return best;  // return final computed answer
     }
 };`,
     },
@@ -1697,17 +1714,17 @@ public:
         for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) {
             if (grid[r][c] != 1) continue;
             int area = 0; grid[r][c] = 0;
-            queue<pair<int, int>> q({{r, c}});
+            queue<pair<int, int>> q({{r, c}});  // FIFO queue for level-by-level / BFS traversal
             while (!q.empty()) {
                 auto [cr, cc] = q.front(); q.pop(); area++;
-                for (auto& d : dirs) {
+                for (auto& d : dirs) {  // scan through each element one step at a time
                     int nr = cr + d[0], nc = cc + d[1];
                     if (nr >= 0 && nc >= 0 && nr < R && nc < C && grid[nr][nc] == 1) {
                         grid[nr][nc] = 0; q.push({nr, nc}); // mark before pushing
                     }
                 }
             }
-            best = max(best, area);
+            best = max(best, area);  // update best value seen so far
         }
         return best;
     }
@@ -1723,7 +1740,7 @@ public:
 using namespace std;
 
 class Solution {
-    unordered_map<Node*, Node*> clones;
+    unordered_map<Node*, Node*> clones;  // hash map for fast O(1) value/index lookups
 public:
     Node* cloneGraph(Node* node) {
         if (!node) return nullptr;
@@ -1744,12 +1761,12 @@ using namespace std;
 class Solution {
 public:
     Node* cloneGraph(Node* node) {
-        if (!node) return nullptr;
+        if (!node) return nullptr;  // base case: stop early when input or node is empty
         unordered_map<Node*, Node*> clones{{node, new Node(node->val)}};
-        queue<Node*> q({node});
+        queue<Node*> q({node});  // FIFO queue for level-by-level / BFS traversal
         while (!q.empty()) {
             Node* cur = q.front(); q.pop();
-            for (Node* nei : cur->neighbors) {
+            for (Node* nei : cur->neighbors) {  // scan through each element one step at a time
                 if (!clones.count(nei)) {
                     clones[nei] = new Node(nei->val); // create clone on first discovery
                     q.push(nei);
@@ -1776,12 +1793,12 @@ class Solution {
 public:
     void wallsAndGates(vector<vector<int>>& rooms) {
         int R = rooms.size(), C = rooms[0].size();
-        queue<pair<int, int>> q;
+        queue<pair<int, int>> q;  // FIFO queue for level-by-level / BFS traversal
         for (int r = 0; r < R; r++)
             for (int c = 0; c < C; c++)
                 if (rooms[r][c] == 0) q.push({r, c}); // enqueue every gate
         int dirs[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        while (!q.empty()) {
+        while (!q.empty()) {  // process remaining nodes while queue is non-empty
             auto [r, c] = q.front(); q.pop();
             for (auto& d : dirs) {
                 int nr = r + d[0], nc = c + d[1];
@@ -1802,9 +1819,12 @@ using namespace std;
 
 class Solution {
     void dfs(vector<vector<int>>& g, int r, int c, int d) {
+        // early return once base or match condition is met
         if (r < 0 || c < 0 || r >= (int)g.size() || c >= (int)g[0].size() || g[r][c] < d) return;
         g[r][c] = d; // strictly improves or sets distance
+        // recursively explore next branch or subproblem
         dfs(g, r + 1, c, d + 1); dfs(g, r - 1, c, d + 1);
+        // recursively explore next branch or subproblem
         dfs(g, r, c + 1, d + 1); dfs(g, r, c - 1, d + 1);
     }
 public:
@@ -1829,7 +1849,7 @@ class Solution {
 public:
     int orangesRotting(vector<vector<int>>& grid) {
         int R = grid.size(), C = grid[0].size(), fresh = 0, mins = 0;
-        queue<pair<int, int>> q;
+        queue<pair<int, int>> q;  // FIFO queue for level-by-level / BFS traversal
         for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) {
             if (grid[r][c] == 2) q.push({r, c});
             else if (grid[r][c] == 1) fresh++;
@@ -1838,7 +1858,7 @@ public:
         while (!q.empty() && fresh > 0) {
             for (int sz = q.size(); sz > 0; sz--) { // one minute wave
                 auto [r, c] = q.front(); q.pop();
-                for (auto& d : dirs) {
+                for (auto& d : dirs) {  // scan through each element one step at a time
                     int nr = r + d[0], nc = c + d[1];
                     if (nr >= 0 && nc >= 0 && nr < R && nc < C && grid[nr][nc] == 1) {
                         grid[nr][nc] = 2; fresh--; q.push({nr, nc});
@@ -1847,7 +1867,7 @@ public:
             }
             mins++;
         }
-        return fresh == 0 ? mins : -1;
+        return fresh == 0 ? mins : -1;  // return final computed answer
     }
 };`,
     },
@@ -1862,8 +1882,9 @@ public:
     int orangesRotting(vector<vector<int>>& grid) {
         int R = grid.size(), C = grid[0].size(), mins = 0;
         int dirs[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        while (true) {
+        while (true) {  // repeat step until stopping condition is met
             bool changed = false;
+            // loop through each row or index in sequence
             for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) {
                 if (grid[r][c] != 2 + mins) continue; // newly rotten this minute
                 for (auto& d : dirs) {
@@ -1877,7 +1898,7 @@ public:
             mins++;
         }
         for (auto& row : grid) for (int cell : row) if (cell == 1) return -1;
-        return mins;
+        return mins;  // return final computed answer
     }
 };`,
     },
@@ -1892,6 +1913,7 @@ using namespace std;
 
 class Solution {
     void dfs(vector<vector<int>>& h, int r, int c, int prev, vector<vector<bool>>& vis) {
+        // early return once base or match condition is met
         if (r < 0 || c < 0 || r >= (int)h.size() || c >= (int)h[0].size() || vis[r][c] || h[r][c] < prev) return;
         vis[r][c] = true; // reachable downhill to this ocean
         dfs(h, r + 1, c, h[r][c], vis); dfs(h, r - 1, c, h[r][c], vis);
@@ -1904,10 +1926,10 @@ public:
         for (int r = 0; r < R; r++) { dfs(heights, r, 0, 0, pac); dfs(heights, r, C - 1, 0, atl); }
         for (int c = 0; c < C; c++) { dfs(heights, 0, c, 0, pac); dfs(heights, R - 1, c, 0, atl); }
         vector<vector<int>> res;
-        for (int r = 0; r < R; r++)
+        for (int r = 0; r < R; r++)  // loop through each row or index in sequence
             for (int c = 0; c < C; c++)
                 if (pac[r][c] && atl[r][c]) res.push_back({r, c});
-        return res;
+        return res;  // return final computed answer
     }
 };`,
     },
@@ -1921,16 +1943,16 @@ using namespace std;
 class Solution {
     vector<vector<bool>> bfs(vector<vector<int>>& h, queue<pair<int, int>>& q, vector<vector<bool>> vis) {
         int R = h.size(), C = h[0].size(), dirs[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        while (!q.empty()) {
+        while (!q.empty()) {  // process remaining nodes while queue is non-empty
             auto [r, c] = q.front(); q.pop();
-            for (auto& d : dirs) {
+            for (auto& d : dirs) {  // scan through each element one step at a time
                 int nr = r + d[0], nc = c + d[1];
                 if (nr >= 0 && nc >= 0 && nr < R && nc < C && !vis[nr][nc] && h[nr][nc] >= h[r][c]) {
                     vis[nr][nc] = true; q.push({nr, nc}); // can flow backward to border
                 }
             }
         }
-        return vis;
+        return vis;  // return final computed answer
     }
 public:
     vector<vector<int>> pacificAtlantic(vector<vector<int>>& h) {
@@ -1957,6 +1979,7 @@ using namespace std;
 
 class Solution {
     void mark(vector<vector<char>>& b, int r, int c) {
+        // early return once base or match condition is met
         if (r < 0 || c < 0 || r >= (int)b.size() || c >= (int)b[0].size() || b[r][c] != 'O') return;
         b[r][c] = 'T'; // safe border-connected 'O'
         mark(b, r + 1, c); mark(b, r - 1, c); mark(b, r, c + 1); mark(b, r, c - 1);
@@ -1966,7 +1989,7 @@ public:
         int R = board.size(), C = board[0].size();
         for (int r = 0; r < R; r++) { mark(board, r, 0); mark(board, r, C - 1); }
         for (int c = 0; c < C; c++) { mark(board, 0, c); mark(board, R - 1, c); }
-        for (auto& row : board)
+        for (auto& row : board)  // loop through each row or index in sequence
             for (char& ch : row)
                 ch = (ch == 'T') ? 'O' : 'X'; // restore safe 'O', flip trapped 'O' to 'X'
     }
@@ -1987,9 +2010,9 @@ public:
         auto addIfO = [&](int r, int c) { if (b[r][c] == 'O') { b[r][c] = 'T'; q.push({r, c}); } }; // mark safe border
         for (int r = 0; r < R; r++) { addIfO(r, 0); addIfO(r, C - 1); }
         for (int c = 0; c < C; c++) { addIfO(0, c); addIfO(R - 1, c); }
-        while (!q.empty()) {
+        while (!q.empty()) {  // process remaining nodes while queue is non-empty
             auto [r, c] = q.front(); q.pop();
-            for (auto& d : dirs) {
+            for (auto& d : dirs) {  // scan through each element one step at a time
                 int nr = r + d[0], nc = c + d[1];
                 if (nr >= 0 && nc >= 0 && nr < R && nc < C && b[nr][nc] == 'O') {
                     b[nr][nc] = 'T'; q.push({nr, nc});
@@ -2016,14 +2039,14 @@ public:
         vector<vector<int>> adj(numCourses);
         vector<int> indeg(numCourses, 0);
         for (auto& e : prerequisites) { adj[e[1]].push_back(e[0]); indeg[e[0]]++; }
-        queue<int> q;
+        queue<int> q;  // FIFO queue for level-by-level / BFS traversal
         for (int i = 0; i < numCourses; i++) if (indeg[i] == 0) q.push(i);
         int taken = 0;
-        while (!q.empty()) {
+        while (!q.empty()) {  // process remaining nodes while queue is non-empty
             int u = q.front(); q.pop(); taken++;
             for (int v : adj[u]) if (--indeg[v] == 0) q.push(v); // unlocked course
         }
-        return taken == numCourses;
+        return taken == numCourses;  // return final computed answer
     }
 };`,
     },
@@ -2040,7 +2063,7 @@ class Solution {
         state[u] = 1;
         for (int v : adj[u]) if (hasCycle(v, adj, state)) return true;
         state[u] = 2;
-        return false;
+        return false;  // condition failed — return false
     }
 public:
     bool canFinish(int n, vector<vector<int>>& prereq) {
@@ -2048,7 +2071,7 @@ public:
         for (auto& e : prereq) adj[e[1]].push_back(e[0]);
         vector<int> state(n, 0);
         for (int i = 0; i < n; i++) if (hasCycle(i, adj, state)) return false;
-        return true;
+        return true;  // all checks passed — return true
     }
 };`,
     },
@@ -2068,14 +2091,14 @@ public:
         vector<vector<int>> adj(n);
         vector<int> indeg(n, 0), order;
         for (auto& e : prereq) { adj[e[1]].push_back(e[0]); indeg[e[0]]++; }
-        queue<int> q;
+        queue<int> q;  // FIFO queue for level-by-level / BFS traversal
         for (int i = 0; i < n; i++) if (indeg[i] == 0) q.push(i);
-        while (!q.empty()) {
+        while (!q.empty()) {  // process remaining nodes while queue is non-empty
             int u = q.front(); q.pop();
             order.push_back(u); // safe to take next
             for (int v : adj[u]) if (--indeg[v] == 0) q.push(v);
         }
-        return (int)order.size() == n ? order : vector<int>{};
+        return (int)order.size() == n ? order : vector<int>{};  // return final computed answer
     }
 };`,
     },
@@ -2094,7 +2117,7 @@ class Solution {
         for (int v : adj[u]) if (!dfs(v, adj, state, order)) return false;
         state[u] = 2;
         order.push_back(u); // post-order pushes prerequisites after dependents
-        return true;
+        return true;  // all checks passed — return true
     }
 public:
     vector<int> findOrder(int n, vector<vector<int>>& prereq) {
@@ -2103,7 +2126,7 @@ public:
         vector<int> state(n, 0), order;
         for (int i = 0; i < n; i++) if (!dfs(i, adj, state, order)) return {};
         reverse(order.begin(), order.end());
-        return order;
+        return order;  // return final computed answer
     }
 };`,
     },
@@ -2123,12 +2146,12 @@ public:
     bool validTree(int n, vector<vector<int>>& edges) {
         if ((int)edges.size() != n - 1) return false; // must have exact n - 1 edges
         vector<int> p(n); iota(p.begin(), p.end(), 0);
-        for (auto& e : edges) {
+        for (auto& e : edges) {  // scan through each element one step at a time
             int a = find(p, e[0]), b = find(p, e[1]);
             if (a == b) return false; // cycle found
             p[a] = b;
         }
-        return true;
+        return true;  // all checks passed — return true
     }
 };`,
     },
@@ -2142,13 +2165,14 @@ using namespace std;
 class Solution {
 public:
     bool validTree(int n, vector<vector<int>>& edges) {
+        // different lengths can never match — exit early
         if ((int)edges.size() != n - 1) return false;
         vector<vector<int>> adj(n);
         for (auto& e : edges) { adj[e[0]].push_back(e[1]); adj[e[1]].push_back(e[0]); }
         vector<bool> vis(n, false); vis[0] = true;
-        queue<int> q({0});
+        queue<int> q({0});  // FIFO queue for level-by-level / BFS traversal
         int seen = 0;
-        while (!q.empty()) {
+        while (!q.empty()) {  // process remaining nodes while queue is non-empty
             int u = q.front(); q.pop(); seen++;
             for (int v : adj[u]) if (!vis[v]) { vis[v] = true; q.push(v); }
         }
@@ -2172,11 +2196,11 @@ public:
     int countComponents(int n, vector<vector<int>>& edges) {
         vector<int> p(n); iota(p.begin(), p.end(), 0);
         int comps = n;
-        for (auto& e : edges) {
+        for (auto& e : edges) {  // scan through each element one step at a time
             int a = find(p, e[0]), b = find(p, e[1]);
             if (a != b) { p[a] = b; comps--; } // merging two components reduces count
         }
-        return comps;
+        return comps;  // return final computed answer
     }
 };`,
     },
@@ -2189,6 +2213,7 @@ using namespace std;
 class Solution {
     void dfs(int u, vector<vector<int>>& adj, vector<bool>& vis) {
         vis[u] = true; // mark node visited
+        // recursively explore next branch or subproblem
         for (int v : adj[u]) if (!vis[v]) dfs(v, adj, vis);
     }
 public:
@@ -2198,7 +2223,7 @@ public:
         vector<bool> vis(n, false);
         int comps = 0;
         for (int i = 0; i < n; i++) if (!vis[i]) { comps++; dfs(i, adj, vis); } // new component
-        return comps;
+        return comps;  // return final computed answer
     }
 };`,
     },
@@ -2218,12 +2243,12 @@ public:
     vector<int> findRedundantConnection(vector<vector<int>>& edges) {
         int n = edges.size();
         vector<int> p(n + 1); iota(p.begin(), p.end(), 0);
-        for (auto& e : edges) {
+        for (auto& e : edges) {  // scan through each element one step at a time
             int a = find(p, e[0]), b = find(p, e[1]);
             if (a == b) return e; // edge completes a cycle
             p[a] = b;
         }
-        return {};
+        return {};  // no valid match found — return default value
     }
 };`,
     },
@@ -2235,15 +2260,15 @@ using namespace std;
 
 class Solution {
     bool canReach(int u, int target, vector<vector<int>>& adj, vector<bool>& vis) {
-        if (u == target) return true;
+        if (u == target) return true;  // early return once base or match condition is met
         vis[u] = true;
         for (int v : adj[u]) if (!vis[v] && canReach(v, target, adj, vis)) return true;
-        return false;
+        return false;  // condition failed — return false
     }
 public:
     vector<int> findRedundantConnection(vector<vector<int>>& edges) {
         vector<vector<int>> adj(edges.size() + 1);
-        for (auto& e : edges) {
+        for (auto& e : edges) {  // scan through each element one step at a time
             vector<bool> vis(edges.size() + 1, false);
             if (canReach(e[0], e[1], adj, vis)) return e; // already connected
             adj[e[0]].push_back(e[1]); adj[e[1]].push_back(e[0]);
@@ -2269,10 +2294,10 @@ class Solution {
 public:
     int ladderLength(string beginWord, string endWord, vector<string>& wordList) {
         unordered_set<string> dict(wordList.begin(), wordList.end());
-        if (!dict.count(endWord)) return 0;
+        if (!dict.count(endWord)) return 0;  // early return once base or match condition is met
         queue<string> q({beginWord});
         int steps = 1;
-        while (!q.empty()) {
+        while (!q.empty()) {  // process remaining nodes while queue is non-empty
             for (int sz = q.size(); sz > 0; sz--) {
                 string cur = q.front(); q.pop();
                 if (cur == endWord) return steps;
@@ -2287,7 +2312,7 @@ public:
             }
             steps++;
         }
-        return 0;
+        return 0;  // no valid match found — return default value
     }
 };`,
     },
@@ -2303,12 +2328,12 @@ class Solution {
     bool oneDiff(const string& a, const string& b) {
         int d = 0;
         for (size_t i = 0; i < a.size(); i++) if (a[i] != b[i] && ++d > 1) return false;
-        return d == 1;
+        return d == 1;  // return final computed answer
     }
 public:
     int ladderLength(string begin, string end, vector<string>& words) {
         vector<bool> vis(words.size(), false);
-        queue<string> q({begin});
+        queue<string> q({begin});  // FIFO queue for level-by-level / BFS traversal
         int steps = 1;
         while (!q.empty()) {
             for (int sz = q.size(); sz > 0; sz--) { // explore one ladder step at a time
@@ -2352,9 +2377,9 @@ class Solution {
 public:
     vector<string> findItinerary(vector<vector<string>>& tickets) {
         for (auto& t : tickets) adj[t[0]].push(t[1]);
-        dfs("JFK");
+        dfs("JFK");  // recursively explore next branch or subproblem
         reverse(route.begin(), route.end());
-        return route;
+        return route;  // return final computed answer
     }
 };`,
     },
@@ -2371,16 +2396,17 @@ using namespace std;
 class Solution {
 public:
     vector<string> findItinerary(vector<vector<string>>& tickets) {
+        // hash map for fast O(1) value/index lookups
         unordered_map<string, priority_queue<string, vector<string>, greater<string>>> adj;
         for (auto& t : tickets) adj[t[0]].push(t[1]);
         vector<string> st = {"JFK"}, route;
-        while (!st.empty()) {
+        while (!st.empty()) {  // repeat step until stopping condition is met
             string cur = st.back();
             if (!adj[cur].empty()) { st.push_back(adj[cur].top()); adj[cur].pop(); }
             else { route.push_back(cur); st.pop_back(); } // stuck -> emit in reverse
         }
         reverse(route.begin(), route.end());
-        return route;
+        return route;  // return final computed answer
     }
 };`,
     },
@@ -2401,8 +2427,9 @@ public:
         int n = pts.size(), total = 0;
         vector<int> dist(n, INT_MAX); dist[0] = 0;
         vector<bool> inMST(n, false);
-        for (int step = 0; step < n; step++) {
+        for (int step = 0; step < n; step++) {  // scan through each element one step at a time
             int u = -1;
+            // scan through each element one step at a time
             for (int i = 0; i < n; i++) if (!inMST[i] && (u == -1 || dist[i] < dist[u])) u = i;
             inMST[u] = true; total += dist[u];
             for (int v = 0; v < n; v++) if (!inMST[v]) {
@@ -2410,7 +2437,7 @@ public:
                 dist[v] = min(dist[v], d); // update cheapest edge into MST
             }
         }
-        return total;
+        return total;  // return final computed answer
     }
 };`,
     },
@@ -2430,17 +2457,17 @@ public:
     int minCostConnectPoints(vector<vector<int>>& pts) {
         int n = pts.size();
         vector<tuple<int, int, int>> edges;
-        for (int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++)  // scan through each element one step at a time
             for (int j = i + 1; j < n; j++)
                 edges.push_back({abs(pts[i][0] - pts[j][0]) + abs(pts[i][1] - pts[j][1]), i, j});
         sort(edges.begin(), edges.end()); // cheapest edges first
         vector<int> p(n); iota(p.begin(), p.end(), 0);
         int cost = 0, used = 0;
-        for (auto& [w, u, v] : edges) {
+        for (auto& [w, u, v] : edges) {  // scan through each element one step at a time
             int a = find(p, u), b = find(p, v);
             if (a != b) { p[a] = b; cost += w; if (++used == n - 1) break; }
         }
-        return cost;
+        return cost;  // return final computed answer
     }
 };`,
     },
@@ -2460,12 +2487,13 @@ class Solution {
 public:
     int networkDelayTime(vector<vector<int>>& times, int n, int k) {
         vector<vector<pair<int, int>>> adj(n + 1);
+        // save current item into result/state list
         for (auto& t : times) adj[t[0]].push_back({t[1], t[2]});
         vector<int> dist(n + 1, INT_MAX); dist[k] = 0;
         using P = pair<int, int>;
         priority_queue<P, vector<P>, greater<P>> pq;
         pq.push({0, k});
-        while (!pq.empty()) {
+        while (!pq.empty()) {  // repeat step until stopping condition is met
             auto [d, u] = pq.top(); pq.pop();
             if (d > dist[u]) continue; // skip stale heap entry
             for (auto& [v, w] : adj[u]) {
@@ -2473,7 +2501,7 @@ public:
             }
         }
         int ans = *max_element(dist.begin() + 1, dist.end());
-        return ans == INT_MAX ? -1 : ans;
+        return ans == INT_MAX ? -1 : ans;  // return final computed answer
     }
 };`,
     },
@@ -2489,15 +2517,15 @@ class Solution {
 public:
     int networkDelayTime(vector<vector<int>>& times, int n, int k) {
         vector<int> dist(n + 1, INT_MAX); dist[k] = 0;
-        for (int i = 0; i < n - 1; i++) {
-            for (auto& t : times) {
+        for (int i = 0; i < n - 1; i++) {  // scan through each element one step at a time
+            for (auto& t : times) {  // scan through each element one step at a time
                 if (dist[t[0]] != INT_MAX && dist[t[0]] + t[2] < dist[t[1]]) {
                     dist[t[1]] = dist[t[0]] + t[2]; // relax directed edge
                 }
             }
         }
         int ans = *max_element(dist.begin() + 1, dist.end());
-        return ans == INT_MAX ? -1 : ans;
+        return ans == INT_MAX ? -1 : ans;  // return final computed answer
     }
 };`,
     },
@@ -2521,18 +2549,18 @@ public:
         using T = tuple<int, int, int>;
         priority_queue<T, vector<T>, greater<T>> pq;
         pq.push({grid[0][0], 0, 0}); vis[0][0] = true;
-        while (!pq.empty()) {
+        while (!pq.empty()) {  // repeat step until stopping condition is met
             auto [t, r, c] = pq.top(); pq.pop();
             if (r == n - 1 && c == n - 1) return t; // reached destination with min max-elev
             for (auto& d : dirs) {
                 int nr = r + d[0], nc = c + d[1];
                 if (nr >= 0 && nc >= 0 && nr < n && nc < n && !vis[nr][nc]) {
                     vis[nr][nc] = true;
-                    pq.push({max(t, grid[nr][nc]), nr, nc});
+                    pq.push({max(t, grid[nr][nc]), nr, nc});  // update best value seen so far
                 }
             }
         }
-        return -1;
+        return -1;  // no valid match found — return default value
     }
 };`,
     },
@@ -2545,6 +2573,7 @@ using namespace std;
 class Solution {
     bool ok(vector<vector<int>>& g, int r, int c, int t, vector<vector<bool>>& vis) {
         int n = g.size();
+        // early return once base or match condition is met
         if (r < 0 || c < 0 || r >= n || c >= n || vis[r][c] || g[r][c] > t) return false;
         if (r == n - 1 && c == n - 1) return true;
         vis[r][c] = true;
@@ -2554,12 +2583,12 @@ class Solution {
 public:
     int swimInWater(vector<vector<int>>& grid) {
         int n = grid.size(), l = grid[0][0], r = n * n - 1;
-        while (l < r) {
+        while (l < r) {  // keep narrowing search range until pointers meet
             int mid = l + (r - l) / 2;
             vector<vector<bool>> vis(n, vector<bool>(n, false));
             if (ok(grid, 0, 0, mid, vis)) r = mid; else l = mid + 1; // lower bound
         }
-        return l;
+        return l;  // return final computed answer
     }
 };`,
     },
@@ -2581,18 +2610,18 @@ class Solution {
 public:
     string alienOrder(vector<string>& words) {
         unordered_map<char, unordered_set<char>> adj;
-        unordered_map<char, int> indeg;
+        unordered_map<char, int> indeg;  // hash map for fast O(1) value/index lookups
         for (const string& w : words) for (char c : w) indeg[c] = 0;
         for (size_t i = 0; i + 1 < words.size(); i++) {
             const string &a = words[i], &b = words[i + 1];
-            size_t minL = min(a.size(), b.size()), k = 0;
+            size_t minL = min(a.size(), b.size()), k = 0;  // update best value seen so far
             while (k < minL && a[k] == b[k]) k++;
             if (k == minL && a.size() > b.size()) return ""; // invalid prefix order
             if (k < minL && !adj[a[k]].count(b[k])) {
                 adj[a[k]].insert(b[k]); indeg[b[k]]++;
             }
         }
-        queue<char> q;
+        queue<char> q;  // FIFO queue for level-by-level / BFS traversal
         for (auto& [c, deg] : indeg) if (deg == 0) q.push(c);
         string res;
         while (!q.empty()) {
@@ -2621,12 +2650,12 @@ class Solution {
         state[u] = 1;
         for (char v : adj[u]) if (hasCycle(v, adj, state, out)) return true;
         state[u] = 2; out += u;
-        return false;
+        return false;  // condition failed — return false
     }
 public:
     string alienOrder(vector<string>& words) {
         unordered_map<char, unordered_set<char>> adj;
-        unordered_map<char, int> state;
+        unordered_map<char, int> state;  // hash map for fast O(1) value/index lookups
         for (auto& w : words) for (char c : w) state[c] = 0;
         for (size_t i = 0; i + 1 < words.size(); i++) {
             const string &a = words[i], &b = words[i + 1];
@@ -2637,7 +2666,7 @@ public:
         string out;
         for (auto& [c, _] : state) if (hasCycle(c, adj, state, out)) return "";
         reverse(out.begin(), out.end());
-        return out;
+        return out;  // return final computed answer
     }
 };`,
     },
@@ -2656,16 +2685,16 @@ class Solution {
 public:
     int findCheapestPrice(int n, vector<vector<int>>& flights, int src, int dst, int k) {
         vector<int> dist(n, INT_MAX); dist[src] = 0;
-        for (int step = 0; step <= k; step++) {
+        for (int step = 0; step <= k; step++) {  // scan through each element one step at a time
             vector<int> next = dist; // snapshot previous stop layer
-            for (auto& f : flights) {
+            for (auto& f : flights) {  // scan through each element one step at a time
                 if (dist[f[0]] != INT_MAX) {
                     next[f[1]] = min(next[f[1]], dist[f[0]] + f[2]);
                 }
             }
             dist = move(next);
         }
-        return dist[dst] == INT_MAX ? -1 : dist[dst];
+        return dist[dst] == INT_MAX ? -1 : dist[dst];  // return final computed answer
     }
 };`,
     },
@@ -2681,9 +2710,10 @@ class Solution {
 public:
     int findCheapestPrice(int n, vector<vector<int>>& flights, int src, int dst, int k) {
         vector<vector<pair<int, int>>> adj(n);
+        // save current item into result/state list
         for (auto& f : flights) adj[f[0]].push_back({f[1], f[2]});
         vector<int> best(n, INT_MAX); best[src] = 0;
-        queue<pair<int, int>> q({{src, 0}});
+        queue<pair<int, int>> q({{src, 0}});  // FIFO queue for level-by-level / BFS traversal
         for (int stops = 0; stops <= k && !q.empty(); stops++) {
             for (int sz = q.size(); sz > 0; sz--) {
                 auto [u, cost] = q.front(); q.pop();
@@ -2695,7 +2725,7 @@ public:
                 }
             }
         }
-        return best[dst] == INT_MAX ? -1 : best[dst];
+        return best[dst] == INT_MAX ? -1 : best[dst];  // return final computed answer
     }
 };`,
     },

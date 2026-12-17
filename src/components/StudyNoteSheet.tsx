@@ -80,6 +80,7 @@ export function StudyNoteSheet({
     false,
   ]);
   const [showSolution, setShowSolution] = useState(true);
+  const [showEasySteps, setShowEasySteps] = useState(true);
   const [easiestFirst, setEasiestFirst] = useState(true);
   const [activeApproachIdx, setActiveApproachIdx] = useState(0);
   const [showTopicTemplate, setShowTopicTemplate] = useState(false);
@@ -113,6 +114,7 @@ export function StudyNoteSheet({
   useEffect(() => {
     setRevealedHints([false, false, false]);
     setShowSolution(true);
+    setShowEasySteps(true);
     setActiveApproachIdx(0);
     setShowTopicTemplate(false);
     setSecondsLeft(DEFAULT_TIMER_SECONDS);
@@ -282,15 +284,27 @@ export function StudyNoteSheet({
         </div>
       </header>
 
-      {/* Above-the-Fold Summary Strip: Key Insight + Complexity & Memory Trick */}
+      {/* Above-the-Fold Summary Strip: Simple English + Key Insight + Complexity & Memory Trick */}
       <section aria-label="Problem Summary" className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-slate-50/70 border border-slate-200 rounded-xl p-4 space-y-1.5">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Key Insight
-          </h2>
-          <p className="text-[15px] leading-relaxed text-slate-900">
-            {note.keyInsight}
-          </p>
+        <div className="lg:col-span-2 bg-slate-50/70 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div className="space-y-1.5">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              In Simple English
+            </h2>
+            <p className="text-[15px] leading-relaxed text-slate-900">
+              {note.simpleDescription || note.keyInsight}
+            </p>
+          </div>
+          {note.simpleDescription && (
+            <div className="pt-3 border-t border-slate-200 space-y-1">
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                Key Insight
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-700">
+                {note.keyInsight}
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-4 space-y-3">
@@ -312,6 +326,48 @@ export function StudyNoteSheet({
           </div>
         </div>
       </section>
+
+      {/* Steps to Solve in Easy Saying */}
+      {(note.easySteps?.length ?? 0) > 0 && (
+        <section aria-label="Steps to Solve" className="pt-4 border-t border-slate-100 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Steps to Solve (Easy Saying)
+            </h2>
+            <button
+              type="button"
+              aria-expanded={showEasySteps}
+              onClick={() => setShowEasySteps((prev) => !prev)}
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline whitespace-nowrap"
+            >
+              {showEasySteps ? (
+                <>
+                  <EyeOff className="w-3.5 h-3.5" />
+                  Hide Steps
+                </>
+              ) : (
+                <>
+                  <Eye className="w-3.5 h-3.5" />
+                  Show Steps
+                </>
+              )}
+            </button>
+          </div>
+
+          {showEasySteps && (
+            <ol className="bg-slate-50/50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+              {note.easySteps!.map((step, idx) => (
+                <li key={`${note.id}-step-${idx}`} className="flex items-start gap-3">
+                  <span className="font-mono text-xs font-semibold text-blue-700 tabular-nums pt-0.5 shrink-0 w-5">
+                    {idx + 1}.
+                  </span>
+                  <span className="text-sm leading-relaxed text-slate-800">{step}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
 
       {/* Progressive Hint Levels */}
       <section aria-label="Progressive Hints" className="pt-4 border-t border-slate-100 space-y-3">

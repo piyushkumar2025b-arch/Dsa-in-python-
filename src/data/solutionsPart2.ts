@@ -88,7 +88,7 @@ def maxDepth(root) -> int:
     heights = {None: 0}  # node -> computed subtree height
     stack = [(root, False)]
     best = 0
-    while stack:
+    while stack:  # repeat step until stopping condition is met
         node, visited = stack.pop()
         if not node:
             continue
@@ -232,7 +232,7 @@ def isSameTree(p, q) -> bool:
     {
       title: 'Way 1: BFS Queue per Level (Optimal)',
       complexity: 'Time O(n) · Space O(n)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def levelOrder(root) -> list[list[int]]:
     if not root:
@@ -273,7 +273,7 @@ def levelOrder(root) -> list[list[int]]:
     {
       title: 'Way 1: Level-Order BFS Taking Last Node (Simplest)',
       complexity: 'Time O(n) · Space O(n)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def rightSideView(root) -> list[int]:
     if not root:
@@ -640,7 +640,7 @@ class WordDictionary:
     def exists(word: str) -> bool:
         def dfs(r: int, c: int, k: int) -> bool:
             if k == len(word):  # matched every character of word
-                return True
+                return True  # all checks passed — return true
             if not (0 <= r < rows and 0 <= c < cols) or board[r][c] != word[k]:
                 return False
             tmp, board[r][c] = board[r][c], "#"  # mark cell used in path
@@ -850,7 +850,7 @@ class Twitter:
         self.following = defaultdict(set)
 
     def postTweet(self, userId: int, tweetId: int) -> None:
-        self.posts.append((userId, tweetId))
+        self.posts.append((userId, tweetId))  # save current item into result/state list
 
     def getNewsFeed(self, userId: int) -> list[int]:
         allowed = self.following[userId] | {userId}  # set union includes self
@@ -1029,7 +1029,7 @@ def permute(nums: list[int]) -> list[list[int]]:
 
     def dfs(i: int, path: list[int]) -> None:
         if i == len(nums):
-            res.append(path.copy())
+            res.append(path.copy())  # save current item into result/state list
             return
         path.append(nums[i])     # branch 1: include nums[i]
         dfs(i + 1, path)
@@ -1111,7 +1111,7 @@ def combinationSum2(candidates: list[int], target: int) -> list[list[int]]:
 
     def dfs(r: int, c: int, k: int) -> bool:
         if k == len(word):  # all characters matched
-            return True
+            return True  # all checks passed — return true
         if not (0 <= r < rows and 0 <= c < cols) or board[r][c] != word[k]:
             return False
         tmp, board[r][c] = board[r][c], "#"  # mark cell visited temporarily
@@ -1155,7 +1155,7 @@ def combinationSum2(candidates: list[int], target: int) -> list[list[int]]:
         if start == len(s):  # partitioned entire string cleanly
             res.append(path.copy())
             return
-        for end in range(start, len(s)):
+        for end in range(start, len(s)):  # scan through each element one step at a time
             sub = s[start : end + 1]
             if sub == sub[::-1]:  # only branch when substring is a palindrome
                 path.append(sub)
@@ -1286,7 +1286,7 @@ def partition(s: str) -> list[list[str]]:
         sink(r, c + 1); sink(r, c - 1)
 
     islands = 0
-    for r in range(rows):
+    for r in range(rows):  # loop through each row or index in sequence
         for c in range(cols):
             if grid[r][c] == "1":  # found an unvisited island
                 islands += 1
@@ -1296,7 +1296,7 @@ def partition(s: str) -> list[list[str]]:
     {
       title: 'Way 2: Iterative Queue BFS',
       complexity: 'Time O(M · N) · Space O(min(M, N))',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def numIslands(grid: list[list[str]]) -> int:
     rows, cols = len(grid), len(grid[0])
@@ -1340,7 +1340,7 @@ def numIslands(grid: list[list[str]]) -> int:
       code: `def maxAreaOfIsland(grid: list[list[int]]) -> int:
     rows, cols = len(grid), len(grid[0])
     best = 0
-    for r in range(rows):
+    for r in range(rows):  # loop through each row or index in sequence
         for c in range(cols):
             if grid[r][c] == 1:
                 grid[r][c] = 0  # mark visited before pushing
@@ -1380,7 +1380,7 @@ def numIslands(grid: list[list[str]]) -> int:
     {
       title: 'Way 2: Hash Map + BFS Queue',
       complexity: 'Time O(V + E) · Space O(V)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def cloneGraph(node):
     if not node:
@@ -1470,7 +1470,7 @@ def orangesRotting(grid: list[list[int]]) -> int:
     {
       title: 'Way 2: Store (r, c, minute) in Queue',
       complexity: 'Time O(M · N) · Space O(M · N)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def orangesRotting(grid: list[list[int]]) -> int:
     rows, cols = len(grid), len(grid[0])
@@ -1517,7 +1517,7 @@ def orangesRotting(grid: list[list[int]]) -> int:
     {
       title: 'Way 2: Uphill BFS From Ocean Borders',
       complexity: 'Time O(M · N) · Space O(M · N)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def pacificAtlantic(heights: list[list[int]]) -> list[list[int]]:
     rows, cols = len(heights), len(heights[0])
@@ -1567,7 +1567,7 @@ def pacificAtlantic(heights: list[list[int]]) -> list[list[int]]:
     {
       title: 'Way 2: Border-Escape BFS Queue',
       complexity: 'Time O(M · N) · Space O(M · N)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def solve(board: list[list[str]]) -> None:
     rows, cols = len(board), len(board[0])
@@ -1594,7 +1594,7 @@ def solve(board: list[list[str]]) -> None:
     {
       title: 'Way 1: Kahn BFS Topological Sort (Simplest)',
       complexity: 'Time O(V + E) · Space O(V + E)',
-      code: `from collections import defaultdict, deque
+      code: `from collections import defaultdict, deque  # FIFO queue for level-by-level / BFS traversal
 
 def canFinish(numCourses: int, prerequisites: list[list[int]]) -> bool:
     adj = defaultdict(list)  # prereq -> courses unlocked
@@ -1641,7 +1641,7 @@ def canFinish(numCourses: int, prerequisites: list[list[int]]) -> bool:
     {
       title: 'Way 1: Kahn BFS Topological Order (Simplest)',
       complexity: 'Time O(V + E) · Space O(V + E)',
-      code: `from collections import defaultdict, deque
+      code: `from collections import defaultdict, deque  # FIFO queue for level-by-level / BFS traversal
 
 def findOrder(numCourses: int, prerequisites: list[list[int]]) -> list[int]:
     adj = defaultdict(list)
@@ -1691,7 +1691,7 @@ def findOrder(numCourses: int, prerequisites: list[list[int]]) -> list[int]:
       complexity: 'Time O(V + E·α(V)) · Space O(V)',
       code: `def validTree(n: int, edges: list[list[int]]) -> bool:
     if len(edges) != n - 1:  # valid tree on n nodes has exactly n - 1 edges
-        return False
+        return False  # condition failed — return false
     parent = list(range(n))
 
     def find(x: int) -> int:
@@ -1709,7 +1709,7 @@ def findOrder(numCourses: int, prerequisites: list[list[int]]) -> list[int]:
     {
       title: 'Way 2: BFS Connectivity Check (Easiest)',
       complexity: 'Time O(V + E) · Space O(V + E)',
-      code: `from collections import defaultdict, deque
+      code: `from collections import defaultdict, deque  # FIFO queue for level-by-level / BFS traversal
 
 def validTree(n: int, edges: list[list[int]]) -> bool:
     if len(edges) != n - 1:  # tree must have exact edge count n - 1
@@ -1741,7 +1741,7 @@ def validTree(n: int, edges: list[list[int]]) -> bool:
         while parent[x] != x:
             parent[x] = parent[parent[x]]  # path compression
             x = parent[x]
-        return x
+        return x  # return final computed answer
 
     for u, v in edges:
         ru, rv = find(u), find(v)
@@ -1758,7 +1758,7 @@ def validTree(n: int, edges: list[list[int]]) -> bool:
 def countComponents(n: int, edges: list[list[int]]) -> int:
     adj = defaultdict(list)  # undirected graph adjacency list
     for u, v in edges:
-        adj[u].append(v); adj[v].append(u)
+        adj[u].append(v); adj[v].append(u)  # save current item into result/state list
     seen = set()
 
     def dfs(u: int) -> None:
@@ -1819,7 +1819,7 @@ def findRedundantConnection(edges: list[list[int]]) -> list[int]:
     {
       title: 'Way 1: Wildcard Bucket BFS (Optimal)',
       complexity: 'Time O(M² · N) · Space O(M² · N)',
-      code: `from collections import defaultdict, deque
+      code: `from collections import defaultdict, deque  # FIFO queue for level-by-level / BFS traversal
 
 def ladderLength(beginWord: str, endWord: str, wordList: list[str]) -> int:
     if endWord not in wordList:
@@ -1844,7 +1844,7 @@ def ladderLength(beginWord: str, endWord: str, wordList: list[str]) -> int:
     {
       title: 'Way 2: Direct a..z Single-Letter Substitution BFS (Easiest)',
       complexity: 'Time O(26 · M² · N) · Space O(N)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def ladderLength(beginWord: str, endWord: str, wordList: list[str]) -> int:
     words = set(wordList)  # unvisited valid words remaining
@@ -1940,7 +1940,7 @@ def minCostConnectPoints(points: list[list[int]]) -> int:
     edges.sort()  # process cheapest edges first
     parent = list(range(n))
     def find(x):
-        while parent[x] != x: x = parent[x]
+        while parent[x] != x: x = parent[x]  # repeat step until stopping condition is met
         return x
     total = used = 0
     for cost, u, v in edges:
@@ -1959,7 +1959,7 @@ def minCostConnectPoints(points: list[list[int]]) -> int:
       title: 'Way 1: Dijkstra Min-Heap (Optimal)',
       complexity: 'Time O(E log V) · Space O(V + E)',
       code: `from collections import defaultdict
-import heapq
+import heapq  # priority queue (heap) to always grab min/max item fast
 
 def networkDelayTime(times: list[list[int]], n: int, k: int) -> int:
     adj = defaultdict(list)
@@ -1998,7 +1998,7 @@ def networkDelayTime(times: list[list[int]], n: int, k: int) -> int:
     {
       title: 'Way 1: Dijkstra Min-Max Elevation Heap (Optimal)',
       complexity: 'Time O(n² log n) · Space O(n²)',
-      code: `import heapq
+      code: `import heapq  # priority queue (heap) to always grab min/max item fast
 
 def swimInWater(grid: list[list[int]]) -> int:
     n = len(grid)
@@ -2116,7 +2116,7 @@ def alienOrder(words: list[str]) -> str:
     {
       title: 'Way 2: Level-by-Level BFS (SPFA)',
       complexity: 'Time O(k · E) · Space O(V + E)',
-      code: `from collections import defaultdict, deque
+      code: `from collections import defaultdict, deque  # FIFO queue for level-by-level / BFS traversal
 
 def findCheapestPrice(n: int, flights: list[list[int]], src: int, dst: int, k: int) -> int:
     adj = defaultdict(list)

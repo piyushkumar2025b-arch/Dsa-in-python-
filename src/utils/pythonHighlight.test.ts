@@ -85,10 +85,12 @@ test('every one of the 149 catalog problems has 3 Python, 2 C, and 2 C++ comment
           `Missing keyword token on ${problem.id} [${lang}] (${approach.title})`,
         );
 
+        const lineCount = approach.code.split('\n').length;
         const commentCount = tokens.filter((t) => t.type === 'comment').length;
+        const minExpected = lineCount >= 8 ? 3 : 2;
         assert.ok(
-          commentCount >= 1,
-          `Expected >= 1 comment on ${problem.id} [${lang}] (${approach.title}), got ${commentCount}`,
+          commentCount >= minExpected,
+          `Expected >= ${minExpected} comments on ${problem.id} [${lang}] (${approach.title}), got ${commentCount}`,
         );
       }
     }

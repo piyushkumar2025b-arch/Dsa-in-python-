@@ -222,7 +222,18 @@ export function formatStudyNoteAsText(
     `PROBLEM: ${note.name}`,
     `TOPIC: ${note.topic}`,
     `PATTERN: ${note.pattern}`,
-    `KEY INSIGHT: ${note.keyInsight}`,
+  ];
+  if (note.simpleDescription) {
+    lines.push(`SIMPLE DESCRIPTION: ${note.simpleDescription}`);
+  }
+  lines.push(`KEY INSIGHT: ${note.keyInsight}`);
+  if (note.easySteps && note.easySteps.length > 0) {
+    lines.push(`STEPS TO SOLVE:`);
+    note.easySteps.forEach((step, idx) => {
+      lines.push(`  ${idx + 1}. ${step}`);
+    });
+  }
+  lines.push(
     `HINT LEVELS:`,
     `  Hint 1 (gentle): ${note.hints[0]}`,
     `  Hint 2 (stronger): ${note.hints[1]}`,
@@ -232,7 +243,7 @@ export function formatStudyNoteAsText(
     `COMMON MISTAKES: ${note.commonMistakes.join(' | ')}`,
     `RELATED PROBLEMS: ${note.relatedProblems.join(', ')}`,
     `ONE-LINE MEMORY TRICK: ${note.memoryTrick}`,
-  ];
+  );
   const approaches = getNoteSolutions(note, language);
   if (approaches.length > 0) {
     lines.push(`${getLanguageLabel(language).toUpperCase()} SOLUTIONS:`);

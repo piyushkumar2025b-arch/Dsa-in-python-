@@ -42,6 +42,8 @@ export interface ProblemNote {
   commonMistakes: string[];
   relatedProblems: string[];
   memoryTrick: string;
+  simpleDescription?: string;
+  easySteps?: string[];
   solution: string;
   solutions?: SolutionApproach[];
   cSolutions?: SolutionApproach[];

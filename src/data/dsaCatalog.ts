@@ -14,6 +14,9 @@ import { SOLUTIONS_C_PART_3 } from './solutionsCPart3';
 import { SOLUTIONS_CPP_PART_1 } from './solutionsCppPart1';
 import { SOLUTIONS_CPP_PART_2 } from './solutionsCppPart2';
 import { SOLUTIONS_CPP_PART_3 } from './solutionsCppPart3';
+import { PROBLEM_GUIDES_PART_1, type ProblemGuide } from './problemGuidesPart1';
+import { PROBLEM_GUIDES_PART_2 } from './problemGuidesPart2';
+import { PROBLEM_GUIDES_PART_3 } from './problemGuidesPart3';
 
 const ALL_PY_SOLUTIONS: Record<string, SolutionApproach[]> = {
   ...SOLUTIONS_PART_1,
@@ -39,6 +42,12 @@ const ALL_CPP_SOLUTIONS: Record<string, SolutionApproach[]> = {
   ...SOLUTIONS_CPP_PART_3,
 };
 
+const ALL_PROBLEM_GUIDES: Record<string, ProblemGuide> = {
+  ...PROBLEM_GUIDES_PART_1,
+  ...PROBLEM_GUIDES_PART_2,
+  ...PROBLEM_GUIDES_PART_3,
+};
+
 export const CORE_PROBLEMS: ProblemNote[] = [
   ...CATALOG_PART_1,
   ...CATALOG_PART_2,
@@ -49,9 +58,12 @@ export const CORE_PROBLEMS: ProblemNote[] = [
   const mergedPy = [...basePy, ...extraPy];
   const cApproaches = ALL_C_SOLUTIONS[item.id] ?? [];
   const cppApproaches = ALL_CPP_SOLUTIONS[item.id] ?? [];
+  const guide = ALL_PROBLEM_GUIDES[item.id];
 
   return {
     ...item,
+    simpleDescription: guide?.simpleDescription ?? item.keyInsight,
+    easySteps: guide?.easySteps ?? [...item.hints],
     solution: mergedPy[0]?.code ?? '',
     solutions: mergedPy,
     cSolutions: cApproaches,

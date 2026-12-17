@@ -74,6 +74,8 @@ async function startServer() {
         system_instruction:
           'You are a DSA study notes builder for Python 3, C, and C++. ' +
           'Keep every section concise and clear for a learner. ' +
+          'In `simpleDescription`, explain what the problem asks in 2-3 simple everyday English sentences with a tiny concrete example. ' +
+          'In `easySteps`, provide 4 short numbered plain-English steps explaining how to solve it without scary jargon. ' +
           'Hint 1 (gentle): direction only. Hint 2 (stronger): which data structure or step to use. ' +
           'Hint 3 (almost there): approach outline without any code. ' +
           'In `solutions`, provide 2-3 easiest-to-understand, real runnable Python 3 approaches (including an Optimal way and an Easiest/Simple way), each with `title`, `complexity` (e.g. "Time O(n) · Space O(n)"), and full `def`/`class` Python 3 `code` with clear step-by-step `#` comments. ' +
@@ -94,6 +96,8 @@ async function startServer() {
               patternId: { type: 'string' },
               pattern: { type: 'string' },
               difficulty: { type: 'string', enum: ['Easy', 'Medium', 'Hard'] },
+              simpleDescription: { type: 'string' },
+              easySteps: { type: 'array', items: { type: 'string' } },
               keyInsight: { type: 'string' },
               hint1: { type: 'string' },
               hint2: { type: 'string' },
@@ -146,6 +150,8 @@ async function startServer() {
               'patternId',
               'pattern',
               'difficulty',
+              'simpleDescription',
+              'easySteps',
               'keyInsight',
               'hint1',
               'hint2',
@@ -204,6 +210,10 @@ async function startServer() {
           patternId: safePatternId,
           pattern: parsed.pattern || 'Core Pattern',
           difficulty: parsed.difficulty || 'Medium',
+          simpleDescription: typeof parsed.simpleDescription === 'string' ? parsed.simpleDescription : parsed.keyInsight,
+          easySteps: Array.isArray(parsed.easySteps)
+            ? parsed.easySteps.filter((s: unknown): s is string => typeof s === 'string' && s.trim().length > 0).slice(0, 5)
+            : [],
           keyInsight: parsed.keyInsight,
           hints: [parsed.hint1, parsed.hint2, parsed.hint3],
           pythonTools: Array.isArray(parsed.pythonTools) ? parsed.pythonTools.slice(0, 5) : ['dict'],

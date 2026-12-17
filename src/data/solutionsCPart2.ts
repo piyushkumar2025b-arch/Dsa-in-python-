@@ -20,11 +20,11 @@ export const SOLUTIONS_C_PART_2: Record<string, SolutionApproach[]> = {
       code: `#include <stdlib.h>
 
 struct TreeNode* invertTree(struct TreeNode* root) {
-    if (!root) return NULL;
+    if (!root) return NULL;  // base case: stop early when input or node is empty
     struct TreeNode* q[200];
     int head = 0, tail = 0;
     q[tail++] = root;
-    while (head < tail) {
+    while (head < tail) {  // process remaining nodes while queue is non-empty
         struct TreeNode* node = q[head++];
         struct TreeNode* tmp = node->left;
         node->left = node->right; // mirror children
@@ -32,7 +32,7 @@ struct TreeNode* invertTree(struct TreeNode* root) {
         if (node->left) q[tail++] = node->left;
         if (node->right) q[tail++] = node->right;
     }
-    return root;
+    return root;  // return final computed answer
 }`,
     },
   ],
@@ -52,7 +52,7 @@ struct TreeNode* invertTree(struct TreeNode* root) {
       title: 'Way 2: Iterative Level-Order BFS',
       complexity: 'Time O(n) · Space O(n)',
       code: `int maxDepth(struct TreeNode* root) {
-    if (!root) return 0;
+    if (!root) return 0;  // base case: stop early when input or node is empty
     struct TreeNode* q[10005];
     int head = 0, tail = 0, depth = 0;
     q[tail++] = root;
@@ -65,7 +65,7 @@ struct TreeNode* invertTree(struct TreeNode* root) {
         }
         depth++; // completed one full tree level
     }
-    return depth;
+    return depth;  // return final computed answer
 }`,
     },
   ],
@@ -75,7 +75,7 @@ struct TreeNode* invertTree(struct TreeNode* root) {
       title: 'Way 1: Bottom-Up DFS Height + Best Pointer (Optimal)',
       complexity: 'Time O(n) · Space O(h)',
       code: `static int height(struct TreeNode* node, int* best) {
-    if (!node) return 0;
+    if (!node) return 0;  // base case: stop early when input or node is empty
     int l = height(node->left, best);
     int r = height(node->right, best);
     if (l + r > *best) *best = l + r; // longest path passing through node
@@ -92,9 +92,9 @@ int diameterOfBinaryTree(struct TreeNode* root) {
       title: 'Way 2: Check Left+Right Depth at Every Node (Easiest)',
       complexity: 'Time O(n²) · Space O(h)',
       code: `static int depth(struct TreeNode* node) {
-    if (!node) return 0;
+    if (!node) return 0;  // base case: stop early when input or node is empty
     int l = depth(node->left), r = depth(node->right);
-    return 1 + (l > r ? l : r);
+    return 1 + (l > r ? l : r);  // return final computed answer
 }
 
 int diameterOfBinaryTree(struct TreeNode* root) {
@@ -116,7 +116,7 @@ int diameterOfBinaryTree(struct TreeNode* root) {
 #include <stdlib.h>
 
 static int checkHeight(struct TreeNode* node) {
-    if (!node) return 0;
+    if (!node) return 0;  // base case: stop early when input or node is empty
     int l = checkHeight(node->left);
     if (l == -1) return -1; // left subtree already unbalanced
     int r = checkHeight(node->right);
@@ -136,9 +136,9 @@ bool isBalanced(struct TreeNode* root) {
 #include <stdlib.h>
 
 static int h(struct TreeNode* n) {
-    if (!n) return 0;
+    if (!n) return 0;  // base case: stop early when input or node is empty
     int l = h(n->left), r = h(n->right);
-    return 1 + (l > r ? l : r);
+    return 1 + (l > r ? l : r);  // return final computed answer
 }
 
 bool isBalanced(struct TreeNode* root) {
@@ -159,7 +159,7 @@ bool isBalanced(struct TreeNode* root) {
 bool isSameTree(struct TreeNode* p, struct TreeNode* q) {
     if (!p && !q) return true;  // both empty -> identical
     if (!p || !q) return false; // only one empty -> different
-    return p->val == q->val &&
+    return p->val == q->val &&  // return final computed answer
            isSameTree(p->left, q->left) &&
            isSameTree(p->right, q->right);
 }`,
@@ -173,7 +173,7 @@ bool isSameTree(struct TreeNode* p, struct TreeNode* q) {
     struct TreeNode* queue[2000][2];
     int head = 0, tail = 0;
     queue[tail][0] = p; queue[tail][1] = q; tail++;
-    while (head < tail) {
+    while (head < tail) {  // process remaining nodes while queue is non-empty
         struct TreeNode *a = queue[head][0], *b = queue[head][1];
         head++;
         if (!a && !b) continue;
@@ -181,7 +181,7 @@ bool isSameTree(struct TreeNode* p, struct TreeNode* q) {
         queue[tail][0] = a->left;  queue[tail][1] = b->left;  tail++;
         queue[tail][0] = a->right; queue[tail][1] = b->right; tail++;
     }
-    return true;
+    return true;  // all checks passed — return true
 }`,
     },
   ],
@@ -193,7 +193,7 @@ bool isSameTree(struct TreeNode* p, struct TreeNode* q) {
       code: `#include <stdbool.h>
 
 static bool same(struct TreeNode* a, struct TreeNode* b) {
-    if (!a && !b) return true;
+    if (!a && !b) return true;  // base case: stop early when input or node is empty
     if (!a || !b || a->val != b->val) return false;
     return same(a->left, b->left) && same(a->right, b->right);
 }
@@ -220,13 +220,14 @@ static void serialize(struct TreeNode* n, char* buf, int* pos) {
 }
 
 bool isSubtree(struct TreeNode* root, struct TreeNode* subRoot) {
+    // allocate dynamic array storage on the heap
     char *s1 = malloc(40000), *s2 = malloc(20000);
     int p1 = 0, p2 = 0;
     serialize(root, s1, &p1);
     serialize(subRoot, s2, &p2);
     bool found = strstr(s1, s2) != NULL; // substring search on serialized trees
     free(s1); free(s2);
-    return found;
+    return found;  // return final computed answer
 }`,
     },
   ],
@@ -269,14 +270,14 @@ int** levelOrder(struct TreeNode* root, int* retSize, int** retCols) {
     if (!root) { *retSize = 0; *retCols = NULL; return NULL; }
     struct TreeNode* q[2005];
     int head = 0, tail = 0, levels = 0;
-    int** res = malloc(2005 * sizeof(int*));
+    int** res = malloc(2005 * sizeof(int*));  // allocate dynamic array storage on the heap
     *retCols = malloc(2005 * sizeof(int));
     q[tail++] = root;
     while (head < tail) {
         int sz = tail - head; // nodes on this depth
         res[levels] = malloc(sz * sizeof(int));
         (*retCols)[levels] = sz;
-        for (int i = 0; i < sz; i++) {
+        for (int i = 0; i < sz; i++) {  // scan through each element one step at a time
             struct TreeNode* node = q[head++];
             res[levels][i] = node->val;
             if (node->left) q[tail++] = node->left;
@@ -285,7 +286,7 @@ int** levelOrder(struct TreeNode* root, int* retSize, int** retCols) {
         levels++;
     }
     *retSize = levels;
-    return res;
+    return res;  // return final computed answer
 }`,
     },
     {
@@ -294,11 +295,11 @@ int** levelOrder(struct TreeNode* root, int* retSize, int** retCols) {
       code: `#include <stdlib.h>
 
 static void dfs(struct TreeNode* n, int depth, int** res, int* cols, int* maxD) {
-    if (!n) return;
+    if (!n) return;  // base case: stop early when input or node is empty
     if (depth >= *maxD) { *maxD = depth + 1; res[depth] = malloc(2005 * sizeof(int)); cols[depth] = 0; }
     res[depth][cols[depth]++] = n->val; // append node to its depth row
     dfs(n->left, depth + 1, res, cols, maxD);
-    dfs(n->right, depth + 1, res, cols, maxD);
+    dfs(n->right, depth + 1, res, cols, maxD);  // recursively explore next branch or subproblem
 }`,
     },
   ],
@@ -310,13 +311,13 @@ static void dfs(struct TreeNode* n, int depth, int** res, int* cols, int* maxD) 
       code: `#include <stdlib.h>
 
 int* rightSideView(struct TreeNode* root, int* returnSize) {
-    int* res = malloc(105 * sizeof(int));
+    int* res = malloc(105 * sizeof(int));  // allocate dynamic array storage on the heap
     *returnSize = 0;
-    if (!root) return res;
+    if (!root) return res;  // base case: stop early when input or node is empty
     struct TreeNode* q[105];
     int head = 0, tail = 0;
     q[tail++] = root;
-    while (head < tail) {
+    while (head < tail) {  // process remaining nodes while queue is non-empty
         int sz = tail - head;
         for (int i = 0; i < sz; i++) {
             struct TreeNode* node = q[head++];
@@ -341,7 +342,7 @@ static void dfsRight(struct TreeNode* n, int depth, int* res, int* count) {
 }
 
 int* rightSideView(struct TreeNode* root, int* returnSize) {
-    int* res = malloc(105 * sizeof(int));
+    int* res = malloc(105 * sizeof(int));  // allocate dynamic array storage on the heap
     *returnSize = 0;
     dfsRight(root, 0, res, returnSize);
     return res;
@@ -354,7 +355,7 @@ int* rightSideView(struct TreeNode* root, int* returnSize) {
       title: 'Way 1: Pre-Order DFS Passing Max So Far (Optimal)',
       complexity: 'Time O(n) · Space O(h)',
       code: `static int dfs(struct TreeNode* node, int maxSoFar) {
-    if (!node) return 0;
+    if (!node) return 0;  // base case: stop early when input or node is empty
     int good = (node->val >= maxSoFar) ? 1 : 0; // no ancestor strictly greater
     int nextMax = node->val > maxSoFar ? node->val : maxSoFar;
     return good + dfs(node->left, nextMax) + dfs(node->right, nextMax);
@@ -371,9 +372,9 @@ int goodNodes(struct TreeNode* root) {
 
 int goodNodes(struct TreeNode* root) {
     Frame st[100005];
-    int top = 0, count = 0;
+    int top = 0, count = 0;  // stack tracks pending elements in LIFO order
     st[top++] = (Frame){root, root->val};
-    while (top > 0) {
+    while (top > 0) {  // repeat step until stopping condition is met
         Frame cur = st[--top];
         if (cur.node->val >= cur.maxVal) count++;
         int nextM = cur.node->val > cur.maxVal ? cur.node->val : cur.maxVal;
@@ -393,7 +394,7 @@ int goodNodes(struct TreeNode* root) {
 #include <stdbool.h>
 
 static bool valid(struct TreeNode* n, long low, long high) {
-    if (!n) return true;
+    if (!n) return true;  // base case: stop early when input or node is empty
     if (n->val <= low || n->val >= high) return false; // violates strict BST range
     return valid(n->left, low, n->val) && valid(n->right, n->val, high);
 }
@@ -408,18 +409,18 @@ bool isValidBST(struct TreeNode* root) {
       code: `#include <stdbool.h>
 
 static bool inorder(struct TreeNode* n, long* prev, bool* hasPrev) {
-    if (!n) return true;
+    if (!n) return true;  // base case: stop early when input or node is empty
     if (!inorder(n->left, prev, hasPrev)) return false;
     if (*hasPrev && n->val <= *prev) return false; // BST inorder must strictly increase
     *prev = n->val;
     *hasPrev = true;
-    return inorder(n->right, prev, hasPrev);
+    return inorder(n->right, prev, hasPrev);  // return final computed answer
 }
 
 bool isValidBST(struct TreeNode* root) {
     long prev = 0;
     bool hasPrev = false;
-    return inorder(root, &prev, &hasPrev);
+    return inorder(root, &prev, &hasPrev);  // return final computed answer
 }`,
     },
   ],
@@ -430,7 +431,7 @@ bool isValidBST(struct TreeNode* root) {
       complexity: 'Time O(h + k) · Space O(h)',
       code: `int kthSmallest(struct TreeNode* root, int k) {
     struct TreeNode* st[10005];
-    int top = 0;
+    int top = 0;  // stack tracks pending elements in LIFO order
     struct TreeNode* curr = root;
     while (curr || top > 0) {
         while (curr) { st[top++] = curr; curr = curr->left; } // walk leftmost branch
@@ -448,12 +449,12 @@ bool isValidBST(struct TreeNode* root) {
     if (!n || *k <= 0) return;
     dfs(n->left, k, ans); // visit smaller elements first
     if (--(*k) == 0) { *ans = n->val; return; }
-    dfs(n->right, k, ans);
+    dfs(n->right, k, ans);  // recursively explore next branch or subproblem
 }
 
 int kthSmallest(struct TreeNode* root, int k) {
     int ans = -1;
-    dfs(root, &k, &ans);
+    dfs(root, &k, &ans);  // recursively explore next branch or subproblem
     return ans;
 }`,
     },
@@ -474,12 +475,12 @@ static struct TreeNode* build(int* pre, int* preIdx, int* in, int inL, int inR) 
     while (in[mid] != rootVal) mid++; // split inorder into left and right subtrees
     root->left = build(pre, preIdx, in, inL, mid - 1);
     root->right = build(pre, preIdx, in, mid + 1, inR);
-    return root;
+    return root;  // return final computed answer
 }
 
 struct TreeNode* buildTree(int* preorder, int preSize, int* inorder, int inSize) {
     int preIdx = 0;
-    return build(preorder, &preIdx, inorder, 0, inSize - 1);
+    return build(preorder, &preIdx, inorder, 0, inSize - 1);  // return final computed answer
 }`,
     },
     {
@@ -488,14 +489,14 @@ struct TreeNode* buildTree(int* preorder, int preSize, int* inorder, int inSize)
       code: `#include <stdlib.h>
 
 static struct TreeNode* makeNode(int* pre, int* pIdx, int* idxMap, int l, int r) {
-    if (l > r) return NULL;
+    if (l > r) return NULL;  // early return once base or match condition is met
     int v = pre[(*pIdx)++];
     struct TreeNode* node = malloc(sizeof(struct TreeNode));
     node->val = v;
     int mid = idxMap[v + 3000]; // O(1) lookup for values in [-3000..3000]
     node->left = makeNode(pre, pIdx, idxMap, l, mid - 1);
     node->right = makeNode(pre, pIdx, idxMap, mid + 1, r);
-    return node;
+    return node;  // return final computed answer
 }`,
     },
   ],
@@ -557,7 +558,7 @@ Trie* trieCreate(void) {
 }
 
 void trieInsert(Trie* obj, const char* word) {
-    for (int i = 0; word[i]; i++) {
+    for (int i = 0; word[i]; i++) {  // scan through each element one step at a time
         int idx = word[i] - 'a';
         if (!obj->child[idx]) obj->child[idx] = trieCreate();
         obj = obj->child[idx];
@@ -566,7 +567,7 @@ void trieInsert(Trie* obj, const char* word) {
 }
 
 bool trieSearch(Trie* obj, const char* word) {
-    for (int i = 0; word[i]; i++) {
+    for (int i = 0; word[i]; i++) {  // scan through each element one step at a time
         obj = obj->child[word[i] - 'a'];
         if (!obj) return false;
     }
@@ -596,7 +597,7 @@ static TrieNode* walk(TrieNode* root, const char* s) {
 
 bool findExact(TrieNode* root, const char* w) {
     TrieNode* node = walk(root, w);
-    return node && node->end;
+    return node && node->end;  // return final computed answer
 }`,
     },
   ],
@@ -614,7 +615,7 @@ typedef struct WordDict {
 } WordDict;
 
 void wordDictionaryAddWord(WordDict* obj, const char* word) {
-    for (int i = 0; word[i]; i++) {
+    for (int i = 0; word[i]; i++) {  // scan through each element one step at a time
         int c = word[i] - 'a';
         if (!obj->next[c]) obj->next[c] = calloc(1, sizeof(WordDict));
         obj = obj->next[c];
@@ -623,13 +624,13 @@ void wordDictionaryAddWord(WordDict* obj, const char* word) {
 }
 
 static bool dfsSearch(WordDict* node, const char* w) {
-    if (!node) return false;
+    if (!node) return false;  // base case: stop early when input or node is empty
     if (*w == '\\0') return node->isEnd;
     if (*w == '.') { // try all 26 possible letters
         for (int c = 0; c < 26; c++) {
             if (node->next[c] && dfsSearch(node->next[c], w + 1)) return true;
         }
-        return false;
+        return false;  // condition failed — return false
     }
     return dfsSearch(node->next[*w - 'a'], w + 1);
 }`,
@@ -642,7 +643,7 @@ static bool dfsSearch(WordDict* node, const char* w) {
 
 static bool matches(const char* word, const char* pat) {
     int i = 0;
-    while (word[i] && pat[i]) {
+    while (word[i] && pat[i]) {  // repeat step until stopping condition is met
         if (pat[i] != '.' && word[i] != pat[i]) return false; // '.' matches any letter
         i++;
     }
@@ -683,7 +684,7 @@ static void dfs(char** b, int R, int C, int r, int c, TNode* node, char** out, i
       code: `#include <stdbool.h>
 
 static bool dfsWord(char** b, int R, int C, int r, int c, const char* w, int i) {
-    if (w[i] == '\\0') return true;
+    if (w[i] == '\\0') return true;  // early return once base or match condition is met
     if (r < 0 || c < 0 || r >= R || c >= C || b[r][c] != w[i]) return false;
     char saved = b[r][c];
     b[r][c] = '#'; // temporarily mark cell used
@@ -692,7 +693,7 @@ static bool dfsWord(char** b, int R, int C, int r, int c, const char* w, int i) 
               dfsWord(b, R, C, r, c + 1, w, i + 1) ||
               dfsWord(b, R, C, r, c - 1, w, i + 1);
     b[r][c] = saved;
-    return ok;
+    return ok;  // return final computed answer
 }`,
     },
   ],
@@ -706,7 +707,7 @@ static bool dfsWord(char** b, int R, int C, int r, int c, const char* w, int i) 
 
 typedef struct { int* h; int size; int k; } KthLargest;
 
-static void swap(int* a, int* b) { int t = *a; *a = *b; *b = t; }
+static void swap(int* a, int* b) { int t = *a; *a = *b; *b = t; }  // swap two values in place
 
 static void heapPush(KthLargest* obj, int v) {
     int i = obj->size++;
@@ -740,11 +741,11 @@ int kthLargestAdd(KthLargest* obj, int val) {
       complexity: 'Time O(k) per add · Space O(k)',
       code: `int insertTopK(int* top, int* size, int k, int val) {
     int pos = *size;
-    while (pos > 0 && top[pos - 1] < val) { // insertion-sort descending
+    while (pos > 0 && top[pos - 1] < val) { // shift smaller elements right
         if (pos < k) top[pos] = top[pos - 1];
         pos--;
     }
-    if (pos < k) top[pos] = val;
+    if (pos < k) top[pos] = val; // insert val if it belongs in top k
     if (*size < k) (*size)++;
     return top[*size - 1]; // k-th largest sits at end
 }`,
@@ -756,7 +757,7 @@ int kthLargestAdd(KthLargest* obj, int val) {
       title: 'Way 1: Repeatedly Find Two Heaviest Stones (Easiest)',
       complexity: 'Time O(n²) · Space O(1)',
       code: `int lastStoneWeight(int* stones, int n) {
-    while (1) {
+    while (1) {  // repeat step until stopping condition is met
         int i1 = -1, i2 = -1;
         for (int i = 0; i < n; i++) {
             if (stones[i] == 0) continue;
@@ -773,7 +774,7 @@ int kthLargestAdd(KthLargest* obj, int val) {
       title: 'Way 2: Max-Heap Array (Optimal O(n log n))',
       complexity: 'Time O(n log n) · Space O(n)',
       code: `static void siftDown(int* h, int n, int i) {
-    while (2 * i + 1 < n) {
+    while (2 * i + 1 < n) {  // repeat step until stopping condition is met
         int c = 2 * i + 1;
         if (c + 1 < n && h[c + 1] > h[c]) c++;
         if (h[i] >= h[c]) break;
@@ -794,7 +795,7 @@ int lastStoneWeight(int* stones, int n) {
             }
         }
     }
-    return n == 1 ? stones[0] : 0;
+    return n == 1 ? stones[0] : 0;  // return final computed answer
 }`,
     },
   ],
@@ -812,12 +813,12 @@ static int cmpPt(const void* a, const void* b) {
 }
 
 int** kClosest(int** points, int n, int* colSize, int k, int* retSize, int** retCols) {
-    Pt* arr = malloc(n * sizeof(Pt));
+    Pt* arr = malloc(n * sizeof(Pt));  // allocate dynamic array storage on the heap
     for (int i = 0; i < n; i++) {
         int x = points[i][0], y = points[i][1];
         arr[i] = (Pt){x, y, x * x + y * y}; // avoid sqrt since order is identical
     }
-    qsort(arr, n, sizeof(Pt), cmpPt);
+    qsort(arr, n, sizeof(Pt), cmpPt);  // sort elements so duplicates or bounds sit in order
     int** res = malloc(k * sizeof(int*));
     *retCols = malloc(k * sizeof(int));
     for (int i = 0; i < k; i++) {
@@ -836,7 +837,7 @@ int** kClosest(int** points, int n, int* colSize, int k, int* retSize, int** ret
       code: `static int dist2(int* p) { return p[0] * p[0] + p[1] * p[1]; }
 
 void quickselectK(int** pts, int l, int r, int k) {
-    if (l >= r) return;
+    if (l >= r) return;  // early return once base or match condition is met
     int pivot = dist2(pts[(l + r) / 2]), i = l, j = r;
     while (i <= j) {
         while (dist2(pts[i]) < pivot) i++;
@@ -857,7 +858,7 @@ void quickselectK(int** pts, int l, int r, int k) {
 
 static int cmpDesc(const void* a, const void* b) {
     int x = *(const int*)a, y = *(const int*)b;
-    return (y > x) - (y < x);
+    return (y > x) - (y < x);  // return final computed answer
 }
 
 int findKthLargest(int* nums, int n, int k) {
@@ -872,7 +873,7 @@ int findKthLargest(int* nums, int n, int k) {
 
 int findKthLargest(int* nums, int n, int k) {
     int mn = nums[0], mx = nums[0];
-    for (int i = 1; i < n; i++) {
+    for (int i = 1; i < n; i++) {  // scan through each element one step at a time
         if (nums[i] < mn) mn = nums[i];
         if (nums[i] > mx) mx = nums[i];
     }
@@ -882,7 +883,7 @@ int findKthLargest(int* nums, int n, int k) {
         k -= cnt[v];
         if (k <= 0) { free(cnt); return v + mn; } // found k-th largest value
     }
-    free(cnt);
+    free(cnt);  // free temporary heap memory to prevent leaks
     return -1;
 }`,
     },
@@ -913,7 +914,7 @@ int findKthLargest(int* nums, int n, int k) {
 static int cmpDesc(const void* a, const void* b) { return *(const int*)b - *(const int*)a; }
 
 int leastInterval(char* tasks, int tasksSize, int n) {
-    int freq[26] = {0};
+    int freq[26] = {0};  // initialize counts or DP table with starting zeros
     for (int i = 0; i < tasksSize; i++) freq[tasks[i] - 'A']++;
     int time = 0;
     while (1) {
@@ -926,7 +927,7 @@ int leastInterval(char* tasks, int tasksSize, int n) {
         qsort(freq, 26, sizeof(int), cmpDesc);
         if (freq[0] > 0) time += cycle; // add remaining idle ticks if work remains
     }
-    return time;
+    return time;  // return final computed answer
 }`,
     },
   ],
@@ -958,7 +959,7 @@ void twitterUnfollow(Twitter* obj, int follower, int followee) {
 }
 
 int* twitterGetNewsFeed(Twitter* obj, int userId, int* retSize) {
-    int* feed = malloc(10 * sizeof(int));
+    int* feed = malloc(10 * sizeof(int));  // allocate dynamic array storage on the heap
     int n = 0;
     for (int i = obj->count - 1; i >= 0 && n < 10; i--) { // walk newest -> oldest
         int author = obj->log[i].userId;
@@ -967,7 +968,7 @@ int* twitterGetNewsFeed(Twitter* obj, int userId, int* retSize) {
         }
     }
     *retSize = n;
-    return feed;
+    return feed;  // return final computed answer
 }`,
     },
     {
@@ -978,8 +979,8 @@ int* twitterGetNewsFeed(Twitter* obj, int userId, int* retSize) {
 typedef struct TNode { int id, time; struct TNode* next; } TNode;
 
 static void pushTweet(TNode** head, int tweetId, int timestamp) {
-    TNode* node = malloc(sizeof(TNode));
-    node->id = tweetId;
+    TNode* node = malloc(sizeof(TNode));  // allocate new tweet node on the heap
+    node->id = tweetId;                  // store tweet id and timestamp
     node->time = timestamp;
     node->next = *head; // prepend so newest tweet is always head
     *head = node;
@@ -995,11 +996,11 @@ static void pushTweet(TNode** head, int tweetId, int timestamp) {
 
 typedef struct { int *lo, *hi; int loSz, hiSz; } MedianFinder;
 
-static void swap(int* a, int* b) { int t = *a; *a = *b; *b = t; }
+static void swap(int* a, int* b) { int t = *a; *a = *b; *b = t; }  // swap two values in place
 
 static void pushHeap(int* h, int* sz, int val, int isMax) {
     int i = (*sz)++; h[i] = val;
-    while (i > 0) {
+    while (i > 0) {  // repeat step until stopping condition is met
         int p = (i - 1) / 2;
         if ((isMax && h[p] >= h[i]) || (!isMax && h[p] <= h[i])) break;
         swap(&h[p], &h[i]); i = p;
@@ -1039,7 +1040,7 @@ void medianFinderAddNum(MedianFinder* obj, int num) {
 
 double medianFromSorted(const int* arr, int n) {
     if (n % 2 == 1) return arr[n / 2]; // exact middle
-    return (arr[n / 2 - 1] + arr[n / 2]) / 2.0;
+    return (arr[n / 2 - 1] + arr[n / 2]) / 2.0;  // return final computed answer
 }`,
     },
   ],
@@ -1054,7 +1055,7 @@ double medianFromSorted(const int* arr, int n) {
 
 static void dfs(int* nums, int n, int start, int* path, int pLen,
                 int** res, int* cols, int* cnt) {
-    res[*cnt] = malloc(pLen * sizeof(int));
+    res[*cnt] = malloc(pLen * sizeof(int));  // allocate dynamic array storage on the heap
     memcpy(res[*cnt], path, pLen * sizeof(int)); // snapshot current subset
     cols[(*cnt)++] = pLen;
     for (int i = start; i < n; i++) {
@@ -1070,9 +1071,9 @@ static void dfs(int* nums, int n, int start, int* path, int pLen,
 
 int** subsets(int* nums, int n, int* retSize, int** retCols) {
     int total = 1 << n;
-    int** res = malloc(total * sizeof(int*));
+    int** res = malloc(total * sizeof(int*));  // allocate dynamic array storage on the heap
     *retCols = malloc(total * sizeof(int));
-    for (int mask = 0; mask < total; mask++) {
+    for (int mask = 0; mask < total; mask++) {  // scan through each element one step at a time
         res[mask] = malloc(n * sizeof(int));
         int sz = 0;
         for (int i = 0; i < n; i++) {
@@ -1081,7 +1082,7 @@ int** subsets(int* nums, int n, int* retSize, int** retCols) {
         (*retCols)[mask] = sz;
     }
     *retSize = total;
-    return res;
+    return res;  // return final computed answer
 }`,
     },
   ],
@@ -1101,7 +1102,7 @@ static void dfs(int* cands, int n, int i, int rem, int* path, int pLen,
         cols[(*cnt)++] = pLen;
         return;
     }
-    if (rem < 0 || i >= n) return;
+    if (rem < 0 || i >= n) return;  // early return once base or match condition is met
     path[pLen] = cands[i];
     dfs(cands, n, i, rem - cands[i], path, pLen + 1, res, cols, cnt); // stay at i to reuse
     dfs(cands, n, i + 1, rem, path, pLen, res, cols, cnt);            // skip to next i
@@ -1113,7 +1114,7 @@ static void dfs(int* cands, int n, int i, int rem, int* path, int pLen,
       code: `static void dfsLoop(int* cands, int n, int start, int rem, int* path, int pLen,
                     int** res, int* cols, int* cnt) {
     if (rem == 0) { cols[*cnt] = pLen; /* record copy of path */ (*cnt)++; return; }
-    for (int i = start; i < n; i++) {
+    for (int i = start; i < n; i++) {  // scan through each element one step at a time
         if (cands[i] > rem) break; // sorted candidates allow early prune
         path[pLen] = cands[i];
         dfsLoop(cands, n, i, rem - cands[i], path, pLen + 1, res, cols, cnt);
@@ -1129,7 +1130,7 @@ static void dfs(int* cands, int n, int i, int rem, int* path, int pLen,
       code: `#include <stdlib.h>
 #include <string.h>
 
-static void swap(int* a, int* b) { int t = *a; *a = *b; *b = t; }
+static void swap(int* a, int* b) { int t = *a; *a = *b; *b = t; }  // swap two values in place
 
 static void dfs(int* nums, int n, int idx, int** res, int* cnt) {
     if (idx == n) {
@@ -1153,11 +1154,11 @@ static void dfs(int* nums, int n, int idx, int** res, int* cnt) {
 
 static void dfsUsed(int* nums, int n, bool* used, int* path, int pLen, int** res, int* cnt) {
     if (pLen == n) {
-        res[*cnt] = malloc(n * sizeof(int));
+        res[*cnt] = malloc(n * sizeof(int));  // allocate dynamic array storage on the heap
         memcpy(res[(*cnt)++], path, n * sizeof(int));
         return;
     }
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {  // scan through each element one step at a time
         if (used[i]) continue; // skip already chosen item
         used[i] = true; path[pLen] = nums[i];
         dfsUsed(nums, n, used, path, pLen + 1, res, cnt);
@@ -1176,10 +1177,10 @@ static void dfsUsed(int* nums, int n, bool* used, int* path, int pLen, int** res
 
 static void dfs(int* nums, int n, int start, int* path, int pLen,
                 int** res, int* cols, int* cnt) {
-    res[*cnt] = malloc(pLen * sizeof(int));
+    res[*cnt] = malloc(pLen * sizeof(int));  // allocate dynamic array storage on the heap
     memcpy(res[*cnt], path, pLen * sizeof(int));
     cols[(*cnt)++] = pLen;
-    for (int i = start; i < n; i++) {
+    for (int i = start; i < n; i++) {  // scan through each element one step at a time
         if (i > start && nums[i] == nums[i - 1]) continue; // skip duplicate sibling
         path[pLen] = nums[i];
         dfs(nums, n, i + 1, path, pLen + 1, res, cols, cnt);
@@ -1191,7 +1192,7 @@ static void dfs(int* nums, int n, int start, int* path, int pLen,
       complexity: 'Time O(n · 2^n) · Space O(n)',
       code: `static void dfsJump(int* nums, int n, int i, int* path, int pLen,
                     int** res, int* cols, int* cnt) {
-    if (i == n) { cols[(*cnt)++] = pLen; return; }
+    if (i == n) { cols[(*cnt)++] = pLen; return; } // save subset length at leaf
     path[pLen] = nums[i];
     dfsJump(nums, n, i + 1, path, pLen + 1, res, cols, cnt); // branch 1: include nums[i]
     while (i + 1 < n && nums[i] == nums[i + 1]) i++;       // branch 2: skip all equal values
@@ -1210,12 +1211,12 @@ static void dfs(int* nums, int n, int start, int* path, int pLen,
 static void dfs(int* cands, int n, int start, int rem, int* path, int pLen,
                 int** res, int* cols, int* cnt) {
     if (rem == 0) {
-        res[*cnt] = malloc(pLen * sizeof(int));
+        res[*cnt] = malloc(pLen * sizeof(int));  // allocate dynamic array storage on the heap
         memcpy(res[*cnt], path, pLen * sizeof(int));
         cols[(*cnt)++] = pLen;
         return;
     }
-    for (int i = start; i < n; i++) {
+    for (int i = start; i < n; i++) {  // scan through each element one step at a time
         if (i > start && cands[i] == cands[i - 1]) continue; // avoid duplicate combos
         if (cands[i] > rem) break;                           // sorted pruning
         path[pLen] = cands[i];
@@ -1229,7 +1230,7 @@ static void dfs(int* cands, int n, int start, int rem, int* path, int pLen,
       code: `static void dfsFreq(int* uniq, int* maxCnt, int uLen, int idx, int rem,
                     int* path, int pLen, int* outCount) {
     if (rem == 0) { (*outCount)++; return; }
-    if (idx == uLen || rem < 0) return;
+    if (idx == uLen || rem < 0) return;  // early return once base or match condition is met
     dfsFreq(uniq, maxCnt, uLen, idx + 1, rem, path, pLen, outCount); // take 0 copies
     for (int k = 1; k <= maxCnt[idx] && k * uniq[idx] <= rem; k++) {
         path[pLen++] = uniq[idx]; // take k copies of unique value
@@ -1255,7 +1256,7 @@ static bool dfs(char** b, int R, int C, int r, int c, const char* w, int i) {
               dfs(b, R, C, r, c + 1, w, i + 1) ||
               dfs(b, R, C, r, c - 1, w, i + 1);
     b[r][c] = tmp; // restore original character
-    return ok;
+    return ok;  // return final computed answer
 }
 
 bool exist(char** board, int R, int* colSize, const char* word) {
@@ -1272,7 +1273,7 @@ bool exist(char** board, int R, int* colSize, const char* word) {
       code: `#include <stdbool.h>
 
 static bool dfsVis(char** b, bool vis[6][6], int R, int C, int r, int c, const char* w, int i) {
-    if (w[i] == '\\0') return true;
+    if (w[i] == '\\0') return true;  // early return once base or match condition is met
     if (r < 0 || c < 0 || r >= R || c >= C || vis[r][c] || b[r][c] != w[i]) return false;
     vis[r][c] = true; // mark cell visited without altering board
     bool ok = dfsVis(b, vis, R, C, r + 1, c, w, i + 1) ||
@@ -1280,7 +1281,7 @@ static bool dfsVis(char** b, bool vis[6][6], int R, int C, int r, int c, const c
               dfsVis(b, vis, R, C, r, c + 1, w, i + 1) ||
               dfsVis(b, vis, R, C, r, c - 1, w, i + 1);
     vis[r][c] = false;
-    return ok;
+    return ok;  // return final computed answer
 }`,
     },
   ],
@@ -1294,14 +1295,14 @@ static bool dfsVis(char** b, bool vis[6][6], int R, int C, int r, int c, const c
 #include <string.h>
 
 static bool isPal(const char* s, int l, int r) {
-    while (l < r) if (s[l++] != s[r--]) return false;
-    return true;
+    while (l < r) if (s[l++] != s[r--]) return false;  // advance left pointer inward
+    return true;  // all checks passed — return true
 }
 
 static void dfs(const char* s, int n, int start, char* path[], int pLen,
                 char*** res[], int* cols, int* cnt) {
     if (start == n) {
-        res[*cnt] = malloc(pLen * sizeof(char*));
+        res[*cnt] = malloc(pLen * sizeof(char*));  // allocate dynamic array storage on the heap
         for (int i = 0; i < pLen; i++) res[*cnt][i] = strdup(path[i]);
         cols[(*cnt)++] = pLen;
         return;
@@ -1323,8 +1324,8 @@ static void dfs(const char* s, int n, int start, char* path[], int pLen,
 #include <string.h>
 
 void precomputePal(const char* s, int n, bool pal[16][16]) {
-    for (int r = 0; r < n; r++) {
-        for (int l = r; l >= 0; l--) {
+    for (int r = 0; r < n; r++) {  // loop through each row or index in sequence
+        for (int l = r; l >= 0; l--) {  // scan through each element one step at a time
             // s[l..r] is palindrome iff ends match and inner substring is palindrome
             pal[l][r] = (s[l] == s[r]) && (r - l <= 2 || pal[l + 1][r - 1]);
         }
@@ -1357,10 +1358,10 @@ static void dfs(const char* digits, int i, char* buf, char** res, int* cnt) {
 
 char** letterCombinations(const char* digits, int* returnSize) {
     *returnSize = 0;
-    if (!digits[0]) return NULL;
+    if (!digits[0]) return NULL;  // early return once base or match condition is met
     char** res = malloc(256 * sizeof(char*));
     char buf[8];
-    dfs(digits, 0, buf, res, returnSize);
+    dfs(digits, 0, buf, res, returnSize);  // recursively explore next branch or subproblem
     return res;
 }`,
     },
@@ -1380,10 +1381,10 @@ char** letterCombinations(const char* digits, int* returnSize) {
         const char* chars = map[digits[d] - '0']; // expand each existing prefix by one digit
         char** next = malloc(256 * sizeof(char*));
         int nextCnt = 0;
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < count; i++) {  // scan through each element one step at a time
             for (int k = 0; chars[k]; k++) {
                 int len = strlen(res[i]);
-                next[nextCnt] = malloc(len + 2);
+                next[nextCnt] = malloc(len + 2);  // allocate dynamic array storage on the heap
                 memcpy(next[nextCnt], res[i], len);
                 next[nextCnt][len] = chars[k]; next[nextCnt][len + 1] = '\\0';
                 nextCnt++;
@@ -1410,7 +1411,7 @@ char** letterCombinations(const char* digits, int* returnSize) {
 static void dfs(int r, int n, bool* col, bool* diag1, bool* diag2,
                 char** board, char*** res, int* cnt) {
     if (r == n) {
-        res[*cnt] = malloc(n * sizeof(char*));
+        res[*cnt] = malloc(n * sizeof(char*));  // allocate dynamic array storage on the heap
         for (int i = 0; i < n; i++) res[*cnt][i] = strdup(board[i]); // save solved board
         (*cnt)++;
         return;
@@ -1431,11 +1432,11 @@ static void dfs(int r, int n, bool* col, bool* diag1, bool* diag2,
 #include <stdlib.h>
 
 static bool isSafe(const int* queenCol, int row, int col) {
-    for (int r = 0; r < row; r++) {
+    for (int r = 0; r < row; r++) {  // loop through each row or index in sequence
         // Same column or equal row/col delta (diagonal attack)
         if (queenCol[r] == col || abs(queenCol[r] - col) == row - r) return false;
     }
-    return true;
+    return true;  // all checks passed — return true
 }`,
     },
   ],
@@ -1456,7 +1457,7 @@ static bool isSafe(const int* queenCol, int row, int col) {
 
 int numIslands(char** grid, int R, int* colSize) {
     int C = colSize[0], count = 0;
-    for (int r = 0; r < R; r++) {
+    for (int r = 0; r < R; r++) {  // loop through each row or index in sequence
         for (int c = 0; c < C; c++) {
             if (grid[r][c] == '1') {
                 count++;          // found a new island
@@ -1464,7 +1465,7 @@ int numIslands(char** grid, int R, int* colSize) {
             }
         }
     }
-    return count;
+    return count;  // return final computed answer
 }`,
     },
     {
@@ -1474,15 +1475,15 @@ int numIslands(char** grid, int R, int* colSize) {
 
 int numIslands(char** grid, int R, int* colSize) {
     int C = colSize[0], count = 0;
-    int (*q)[2] = malloc(R * C * sizeof(int[2]));
+    int (*q)[2] = malloc(R * C * sizeof(int[2]));  // allocate dynamic array storage on the heap
     int dr[4] = {1, -1, 0, 0}, dc[4] = {0, 0, 1, -1};
-    for (int r = 0; r < R; r++) {
+    for (int r = 0; r < R; r++) {  // loop through each row or index in sequence
         for (int c = 0; c < C; c++) {
             if (grid[r][c] != '1') continue;
             count++; grid[r][c] = '0';
             int head = 0, tail = 0;
             q[tail][0] = r; q[tail][1] = c; tail++;
-            while (head < tail) {
+            while (head < tail) {  // process remaining nodes while queue is non-empty
                 int cr = q[head][0], cc = q[head][1]; head++;
                 for (int d = 0; d < 4; d++) {
                     int nr = cr + dr[d], nc = cc + dc[d];
@@ -1513,7 +1514,7 @@ int numIslands(char** grid, int R, int* colSize) {
 
 int maxAreaOfIsland(int** grid, int R, int* colSize) {
     int C = colSize[0], best = 0;
-    for (int r = 0; r < R; r++) {
+    for (int r = 0; r < R; r++) {  // loop through each row or index in sequence
         for (int c = 0; c < C; c++) {
             if (grid[r][c] == 1) {
                 int a = areaDFS(grid, R, C, r, c);
@@ -1521,7 +1522,7 @@ int maxAreaOfIsland(int** grid, int R, int* colSize) {
             }
         }
     }
-    return best;
+    return best;  // return final computed answer
 }`,
     },
     {
@@ -1531,7 +1532,7 @@ int maxAreaOfIsland(int** grid, int R, int* colSize) {
 
 int maxAreaOfIsland(int** grid, int R, int* colSize) {
     int C = colSize[0], best = 0;
-    int (*q)[2] = malloc(R * C * sizeof(int[2]));
+    int (*q)[2] = malloc(R * C * sizeof(int[2]));  // allocate dynamic array storage on the heap
     int dr[4] = {1, -1, 0, 0}, dc[4] = {0, 0, 1, -1};
     for (int r = 0; r < R; r++) {
         for (int c = 0; c < C; c++) {
@@ -1573,12 +1574,12 @@ static struct Node* dfs(struct Node* node, struct Node* clones[105]) {
     for (int i = 0; i < node->numNeighbors; i++) {
         copy->neighbors[i] = dfs(node->neighbors[i], clones);
     }
-    return copy;
+    return copy;  // return final computed answer
 }
 
 struct Node* cloneGraph(struct Node* s) {
     struct Node* clones[105] = {NULL};
-    return dfs(s, clones);
+    return dfs(s, clones);  // return final computed answer
 }`,
     },
     {
@@ -1587,14 +1588,14 @@ struct Node* cloneGraph(struct Node* s) {
       code: `#include <stdlib.h>
 
 struct Node* cloneGraph(struct Node* s) {
-    if (!s) return NULL;
+    if (!s) return NULL;  // base case: stop early when input or node is empty
     struct Node* clones[105] = {NULL};
     struct Node* q[105];
     int head = 0, tail = 0;
-    clones[s->val] = malloc(sizeof(struct Node));
+    clones[s->val] = malloc(sizeof(struct Node));  // allocate dynamic array storage on the heap
     clones[s->val]->val = s->val;
     q[tail++] = s;
-    while (head < tail) {
+    while (head < tail) {  // process remaining nodes while queue is non-empty
         struct Node* cur = q[head++];
         struct Node* c = clones[cur->val];
         c->numNeighbors = cur->numNeighbors;
@@ -1623,9 +1624,9 @@ struct Node* cloneGraph(struct Node* s) {
 
 void wallsAndGates(int** rooms, int R, int* colSize) {
     int C = colSize[0];
-    int (*q)[2] = malloc(R * C * sizeof(int[2]));
+    int (*q)[2] = malloc(R * C * sizeof(int[2]));  // allocate dynamic array storage on the heap
     int head = 0, tail = 0;
-    for (int r = 0; r < R; r++) {
+    for (int r = 0; r < R; r++) {  // loop through each row or index in sequence
         for (int c = 0; c < C; c++) {
             if (rooms[r][c] == 0) { q[tail][0] = r; q[tail][1] = c; tail++; } // enqueue gates
         }
@@ -1650,6 +1651,7 @@ void wallsAndGates(int** rooms, int R, int* colSize) {
       code: `static void dfsGate(int** rooms, int R, int C, int r, int c, int dist) {
     if (r < 0 || c < 0 || r >= R || c >= C || rooms[r][c] < dist) return; // wall or shorter path exists
     rooms[r][c] = dist; // update with strictly shorter distance
+    // Spread distance + 1 to all 4 neighboring rooms
     dfsGate(rooms, R, C, r + 1, c, dist + 1);
     dfsGate(rooms, R, C, r - 1, c, dist + 1);
     dfsGate(rooms, R, C, r, c + 1, dist + 1);
@@ -1665,7 +1667,7 @@ void wallsAndGates(int** rooms, int R, int* colSize) {
       code: `int orangesRotting(int** grid, int R, int* colSize) {
     int C = colSize[0], fresh = 0, mins = 0;
     int q[105][2], head = 0, tail = 0;
-    for (int r = 0; r < R; r++) {
+    for (int r = 0; r < R; r++) {  // loop through each row or index in sequence
         for (int c = 0; c < C; c++) {
             if (grid[r][c] == 2) { q[tail][0] = r; q[tail][1] = c; tail++; }
             else if (grid[r][c] == 1) fresh++;
@@ -1676,7 +1678,7 @@ void wallsAndGates(int** rooms, int R, int* colSize) {
         int sz = tail - head; // process one full minute wave
         for (int i = 0; i < sz; i++) {
             int r = q[head][0], c = q[head][1]; head++;
-            for (int d = 0; d < 4; d++) {
+            for (int d = 0; d < 4; d++) {  // scan through each element one step at a time
                 int nr = r + dr[d], nc = c + dc[d];
                 if (nr >= 0 && nc >= 0 && nr < R && nc < C && grid[nr][nc] == 1) {
                     grid[nr][nc] = 2; fresh--;
@@ -1686,7 +1688,7 @@ void wallsAndGates(int** rooms, int R, int* colSize) {
         }
         mins++;
     }
-    return fresh == 0 ? mins : -1;
+    return fresh == 0 ? mins : -1;  // return final computed answer
 }`,
     },
     {
@@ -1694,9 +1696,9 @@ void wallsAndGates(int** rooms, int R, int* colSize) {
       complexity: 'Time O((R · C)²) · Space O(1)',
       code: `int orangesRotting(int** grid, int R, int* colSize) {
     int C = colSize[0], mins = 0, dr[4] = {1, -1, 0, 0}, dc[4] = {0, 0, 1, -1};
-    while (1) {
+    while (1) {  // repeat step until stopping condition is met
         int changed = 0;
-        for (int r = 0; r < R; r++)
+        for (int r = 0; r < R; r++)  // loop through each row or index in sequence
             for (int c = 0; c < C; c++)
                 if (grid[r][c] == 2 + mins) // newly rotted on minute = mins
                     for (int d = 0; d < 4; d++) {
@@ -1709,7 +1711,7 @@ void wallsAndGates(int** rooms, int R, int* colSize) {
         mins++;
     }
     for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) if (grid[r][c] == 1) return -1;
-    return mins;
+    return mins;  // return final computed answer
 }`,
     },
   ],
@@ -1725,9 +1727,9 @@ static void dfs(int** h, int R, int C, int r, int c, int prevH, bool vis[200][20
     if (r < 0 || c < 0 || r >= R || c >= C || vis[r][c] || h[r][c] < prevH) return;
     vis[r][c] = true; // water can flow downhill from here to ocean
     dfs(h, R, C, r + 1, c, h[r][c], vis);
-    dfs(h, R, C, r - 1, c, h[r][c], vis);
+    dfs(h, R, C, r - 1, c, h[r][c], vis);  // recursively explore next branch or subproblem
     dfs(h, R, C, r, c + 1, h[r][c], vis);
-    dfs(h, R, C, r, c - 1, h[r][c], vis);
+    dfs(h, R, C, r, c - 1, h[r][c], vis);  // recursively explore next branch or subproblem
 }
 
 int** pacificAtlantic(int** h, int R, int* colSize, int* retSize, int** retCols) {
@@ -1744,7 +1746,7 @@ int** pacificAtlantic(int** h, int R, int* colSize, int* retSize, int** retCols)
         }
     }
     *retSize = cnt;
-    return res;
+    return res;  // return final computed answer
 }`,
     },
     {
@@ -1754,9 +1756,9 @@ int** pacificAtlantic(int** h, int R, int* colSize, int* retSize, int** retCols)
 
 void bfsOcean(int** h, int R, int C, bool vis[200][200], int q[][2], int tail) {
     int head = 0, dr[4] = {1, -1, 0, 0}, dc[4] = {0, 0, 1, -1};
-    while (head < tail) {
+    while (head < tail) {  // process remaining nodes while queue is non-empty
         int r = q[head][0], c = q[head][1]; head++;
-        for (int d = 0; d < 4; d++) {
+        for (int d = 0; d < 4; d++) {  // scan through each element one step at a time
             int nr = r + dr[d], nc = c + dc[d];
             // Reverse direction: neighbor must be >= current cell height
             if (nr >= 0 && nc >= 0 && nr < R && nc < C && !vis[nr][nc] && h[nr][nc] >= h[r][c]) {
@@ -1783,7 +1785,7 @@ void solve(char** board, int R, int* colSize) {
     int C = colSize[0];
     for (int r = 0; r < R; r++) { markSafe(board, R, C, r, 0); markSafe(board, R, C, r, C - 1); }
     for (int c = 0; c < C; c++) { markSafe(board, R, C, 0, c); markSafe(board, R, C, R - 1, c); }
-    for (int r = 0; r < R; r++) {
+    for (int r = 0; r < R; r++) {  // loop through each row or index in sequence
         for (int c = 0; c < C; c++) {
             if (board[r][c] == 'O') board[r][c] = 'X';      // captured region
             else if (board[r][c] == 'T') board[r][c] = 'O'; // restore safe border region
@@ -1797,13 +1799,13 @@ void solve(char** board, int R, int* colSize) {
       code: `#include <stdlib.h>
 
 void markSafeBFS(char** b, int R, int C, int sr, int sc) {
-    if (b[sr][sc] != 'O') return;
+    if (b[sr][sc] != 'O') return;  // early return once base or match condition is met
     int (*q)[2] = malloc(R * C * sizeof(int[2]));
     int head = 0, tail = 0, dr[4] = {1, -1, 0, 0}, dc[4] = {0, 0, 1, -1};
     b[sr][sc] = 'T'; q[tail][0] = sr; q[tail][1] = sc; tail++;
-    while (head < tail) {
+    while (head < tail) {  // process remaining nodes while queue is non-empty
         int r = q[head][0], c = q[head][1]; head++;
-        for (int d = 0; d < 4; d++) {
+        for (int d = 0; d < 4; d++) {  // scan through each element one step at a time
             int nr = r + dr[d], nc = c + dc[d];
             if (nr >= 0 && nc >= 0 && nr < R && nc < C && b[nr][nc] == 'O') {
                 b[nr][nc] = 'T'; q[tail][0] = nr; q[tail][1] = nc; tail++; // mark safe
@@ -1823,7 +1825,7 @@ void markSafeBFS(char** b, int R, int C, int sr, int sc) {
 #include <stdlib.h>
 
 bool canFinish(int n, int** prereq, int P, int* colSize) {
-    int* indeg = calloc(n, sizeof(int));
+    int* indeg = calloc(n, sizeof(int));  // allocate dynamic array storage on the heap
     int* headAdj = malloc(n * sizeof(int));
     for (int i = 0; i < n; i++) headAdj[i] = -1;
     int *to = malloc((P + 1) * sizeof(int)), *nxt = malloc((P + 1) * sizeof(int));
@@ -1869,11 +1871,11 @@ static bool hasCycle(int u, int* state, int* headAdj, int* to, int* nxt) {
       code: `#include <stdlib.h>
 
 int* findOrder(int n, int** prereq, int P, int* colSize, int* retSize) {
-    int* indeg = calloc(n, sizeof(int));
+    int* indeg = calloc(n, sizeof(int));  // allocate dynamic array storage on the heap
     int* headAdj = malloc(n * sizeof(int));
     for (int i = 0; i < n; i++) headAdj[i] = -1;
     int *to = malloc((P + 1) * sizeof(int)), *nxt = malloc((P + 1) * sizeof(int));
-    for (int i = 0; i < P; i++) {
+    for (int i = 0; i < P; i++) {  // scan through each element one step at a time
         int course = prereq[i][0], pre = prereq[i][1];
         to[i] = course; nxt[i] = headAdj[pre]; headAdj[pre] = i;
         indeg[course]++;
@@ -1899,12 +1901,12 @@ int* findOrder(int n, int** prereq, int P, int* colSize, int* retSize) {
 #include <stdlib.h>
 
 int* findOrderSimple(int n, int** prereq, int P, int* retSize) {
-    int* indeg = calloc(n, sizeof(int));
+    int* indeg = calloc(n, sizeof(int));  // allocate dynamic array storage on the heap
     bool* taken = calloc(n, sizeof(bool));
     for (int i = 0; i < P; i++) indeg[prereq[i][0]]++;
-    int* order = malloc(n * sizeof(int));
+    int* order = malloc(n * sizeof(int));  // allocate dynamic array storage on the heap
     int done = 0;
-    for (int step = 0; step < n; step++) {
+    for (int step = 0; step < n; step++) {  // scan through each element one step at a time
         int pick = -1;
         for (int c = 0; c < n; c++) if (!taken[c] && indeg[c] == 0) { pick = c; break; }
         if (pick == -1) { *retSize = 0; free(indeg); free(taken); return order; } // cycle
@@ -1927,7 +1929,7 @@ int* findOrderSimple(int n, int** prereq, int P, int* retSize) {
 
 static int findRoot(int* p, int x) {
     while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; } // path halving
-    return x;
+    return x;  // return final computed answer
 }
 
 bool validTree(int n, int** edges, int E, int* colSize) {
@@ -1952,10 +1954,10 @@ bool validTree(int n, int** edges, int E, int* colSize) {
 bool validTreeBFS(int n, int** edges, int E) {
     if (E != n - 1) return false; // exact edge count prevents cycles if connected
     bool* vis = calloc(n, sizeof(bool));
-    int* q = malloc(n * sizeof(int));
+    int* q = malloc(n * sizeof(int));  // allocate dynamic array storage on the heap
     int h = 0, t = 0;
     vis[0] = true; q[t++] = 0;
-    while (h < t) {
+    while (h < t) {  // repeat step until stopping condition is met
         int u = q[h++];
         for (int i = 0; i < E; i++) {
             int v = (edges[i][0] == u) ? edges[i][1] : (edges[i][1] == u ? edges[i][0] : -1);
@@ -1976,11 +1978,11 @@ bool validTreeBFS(int n, int** edges, int E) {
 
 static int findP(int* p, int x) {
     while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; }
-    return x;
+    return x;  // return final computed answer
 }
 
 int countComponents(int n, int** edges, int E, int* colSize) {
-    int* p = malloc(n * sizeof(int));
+    int* p = malloc(n * sizeof(int));  // allocate dynamic array storage on the heap
     for (int i = 0; i < n; i++) p[i] = i;
     int comps = n; // start with n isolated components
     for (int i = 0; i < E; i++) {
@@ -1998,15 +2000,15 @@ int countComponents(int n, int** edges, int E, int* colSize) {
 #include <stdlib.h>
 
 int countComponents(int n, int** edges, int E, int* colSize) {
-    bool* vis = calloc(n, sizeof(bool));
+    bool* vis = calloc(n, sizeof(bool));  // allocate dynamic array storage on the heap
     int* q = malloc(n * sizeof(int));
     int comps = 0;
-    for (int s = 0; s < n; s++) {
+    for (int s = 0; s < n; s++) {  // scan through each element one step at a time
         if (vis[s]) continue;
         comps++; // discovered new connected component
         int h = 0, t = 0;
         vis[s] = true; q[t++] = s;
-        while (h < t) {
+        while (h < t) {  // repeat step until stopping condition is met
             int u = q[h++];
             for (int i = 0; i < E; i++) {
                 int v = (edges[i][0] == u) ? edges[i][1] : (edges[i][1] == u ? edges[i][0] : -1);
@@ -2028,13 +2030,13 @@ int countComponents(int n, int** edges, int E, int* colSize) {
 
 static int findP(int* p, int x) {
     while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; }
-    return x;
+    return x;  // return final computed answer
 }
 
 int* findRedundantConnection(int** edges, int n, int* colSize, int* retSize) {
-    int* p = malloc((n + 1) * sizeof(int));
+    int* p = malloc((n + 1) * sizeof(int));  // allocate dynamic array storage on the heap
     for (int i = 1; i <= n; i++) p[i] = i;
-    int* res = malloc(2 * sizeof(int));
+    int* res = malloc(2 * sizeof(int));  // allocate dynamic array storage on the heap
     *retSize = 2;
     for (int i = 0; i < n; i++) {
         int u = edges[i][0], v = edges[i][1];
@@ -2058,7 +2060,7 @@ static bool canReach(int u, int target, bool adj[1005][1005], bool vis[1005], in
     for (int v = 1; v <= n; v++) {
         if (adj[u][v] && !vis[v] && canReach(v, target, adj, vis, n)) return true; // explore neighbor
     }
-    return false;
+    return false;  // condition failed — return false
 }`,
     },
   ],
@@ -2074,11 +2076,11 @@ static bool canReach(int u, int target, bool adj[1005][1005], bool vis[1005], in
 static bool oneDiff(const char* a, const char* b) {
     int diff = 0;
     for (int i = 0; a[i]; i++) if (a[i] != b[i] && ++diff > 1) return false;
-    return diff == 1;
+    return diff == 1;  // return final computed answer
 }
 
 int ladderLength(const char* begin, const char* end, char** words, int n) {
-    bool* vis = calloc(n, sizeof(bool));
+    bool* vis = calloc(n, sizeof(bool));  // allocate dynamic array storage on the heap
     const char** q = malloc((n + 1) * sizeof(char*));
     int h = 0, t = 0, steps = 1;
     q[t++] = begin;
@@ -2087,7 +2089,7 @@ int ladderLength(const char* begin, const char* end, char** words, int n) {
         for (int i = 0; i < sz; i++) {
             const char* cur = q[h++];
             if (strcmp(cur, end) == 0) { free(vis); free(q); return steps; }
-            for (int j = 0; j < n; j++) {
+            for (int j = 0; j < n; j++) {  // scan through each element one step at a time
                 if (!vis[j] && oneDiff(cur, words[j])) {
                     vis[j] = true;
                     q[t++] = words[j];
@@ -2109,21 +2111,21 @@ int ladderLength(const char* begin, const char* end, char** words, int n) {
 static int diffOne(const char* a, const char* b) {
     int d = 0;
     for (int i = 0; a[i]; i++) if (a[i] != b[i]) d++;
-    return d == 1;
+    return d == 1;  // return final computed answer
 }
 
 int ladderDistBFS(const char* begin, const char* end, char** words, int n) {
     int* dist = calloc(n, sizeof(int)); // 0 = unvisited
     int* q = malloc(n * sizeof(int)), h = 0, t = 0;
     for (int i = 0; i < n; i++) if (diffOne(begin, words[i])) { dist[i] = 2; q[t++] = i; }
-    while (h < t) {
+    while (h < t) {  // repeat step until stopping condition is met
         int u = q[h++];
         if (strcmp(words[u], end) == 0) { int ans = dist[u]; free(dist); free(q); return ans; }
         for (int v = 0; v < n; v++) if (!dist[v] && diffOne(words[u], words[v])) {
             dist[v] = dist[u] + 1; q[t++] = v;
         }
     }
-    free(dist); free(q);
+    free(dist); free(q);  // free temporary heap memory to prevent leaks
     return 0;
 }`,
     },
@@ -2147,10 +2149,10 @@ static int cmpTicket(const void* a, const void* b) {
 
 char** findItinerary(char*** tickets, int E, int* colSize, int* retSize) {
     qsort(tickets, E, sizeof(char**), cmpTicket);
-    bool* used = calloc(E, sizeof(bool));
+    bool* used = calloc(E, sizeof(bool));  // allocate dynamic array storage on the heap
     char** stack = malloc((E + 1) * sizeof(char*));
     char** route = malloc((E + 1) * sizeof(char*));
-    int top = 0, rLen = 0;
+    int top = 0, rLen = 0;  // stack tracks pending elements in LIFO order
     stack[top++] = "JFK";
     while (top > 0) {
         char* cur = stack[top - 1];
@@ -2178,7 +2180,7 @@ char** findItinerary(char*** tickets, int E, int* colSize, int* retSize) {
 static bool bt(char*** t, int E, bool* used, char** path, int step) {
     if (step == E + 1) return true; // all tickets consumed
     const char* cur = path[step - 1];
-    for (int i = 0; i < E; i++) {
+    for (int i = 0; i < E; i++) {  // scan through each element one step at a time
         if (!used[i] && strcmp(t[i][0], cur) == 0) {
             used[i] = true; path[step] = t[i][1];
             if (bt(t, E, used, path, step + 1)) return true; // sorted order guarantees first = best
@@ -2199,12 +2201,12 @@ static bool bt(char*** t, int E, bool* used, char** path, int step) {
 #include <stdlib.h>
 
 int minCostConnectPoints(int** pts, int n, int* colSize) {
-    int* minDist = malloc(n * sizeof(int));
+    int* minDist = malloc(n * sizeof(int));  // allocate dynamic array storage on the heap
     bool* inMST = calloc(n, sizeof(bool));
     for (int i = 0; i < n; i++) minDist[i] = INT_MAX;
     minDist[0] = 0;
     int total = 0;
-    for (int step = 0; step < n; step++) {
+    for (int step = 0; step < n; step++) {  // scan through each element one step at a time
         int u = -1;
         for (int i = 0; i < n; i++) {
             if (!inMST[i] && (u == -1 || minDist[i] < minDist[u])) u = i; // closest non-MST
@@ -2233,12 +2235,12 @@ static int findR(int* p, int x) { return p[x] == x ? x : (p[x] = findR(p, p[x]))
 
 int minCostConnectPoints(int** pts, int n, int* colSize) {
     int m = n * (n - 1) / 2, idx = 0;
-    Edge* edges = malloc((m + 1) * sizeof(Edge));
+    Edge* edges = malloc((m + 1) * sizeof(Edge));  // allocate dynamic array storage on the heap
     for (int i = 0; i < n; i++)
-        for (int j = i + 1; j < n; j++)
+        for (int j = i + 1; j < n; j++)  // scan through each element one step at a time
             edges[idx++] = (Edge){i, j, abs(pts[i][0] - pts[j][0]) + abs(pts[i][1] - pts[j][1])};
     qsort(edges, idx, sizeof(Edge), cmpE);
-    int* p = malloc(n * sizeof(int));
+    int* p = malloc(n * sizeof(int));  // allocate dynamic array storage on the heap
     for (int i = 0; i < n; i++) p[i] = i;
     int cost = 0, used = 0;
     for (int i = 0; i < idx && used < n - 1; i++) {
@@ -2268,7 +2270,7 @@ int networkDelayTime(int** times, int E, int* colSize, int n, int k) {
         for (int i = 1; i <= n; i++) if (!done[i] && (u == -1 || dist[i] < dist[u])) u = i;
         if (u == -1 || dist[u] == INT_MAX) break;
         done[u] = true;
-        for (int e = 0; e < E; e++) {
+        for (int e = 0; e < E; e++) {  // scan through each element one step at a time
             if (times[e][0] == u) {
                 int v = times[e][1], w = times[e][2];
                 if (dist[u] + w < dist[v]) dist[v] = dist[u] + w; // relax edge
@@ -2276,7 +2278,7 @@ int networkDelayTime(int** times, int E, int* colSize, int n, int k) {
         }
     }
     int ans = 0;
-    for (int i = 1; i <= n; i++) {
+    for (int i = 1; i <= n; i++) {  // scan through each element one step at a time
         if (dist[i] == INT_MAX) return -1;
         if (dist[i] > ans) ans = dist[i];
     }
@@ -2290,9 +2292,10 @@ int networkDelayTime(int** times, int E, int* colSize, int n, int k) {
 
 int networkDelayTime(int** times, int E, int* colSize, int n, int k) {
     int dist[105];
+    // scan through each element one step at a time
     for (int i = 1; i <= n; i++) dist[i] = INT_MAX;
     dist[k] = 0;
-    for (int pass = 0; pass < n - 1; pass++) {
+    for (int pass = 0; pass < n - 1; pass++) {  // scan through each element one step at a time
         for (int e = 0; e < E; e++) {
             int u = times[e][0], v = times[e][1], w = times[e][2];
             if (dist[u] != INT_MAX && dist[u] + w < dist[v]) dist[v] = dist[u] + w;
@@ -2303,7 +2306,7 @@ int networkDelayTime(int** times, int E, int* colSize, int n, int k) {
         if (dist[i] == INT_MAX) return -1; // unreachable node
         if (dist[i] > ans) ans = dist[i];
     }
-    return ans;
+    return ans;  // return final computed answer
 }`,
     },
   ],
@@ -2326,13 +2329,13 @@ static bool canReach(int** g, int n, int r, int c, int t, bool vis[55][55]) {
 int swimInWater(int** grid, int n, int* colSize) {
     int l = grid[0][0], r = n * n - 1;
     bool vis[55][55];
-    while (l < r) {
+    while (l < r) {  // keep narrowing search range until pointers meet
         int mid = l + (r - l) / 2;
         memset(vis, false, sizeof(vis));
         if (canReach(grid, n, 0, 0, mid, vis)) r = mid; // feasible -> try lower water level
         else l = mid + 1;
     }
-    return l;
+    return l;  // return final computed answer
 }`,
     },
     {
@@ -2350,13 +2353,13 @@ static void pushMin(Cell* h, int* sz, Cell v) {
 static Cell popMin(Cell* h, int* sz) {
     Cell top = h[0]; h[0] = h[--(*sz)];
     int i = 0;
-    while (2 * i + 1 < *sz) {
+    while (2 * i + 1 < *sz) {  // repeat step until stopping condition is met
         int c = 2 * i + 1;
         if (c + 1 < *sz && h[c + 1].elev < h[c].elev) c++; // pick lower-elevation child
         if (h[i].elev <= h[c].elev) break;
         Cell t = h[i]; h[i] = h[c]; h[c] = t; i = c;
     }
-    return top;
+    return top;  // return final computed answer
 }`,
     },
   ],
@@ -2371,9 +2374,9 @@ static Cell popMin(Cell* h, int* sz) {
 
 char* alienOrder(char** words, int n) {
     bool present[26] = {false}, adj[26][26] = {false};
-    int indeg[26] = {0}, total = 0;
+    int indeg[26] = {0}, total = 0;  // initialize counts or DP table with starting zeros
     for (int i = 0; i < n; i++)
-        for (int j = 0; words[i][j]; j++)
+        for (int j = 0; words[i][j]; j++)  // scan through each element one step at a time
             if (!present[words[i][j] - 'a']) { present[words[i][j] - 'a'] = true; total++; }
 
     for (int i = 0; i < n - 1; i++) {
@@ -2404,7 +2407,7 @@ char* alienOrder(char** words, int n) {
 
 int pickNextLetter(bool present[26], bool used[26], int indeg[26]) {
     // Pick any unused present letter whose prerequisites are all satisfied
-    for (int c = 0; c < 26; c++) {
+    for (int c = 0; c < 26; c++) {  // scan through each element one step at a time
         if (present[c] && !used[c] && indeg[c] == 0) return c;
     }
     return -1; // cycle or finished
@@ -2421,7 +2424,7 @@ int pickNextLetter(bool present[26], bool used[26], int indeg[26]) {
 #include <string.h>
 
 int findCheapestPrice(int n, int** flights, int F, int* colSize, int src, int dst, int k) {
-    int* dist = malloc(n * sizeof(int));
+    int* dist = malloc(n * sizeof(int));  // allocate dynamic array storage on the heap
     int* next = malloc(n * sizeof(int));
     for (int i = 0; i < n; i++) dist[i] = INT_MAX;
     dist[src] = 0;
@@ -2434,7 +2437,7 @@ int findCheapestPrice(int n, int** flights, int F, int* colSize, int src, int ds
         memcpy(dist, next, n * sizeof(int));
     }
     int ans = dist[dst] == INT_MAX ? -1 : dist[dst];
-    free(dist); free(next);
+    free(dist); free(next);  // free temporary heap memory to prevent leaks
     return ans;
 }`,
     },
@@ -2446,6 +2449,7 @@ int findCheapestPrice(int n, int** flights, int F, int* colSize, int src, int ds
 
 int findCheapestPrice(int n, int** flights, int F, int* colSize, int src, int dst, int k) {
     int best[105];
+    // scan through each element one step at a time
     for (int i = 0; i < n; i++) best[i] = INT_MAX;
     int qNode[5000], qCost[5000], h = 0, t = 0;
     best[src] = 0; qNode[t] = src; qCost[t++] = 0;
@@ -2453,7 +2457,7 @@ int findCheapestPrice(int n, int** flights, int F, int* colSize, int src, int ds
         int sz = t - h; // expand exactly one flight hop
         for (int i = 0; i < sz; i++) {
             int u = qNode[h], cost = qCost[h++];
-            for (int f = 0; f < F; f++) {
+            for (int f = 0; f < F; f++) {  // scan through each element one step at a time
                 if (flights[f][0] == u && cost + flights[f][2] < best[flights[f][1]]) {
                     best[flights[f][1]] = cost + flights[f][2];
                     qNode[t] = flights[f][1]; qCost[t++] = best[flights[f][1]];
@@ -2461,7 +2465,7 @@ int findCheapestPrice(int n, int** flights, int F, int* colSize, int src, int ds
             }
         }
     }
-    return best[dst] == INT_MAX ? -1 : best[dst];
+    return best[dst] == INT_MAX ? -1 : best[dst];  // return final computed answer
 }`,
     },
   ],

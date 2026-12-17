@@ -80,7 +80,7 @@ export function CustomProblemModal({
               Build Multi-Language Study Notes
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Generates pattern, 3 hints, complexity, and commented Python 3, C, and C++ solutions.
+              Generates a simple-English overview, easy step-by-step guide, hints, and commented Python 3, C, and C++ solutions.
             </p>
           </div>
           <button

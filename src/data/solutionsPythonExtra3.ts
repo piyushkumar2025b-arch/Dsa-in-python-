@@ -13,7 +13,7 @@ def climbStairs(n: int) -> int:
         if step <= 2: return step  # 1 way for step 1, 2 ways for step 2
         return ways(step - 1) + ways(step - 2)  # arrive from 1 or 2 steps below
 
-    return ways(n)`,
+    return ways(n)  # return final computed answer`,
     },
   ],
   'min-cost-climbing-stairs': [
@@ -43,7 +43,7 @@ def rob(nums: list[int]) -> int:
     def dfs(i: int) -> int:
         if i >= len(nums): return 0  # no houses left
         # Rob house i (+ skip i+1) OR skip house i
-        return max(nums[i] + dfs(i + 2), dfs(i + 1))
+        return max(nums[i] + dfs(i + 2), dfs(i + 1))  # update best value seen so far
 
     return dfs(0)`,
     },
@@ -71,7 +71,7 @@ def rob(nums: list[int]) -> int:
       complexity: 'Time O(n³) · Space O(n)',
       code: `def longestPalindrome(s: str) -> str:
     best = ""  # store longest palindrome substring found
-    for i in range(len(s)):
+    for i in range(len(s)):  # scan through each element one step at a time
         for j in range(i + 1, len(s) + 1):
             sub = s[i:j]
             if len(sub) > len(best) and sub == sub[::-1]:  # longer palindrome
@@ -87,7 +87,7 @@ def rob(nums: list[int]) -> int:
     n = len(s)
     dp = [[False] * n for _ in range(n)]  # dp[l][r] is True if s[l..r] is palindrome
     count = 0
-    for l in range(n - 1, -1, -1):
+    for l in range(n - 1, -1, -1):  # scan through each element one step at a time
         for r in range(l, n):
             if s[l] == s[r] and (r - l <= 2 or dp[l + 1][r - 1]):
                 dp[l][r] = True  # single char, pair, or wrapped palindrome
@@ -118,7 +118,7 @@ def numDecodings(s: str) -> int:
     {
       title: 'Way 3: BFS Shortest Coin Steps (Easiest to Picture)',
       complexity: 'Time O(amount · len(coins)) · Space O(amount)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def coinChange(coins: list[int], amount: int) -> int:
     if amount == 0: return 0
@@ -140,7 +140,7 @@ def coinChange(coins: list[int], amount: int) -> int:
       complexity: 'Time O(n²) · Space O(1)',
       code: `def maxProduct(nums: list[int]) -> int:
     best = nums[0]
-    for i in range(len(nums)):
+    for i in range(len(nums)):  # scan through each element one step at a time
         prod = 1  # running product for subarrays starting at i
         for j in range(i, len(nums)):
             prod *= nums[j]
@@ -152,13 +152,13 @@ def coinChange(coins: list[int], amount: int) -> int:
     {
       title: 'Way 3: BFS Over Reachable Start Indices',
       complexity: 'Time O(n³) · Space O(n)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def wordBreak(s: str, wordDict: list[str]) -> bool:
     words = set(wordDict)
     q = deque([0])  # queue of reachable string indices
     seen = {0}
-    while q:
+    while q:  # process remaining nodes while queue is non-empty
         start = q.popleft()
         if start == len(s): return True
         for end in range(start + 1, len(s) + 1):
@@ -180,7 +180,7 @@ def lengthOfLIS(nums: list[int]) -> int:
         for j in range(i + 1, len(nums)):
             if nums[j] > nums[i]:  # extend strictly increasing sequence
                 best = max(best, 1 + dfs(j))
-        return best
+        return best  # return final computed answer
 
     return max(dfs(i) for i in range(len(nums)))`,
     },
@@ -201,7 +201,7 @@ def canPartition(nums: list[int]) -> bool:
         if i == len(nums) or rem < 0: return False
         return dfs(i + 1, rem - nums[i]) or dfs(i + 1, rem)  # pick or skip
 
-    return dfs(0, total // 2)`,
+    return dfs(0, total // 2)  # return final computed answer`,
     },
   ],
   'unique-paths': [
@@ -260,7 +260,7 @@ def change(amount: int, coins: list[int]) -> int:
         if rem == 0: return 1          # exact amount formed
         if i == len(coins) or rem < 0: return 0
         # Stay at i (use coins[i] again) OR advance to next coin i + 1
-        return dfs(i, rem - coins[i]) + dfs(i + 1, rem)
+        return dfs(i, rem - coins[i]) + dfs(i + 1, rem)  # return final computed answer
 
     return dfs(0, amount)`,
     },
@@ -276,20 +276,21 @@ def findTargetSumWays(nums: list[int], target: int) -> int:
     def dfs(i: int, cur_sum: int) -> int:
         if i == len(nums): return 1 if cur_sum == target else 0
         # Try adding +nums[i] and subtracting -nums[i]
+        # return final computed answer
         return dfs(i + 1, cur_sum + nums[i]) + dfs(i + 1, cur_sum - nums[i])
 
-    return dfs(0, 0)`,
+    return dfs(0, 0)  # return final computed answer`,
     },
   ],
   'interleaving-string': [
     {
       title: 'Way 3: BFS Reachable (i, j) Pairs',
       complexity: 'Time O(m · n) · Space O(m · n)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def isInterleave(s1: str, s2: str, s3: str) -> bool:
     if len(s1) + len(s2) != len(s3): return False
-    q = deque([(0, 0)])
+    q = deque([(0, 0)])  # FIFO queue for level-by-level / BFS traversal
     seen = {(0, 0)}
     while q:  # walk grid from (0, 0) to (len(s1), len(s2))
         i, j = q.popleft()
@@ -313,7 +314,7 @@ def isInterleave(s1: str, s2: str, s3: str) -> bool:
         for dr, dc in ((1,0),(-1,0),(0,1),(0,-1)):
             nr, nc = r + dr, c + dc
             if 0 <= nr < rows and 0 <= nc < cols and matrix[nr][nc] < val:
-                dp[r][c] = max(dp[r][c], 1 + dp[nr][nc])
+                dp[r][c] = max(dp[r][c], 1 + dp[nr][nc])  # update best value seen so far
     return max(max(row) for row in dp)`,
     },
   ],
@@ -328,7 +329,7 @@ def isInterleave(s1: str, s2: str, s3: str) -> bool:
         # Walk t backward so each char in s contributes only once per state
         for j in range(len(t), 0, -1):
             if ch == t[j - 1]:
-                dp[j] += dp[j - 1]
+                dp[j] += dp[j - 1]  # combine smaller subproblem answers into DP state
     return dp[len(t)]`,
     },
   ],
@@ -365,7 +366,7 @@ def minDistance(word1: str, word2: str) -> int:
             right = arr[i + 1] if i + 1 < len(arr) else 1
             coins = left * arr[i] * right
             best = max(best, coins + dfs(arr[:i] + arr[i + 1 :]))
-        return best
+        return best  # return final computed answer
 
     return dfs(nums)`,
     },
@@ -389,7 +390,7 @@ def minDistance(word1: str, word2: str) -> int:
       complexity: 'Time O(n²) · Space O(1)',
       code: `def maxSubArray(nums: list[int]) -> int:
     best = nums[0]
-    for i in range(len(nums)):
+    for i in range(len(nums)):  # scan through each element one step at a time
         cur_sum = 0  # sum of subarray nums[i..j]
         for j in range(i, len(nums)):
             cur_sum += nums[j]
@@ -409,7 +410,7 @@ def minDistance(word1: str, word2: str) -> int:
         if not can[i]: continue
         for step in range(1, nums[i] + 1):  # mark all indices reachable from i
             if i + step < n: can[i + step] = True
-    return can[-1]`,
+    return can[-1]  # return final computed answer`,
     },
   ],
   'jump-game-ii': [
@@ -421,7 +422,7 @@ def minDistance(word1: str, word2: str) -> int:
     dp = [float("inf")] * n
     dp[0] = 0  # 0 jumps needed to reach index 0
     for i in range(n):
-        for step in range(1, nums[i] + 1):
+        for step in range(1, nums[i] + 1):  # scan through each element one step at a time
             if i + step < n:
                 dp[i + step] = min(dp[i + step], dp[i] + 1)  # relax target step
     return dp[-1]`,
@@ -433,7 +434,7 @@ def minDistance(word1: str, word2: str) -> int:
       complexity: 'Time O(n²) · Space O(1)',
       code: `def canCompleteCircuit(gas: list[int], cost: list[int]) -> int:
     n = len(gas)
-    for start in range(n):
+    for start in range(n):  # scan through each element one step at a time
         tank = 0
         ok = True
         for offset in range(n):  # walk full circular lap from start
@@ -459,7 +460,7 @@ def isNStraightHand(hand: list[int], groupSize: int) -> bool:
         for card in range(start, start + groupSize):  # form need groups at once
             if counts[card] < need: return False
             counts[card] -= need
-    return True`,
+    return True  # all checks passed — return true`,
     },
   ],
   'merge-triplets-to-form-target-triplet': [
@@ -468,7 +469,7 @@ def isNStraightHand(hand: list[int], groupSize: int) -> bool:
       complexity: 'Time O(n) · Space O(1)',
       code: `def mergeTriplets(triplets: list[list[int]], target: list[int]) -> bool:
     best = [0, 0, 0]  # best value achieved per coordinate from safe triplets
-    for a, b, c in triplets:
+    for a, b, c in triplets:  # scan through each element one step at a time
         if a <= target[0] and b <= target[1] and c <= target[2]:  # safe triplet
             best[0] = max(best[0], a)
             best[1] = max(best[1], b)
@@ -491,7 +492,7 @@ def isNStraightHand(hand: list[int], groupSize: int) -> bool:
         if start > cur_end:  # no overlap -> close previous partition
             res.append(cur_end - cur_start + 1)
             cur_start, cur_end = start, end
-        else: cur_end = max(cur_end, end)
+        else: cur_end = max(cur_end, end)  # update best value seen so far
     res.append(cur_end - cur_start + 1)
     return res`,
     },
@@ -512,7 +513,7 @@ def checkValidString(s: str) -> bool:
         # "*" can act as "(", ")", or ""
         return dfs(i + 1, open_cnt + 1) or dfs(i + 1, open_cnt - 1) or dfs(i + 1, open_cnt)
 
-    return dfs(0, 0)`,
+    return dfs(0, 0)  # return final computed answer`,
     },
   ],
   'insert-interval': [
@@ -564,8 +565,8 @@ def checkValidString(s: str) -> bool:
       title: 'Way 3: Brute Force Overlap Check (Easiest)',
       complexity: 'Time O(n²) · Space O(1)',
       code: `def canAttendMeetings(intervals: list[list[int]]) -> bool:
-    for i in range(len(intervals)):
-        for j in range(i + 1, len(intervals)):
+    for i in range(len(intervals)):  # scan through each element one step at a time
+        for j in range(i + 1, len(intervals)):  # scan through each element one step at a time
             a_s, a_e = intervals[i]
             b_s, b_e = intervals[j]
             if a_s < b_e and b_s < a_e:  # two meetings overlap
@@ -597,13 +598,13 @@ def minMeetingRooms(intervals: list[list[int]]) -> int:
       complexity: 'Time O(n · q) · Space O(1)',
       code: `def minInterval(intervals: list[list[int]], queries: list[int]) -> list[int]:
     ans = []
-    for q in queries:
+    for q in queries:  # scan through each element one step at a time
         best = float("inf")
         for l, r in intervals:
             if l <= q <= r:  # query falls inside interval [l, r]
                 best = min(best, r - l + 1)
         ans.append(-1 if best == float("inf") else best)
-    return ans`,
+    return ans  # return final computed answer`,
     },
   ],
   'rotate-image': [
@@ -624,7 +625,7 @@ def minMeetingRooms(intervals: list[list[int]]) -> int:
       complexity: 'Time O(m · n) · Space O(m · n)',
       code: `def spiralOrder(matrix: list[list[int]]) -> list[int]:
     res = []
-    while matrix:
+    while matrix:  # repeat step until stopping condition is met
         res.extend(matrix.pop(0))  # peel off current top row left->right
         if matrix and matrix[0]:
             # Rotate remaining rows 90° counter-clockwise so next edge is on top
@@ -640,7 +641,7 @@ def minMeetingRooms(intervals: list[list[int]]) -> int:
     rows, cols = len(matrix), len(matrix[0])
     zeros = [(r, c) for r in range(rows) for c in range(cols) if matrix[r][c] == 0]
     for zr, zc in zeros:  # zero entire row zr and column zc for each original 0
-        for c in range(cols): matrix[zr][c] = 0
+        for c in range(cols): matrix[zr][c] = 0  # scan through each element one step at a time
         for r in range(rows): matrix[r][zc] = 0`,
     },
   ],
@@ -684,7 +685,7 @@ def minMeetingRooms(intervals: list[list[int]]) -> int:
     def parse(s: str) -> int:
         val = 0
         for ch in s: val = val * 10 + (ord(ch) - ord("0"))  # build integer digit by digit
-        return val
+        return val  # return final computed answer
 
     # Note: interviews prefer Way 1 grade-school array when arbitrary length matters
     return str(parse(num1) * parse(num2))`,
@@ -706,10 +707,11 @@ class DetectSquares:
     def count(self, point: list[int]) -> int:
         px, py = point
         total = 0
+        # scan through each element one step at a time
         for (x, y), c in list(self.counts.items()):
             if abs(px - x) == abs(py - y) and px != x:  # valid diagonal corner
                 total += c * self.counts.get((px, y), 0) * self.counts.get((x, py), 0)
-        return total`,
+        return total  # return final computed answer`,
     },
   ],
   'single-number': [
@@ -740,7 +742,7 @@ class DetectSquares:
       complexity: 'Time O(n) · Space O(n)',
       code: `def countBits(n: int) -> list[int]:
     dp = [0] * (n + 1)
-    for i in range(1, n + 1):
+    for i in range(1, n + 1):  # scan through each element one step at a time
         # Drop lowest bit (i >> 1) which is already solved + add lowest bit (i & 1)
         dp[i] = dp[i >> 1] + (i & 1)
     return dp`,
@@ -776,7 +778,7 @@ class DetectSquares:
     MASK = 0xFFFFFFFF  # keep 32-bit two's complement representation
     def add(x: int, y: int) -> int:
         if y == 0: return x
-        return add((x ^ y) & MASK, ((x & y) << 1) & MASK)
+        return add((x ^ y) & MASK, ((x & y) << 1) & MASK)  # return final computed answer
 
     res = add(a & MASK, b & MASK)
     return res if res <= 0x7FFFFFFF else ~(res ^ MASK)  # restore Python negative sign`,
@@ -790,11 +792,11 @@ class DetectSquares:
     sign = -1 if x < 0 else 1
     x = abs(x)
     rev = 0
-    while x:
+    while x:  # repeat step until stopping condition is met
         rev = rev * 10 + (x % 10)  # push last digit onto rev
         x //= 10
     rev *= sign
-    return rev if -(2**31) <= rev <= 2**31 - 1 else 0`,
+    return rev if -(2**31) <= rev <= 2**31 - 1 else 0  # return final computed answer`,
     },
   ],
 };

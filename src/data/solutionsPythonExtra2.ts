@@ -24,7 +24,7 @@ export const SOLUTIONS_PYTHON_EXTRA_2: Record<string, SolutionApproach[]> = {
     if not root: return 0
     stack = [(root, 1)]  # store (node, depth_so_far)
     best = 0
-    while stack:
+    while stack:  # repeat step until stopping condition is met
         node, depth = stack.pop()
         best = max(best, depth)  # update deepest level reached
         if node.left: stack.append((node.left, depth + 1))
@@ -61,7 +61,7 @@ export const SOLUTIONS_PYTHON_EXTRA_2: Record<string, SolutionApproach[]> = {
       code: `def isBalanced(root) -> bool:
     heights = {None: 0}
     stack = [(root, False)]
-    while stack:
+    while stack:  # repeat step until stopping condition is met
         node, ready = stack.pop()
         if not node: continue
         if ready:  # compare left and right heights bottom-up
@@ -97,13 +97,13 @@ def isSameTree(p, q) -> bool:
     {
       title: 'Way 3: BFS Over Root + SameTree Helper',
       complexity: 'Time O(m · n) · Space O(m + n)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def isSubtree(root, subRoot) -> bool:
     def same(a, b) -> bool:
         if not a and not b: return True
         if not a or not b or a.val != b.val: return False
-        return same(a.left, b.left) and same(a.right, b.right)
+        return same(a.left, b.left) and same(a.right, b.right)  # return final computed answer
 
     q = deque([root])
     while q:  # test every node in root as a candidate subtree start
@@ -126,14 +126,14 @@ def isSubtree(root, subRoot) -> bool:
             if target.val < node.val: node = node.left
             elif target.val > node.val: node = node.right
             else: break
-        return path
+        return path  # return final computed answer
 
     p_path, q_path = find_path(root, p), find_path(root, q)
     lca = root
     for a, b in zip(p_path, q_path):  # last common node along both paths
         if a is b: lca = a
         else: break
-    return lca`,
+    return lca  # return final computed answer`,
     },
   ],
   'binary-tree-level-order-traversal': [
@@ -157,7 +157,7 @@ def isSubtree(root, subRoot) -> bool:
     {
       title: 'Way 3: Level Order First, Then Take Last Value (Easiest)',
       complexity: 'Time O(n) · Space O(n)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def rightSideView(root) -> list[int]:
     if not root: return []
@@ -178,7 +178,7 @@ def rightSideView(root) -> list[int]:
     {
       title: 'Way 3: Level-Order BFS Carrying Path Max',
       complexity: 'Time O(n) · Space O(n)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def goodNodes(root) -> int:
     count = 0
@@ -201,7 +201,7 @@ def goodNodes(root) -> int:
     curr = root
     prev = float("-inf")  # previous inorder value must stay strictly smaller
     while curr or stack:
-        while curr:
+        while curr:  # repeat step until stopping condition is met
             stack.append(curr)
             curr = curr.left
         curr = stack.pop()
@@ -300,7 +300,7 @@ class WordDictionary:
         self.by_len = defaultdict(list)  # group words by exact length
 
     def addWord(self, word: str) -> None:
-        self.by_len[len(word)].append(word)
+        self.by_len[len(word)].append(word)  # save current item into result/state list
 
     def search(self, word: str) -> bool:
         for candidate in self.by_len[len(word)]:  # only compare same-length words
@@ -329,7 +329,7 @@ class WordDictionary:
                 dfs(nr, nc, cur + board[nr][nc])
         board[r][c] = ch
 
-    for r in range(rows):
+    for r in range(rows):  # loop through each row or index in sequence
         for c in range(cols): dfs(r, c, board[r][c])
     return list(found)`,
     },
@@ -359,7 +359,7 @@ class KthLargest:
     buckets = [0] * (max_w + 1)  # buckets[w] = count of stones with weight w
     for s in stones: buckets[s] += 1
     big = 0
-    for w in range(max_w, 0, -1):
+    for w in range(max_w, 0, -1):  # scan through each element one step at a time
         if buckets[w] == 0: continue
         if big == 0:
             buckets[w] %= 2  # equal pairs smash cleanly to 0
@@ -400,6 +400,7 @@ def findKthLargest(nums: list[int], k: int) -> int:
 
     if k <= len(bigger): return findKthLargest(bigger, k)
     if k <= len(bigger) + len(equal): return pivot  # kth sits inside equal group
+    # return final computed answer
     return findKthLargest(smaller, k - len(bigger) - len(equal))`,
     },
   ],
@@ -482,7 +483,7 @@ class Twitter:
     res = []
     for mask in range(1 << n):  # each bit i decides whether nums[i] is included
         cur = []
-        for i in range(n):
+        for i in range(n):  # scan through each element one step at a time
             if mask & (1 << i): cur.append(nums[i])
         res.append(cur)         # collect subset for this bitmask
     return res`,
@@ -495,7 +496,7 @@ class Twitter:
       code: `def combinationSum(candidates: list[int], target: int) -> list[list[int]]:
     dp = [[] for _ in range(target + 1)]
     dp[0] = [[]]  # one way (empty list) to sum to 0
-    for c in candidates:
+    for c in candidates:  # scan through each element one step at a time
         for s in range(c, target + 1):  # add c onto every valid combination for s - c
             for prev in dp[s - c]:
                 dp[s].append(prev + [c])
@@ -514,7 +515,7 @@ class Twitter:
             for i in range(len(p) + 1):  # insert n at every possible slot
                 next_perms.append(p[:i] + [n] + p[i:])
         perms = next_perms
-    return perms`,
+    return perms  # return final computed answer`,
     },
   ],
   'subsets-ii': [
@@ -529,7 +530,7 @@ class Twitter:
         # For duplicate n, only extend subsets created in the previous step
         idx = start if i > 0 and nums[i] == nums[i - 1] else 0
         start = len(res)
-        for j in range(idx, len(res)):
+        for j in range(idx, len(res)):  # scan through each element one step at a time
             res.append(res[j] + [n])
     return res`,
     },
@@ -552,8 +553,8 @@ class Twitter:
             i += 1                  # Choice 2: skip all equal values
         dfs(i + 1, path, total)
 
-    dfs(0, [], 0)
-    return res`,
+    dfs(0, [], 0)  # recursively explore next branch or subproblem
+    return res  # return final computed answer`,
     },
   ],
   'word-search': [
@@ -567,7 +568,7 @@ class Twitter:
     def dfs(r, c, i):
         if i == len(word): return True
         if not (0 <= r < rows and 0 <= c < cols) or (r, c) in seen or board[r][c] != word[i]:
-            return False
+            return False  # condition failed — return false
         seen.add((r, c))  # lock cell for current path
         ok = any(dfs(r + dr, c + dc, i + 1) for dr, dc in ((1,0),(-1,0),(0,1),(0,-1)))
         seen.remove((r, c))
@@ -591,7 +592,7 @@ def partition(s: str) -> list[list[str]]:
             piece = s[start:end]
             if piece == piece[::-1]:      # prepend palindrome to suffix cuts
                 for rest in dfs(end):
-                    res.append([piece] + rest)
+                    res.append([piece] + rest)  # save current item into result/state list
         return res
 
     return dfs(0)`,
@@ -601,14 +602,14 @@ def partition(s: str) -> list[list[str]]:
     {
       title: 'Way 3: Queue BFS Expansion',
       complexity: 'Time O(4ⁿ) · Space O(4ⁿ)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def letterCombinations(digits: str) -> list[str]:
     if not digits: return []
     phone = {"2":"abc","3":"def","4":"ghi","5":"jkl","6":"mno","7":"pqrs","8":"tuv","9":"wxyz"}
     q = deque([""])  # build combinations level by level per digit
     for d in digits:
-        for _ in range(len(q)):
+        for _ in range(len(q)):  # scan through each element one step at a time
             prefix = q.popleft()
             for ch in phone[d]: q.append(prefix + ch)
     return list(q)`,
@@ -628,15 +629,15 @@ def letterCombinations(digits: str) -> list[str]:
             diff = r - prev_r
             if c - diff >= 0 and board[prev_r][c - diff] == "Q": return False
             if c + diff < n and board[prev_r][c + diff] == "Q": return False
-        return True
+        return True  # all checks passed — return true
 
     def dfs(r: int):
         if r == n: res.append(["".join(row) for row in board]); return
-        for c in range(n):
+        for c in range(n):  # scan through each element one step at a time
             if is_safe(r, c):
                 board[r][c] = "Q"; dfs(r + 1); board[r][c] = "."
 
-    dfs(0)
+    dfs(0)  # recursively explore next branch or subproblem
     return res`,
     },
   ],
@@ -647,19 +648,19 @@ def letterCombinations(digits: str) -> list[str]:
       code: `def numIslands(grid: list[list[str]]) -> int:
     rows, cols = len(grid), len(grid[0])
     islands = 0
-    for r in range(rows):
+    for r in range(rows):  # loop through each row or index in sequence
         for c in range(cols):
             if grid[r][c] != "1": continue
             islands += 1
             stack = [(r, c)]  # flood-fill entire island using stack
             grid[r][c] = "0"
-            while stack:
+            while stack:  # repeat step until stopping condition is met
                 cr, cc = stack.pop()
                 for dr, dc in ((1,0), (-1,0), (0,1), (0,-1)):
                     nr, nc = cr + dr, cc + dc
                     if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == "1":
                         grid[nr][nc] = "0"; stack.append((nr, nc))
-    return islands`,
+    return islands  # return final computed answer`,
     },
   ],
   'max-area-of-island': [
@@ -672,8 +673,9 @@ def letterCombinations(digits: str) -> list[str]:
 
     def dfs(r: int, c: int) -> int:
         if not (0 <= r < rows and 0 <= c < cols) or (r, c) in seen or grid[r][c] == 0:
-            return 0
+            return 0  # no valid match found — return default value
         seen.add((r, c))
+        # return final computed answer
         return 1 + dfs(r+1, c) + dfs(r-1, c) + dfs(r, c+1) + dfs(r, c-1)
 
     return max((dfs(r, c) for r in range(rows) for c in range(cols)), default=0)`,
@@ -683,7 +685,7 @@ def letterCombinations(digits: str) -> list[str]:
     {
       title: 'Way 3: Two-Pass Gather All Nodes, Then Wire Neighbors (Easiest)',
       complexity: 'Time O(V + E) · Space O(V)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def cloneGraph(node):
     if not node: return None
@@ -704,7 +706,7 @@ def cloneGraph(node):
     {
       title: 'Way 3: Run Separate BFS From Each Gate',
       complexity: 'Time O(G · M · N) · Space O(M · N)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def wallsAndGates(rooms: list[list[int]]) -> None:
     rows, cols = len(rooms), len(rooms[0])
@@ -731,7 +733,7 @@ def wallsAndGates(rooms: list[list[int]]) -> None:
     while True:
         to_rot = []  # fresh oranges adjacent to a rotten one this minute
         for r in range(rows):
-            for c in range(cols):
+            for c in range(cols):  # scan through each element one step at a time
                 if grid[r][c] != 1: continue
                 if any(0 <= r+dr < rows and 0 <= c+dc < cols and grid[r+dr][c+dc] == 2
                        for dr, dc in ((1,0),(-1,0),(0,1),(0,-1))):
@@ -757,9 +759,9 @@ def wallsAndGates(rooms: list[list[int]]) -> None:
             nr, nc = r + dr, c + dc
             if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in seen and heights[nr][nc] <= heights[r][c]:
                 if can_reach(nr, nc, is_pacific, seen): return True
-        return False
+        return False  # condition failed — return false
 
-    return [[r, c] for r in range(rows) for c in range(cols)
+    return [[r, c] for r in range(rows) for c in range(cols)  # return final computed answer
             if can_reach(r, c, True, set()) and can_reach(r, c, False, set())]`,
     },
   ],
@@ -771,7 +773,7 @@ def wallsAndGates(rooms: list[list[int]]) -> None:
     rows, cols = len(board), len(board[0])
     stack = []  # seed with every border "O"
     for r in range(rows):
-        for c in range(cols):
+        for c in range(cols):  # scan through each element one step at a time
             if (r in (0, rows - 1) or c in (0, cols - 1)) and board[r][c] == "O":
                 board[r][c] = "S"; stack.append((r, c))
     while stack:  # mark all border-connected "O" cells safe as "S"
@@ -780,7 +782,7 @@ def wallsAndGates(rooms: list[list[int]]) -> None:
             nr, nc = r + dr, c + dc
             if 0 <= nr < rows and 0 <= nc < cols and board[nr][nc] == "O":
                 board[nr][nc] = "S"; stack.append((nr, nc))
-    for r in range(rows):
+    for r in range(rows):  # loop through each row or index in sequence
         for c in range(cols):
             board[r][c] = "O" if board[r][c] == "S" else "X"`,
     },
@@ -791,7 +793,7 @@ def wallsAndGates(rooms: list[list[int]]) -> None:
       complexity: 'Time O(V · (V + E)) · Space O(V + E)',
       code: `def canFinish(numCourses: int, prerequisites: list[list[int]]) -> bool:
     taken = set()
-    while True:
+    while True:  # repeat step until stopping condition is met
         blocked = {course for course, pre in prerequisites if pre not in taken}
         ready = [c for c in range(numCourses) if c not in taken and c not in blocked]
         if not ready: break        # no more unlockable courses
@@ -813,7 +815,7 @@ def wallsAndGates(rooms: list[list[int]]) -> None:
         if state[c] == 1: return False  # cycle detected
         if state[c] == 2: return True
         state[c] = 1
-        for pre in prereqs[c]:
+        for pre in prereqs[c]:  # scan through each element one step at a time
             if not dfs(pre): return False
         state[c] = 2
         order.append(c)  # append after all prerequisites finish
@@ -826,7 +828,7 @@ def wallsAndGates(rooms: list[list[int]]) -> None:
     {
       title: 'Way 3: BFS Connectivity + Edge Count Check (Easiest)',
       complexity: 'Time O(V + E) · Space O(V + E)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def validTree(n: int, edges: list[list[int]]) -> bool:
     if len(edges) != n - 1: return False  # a tree must have exactly n - 1 edges
@@ -845,7 +847,7 @@ def validTree(n: int, edges: list[list[int]]) -> bool:
     {
       title: 'Way 3: Iterative BFS Component Counter',
       complexity: 'Time O(V + E) · Space O(V + E)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def countComponents(n: int, edges: list[list[int]]) -> int:
     adj = [[] for _ in range(n)]
@@ -855,10 +857,10 @@ def countComponents(n: int, edges: list[list[int]]) -> int:
     for start in range(n):
         if start in seen: continue  # already belongs to an explored component
         components += 1
-        q = deque([start]); seen.add(start)
+        q = deque([start]); seen.add(start)  # FIFO queue for level-by-level / BFS traversal
         while q:
             u = q.popleft()
-            for v in adj[u]:
+            for v in adj[u]:  # scan through each element one step at a time
                 if v not in seen: seen.add(v); q.append(v)
     return components`,
     },
@@ -873,19 +875,20 @@ def countComponents(n: int, edges: list[list[int]]) -> int:
     def connected(src: int, dst: int, seen: set) -> bool:
         if src == dst: return True
         seen.add(src)
+        # return final computed answer
         return any(nb not in seen and connected(nb, dst, seen) for nb in adj[src])
 
     for u, v in edges:
         if connected(u, v, set()): return [u, v]  # u and v already connected -> cycle edge
         adj[u].add(v); adj[v].add(u)
-    return []`,
+    return []  # no valid match found — return default value`,
     },
   ],
   'word-ladder': [
     {
       title: 'Way 3: Direct 1-Letter Comparison BFS (No Wildcard Dict)',
       complexity: 'Time O(N² · L) · Space O(N)',
-      code: `from collections import deque
+      code: `from collections import deque  # FIFO queue for level-by-level / BFS traversal
 
 def ladderLength(beginWord: str, endWord: str, wordList: list[str]) -> int:
     words = set(wordList)
@@ -914,7 +917,7 @@ def findItinerary(tickets: list[list[str]]) -> list[str]:
     stack, route = ["JFK"], []
     while stack:  # walk greedily until stuck, then record airport in reverse
         while adj[stack[-1]]:
-            stack.append(adj[stack[-1]].pop())
+            stack.append(adj[stack[-1]].pop())  # save current item into result/state list
         route.append(stack.pop())
     return route[::-1]`,
     },
@@ -929,7 +932,7 @@ def findItinerary(tickets: list[list[str]]) -> list[str]:
     min_dist[0] = 0
     in_mst = [False] * n
     total = 0
-    for _ in range(n):
+    for _ in range(n):  # scan through each element one step at a time
         u = min((i for i in range(n) if not in_mst[i]), key=lambda i: min_dist[i])
         in_mst[u] = True
         total += min_dist[u]  # add chosen edge weight
@@ -964,7 +967,7 @@ def findItinerary(tickets: list[list[str]]) -> list[str]:
     parent = list(range(n * n))
     def find(x):
         while parent[x] != x: parent[x] = parent[parent[x]]; x = parent[x]
-        return x
+        return x  # return final computed answer
 
     cells = sorted((grid[r][c], r, c) for r in range(n) for c in range(n))
     seen = set()
@@ -974,7 +977,7 @@ def findItinerary(tickets: list[list[str]]) -> list[str]:
             nr, nc = r + dr, c + dc
             if (nr, nc) in seen: parent[find(r*n + c)] = find(nr*n + nc)
         if find(0) == find(n * n - 1): return t  # start connected to end
-    return 0`,
+    return 0  # no valid match found — return default value`,
     },
   ],
   'alien-dictionary': [
@@ -993,8 +996,8 @@ def findItinerary(tickets: list[list[str]]) -> list[str]:
         if c in state: return state[c] == 2
         state[c] = 1
         if any(not dfs(nb) for nb in adj[c]): return False
-        state[c] = 2; res.append(c)
-        return True
+        state[c] = 2; res.append(c)  # save current item into result/state list
+        return True  # all checks passed — return true
 
     return "".join(reversed(res)) if all(dfs(c) for c in adj) else ""`,
     },

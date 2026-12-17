@@ -531,7 +531,7 @@ def findTargetSumWays(nums: list[int], target: int) -> int:
 
 def isInterleave(s1: str, s2: str, s3: str) -> bool:
     if len(s1) + len(s2) != len(s3):  # lengths must add up
-        return False
+        return False  # condition failed — return false
 
     @cache
     def dfs(i: int, j: int) -> bool:
@@ -684,7 +684,7 @@ def maxCoins(nums: list[int]) -> int:
         for i in range(l, r + 1):
             coins = nums[l - 1] * nums[i] * nums[r + 1]
             best = max(best, coins + dfs(l, i - 1) + dfs(i + 1, r))
-        return best
+        return best  # return final computed answer
 
     return dfs(1, len(nums) - 2)`,
     },
@@ -1396,7 +1396,7 @@ class DetectSquares:
             # Valid diagonal opposite corner satisfies |dx| == |dy| > 0
             if abs(px - qx) == abs(py - qy) and px != qx:
                 total += freq * self.counts[(qx, py)] * self.counts[(px, qy)]
-        return total`,
+        return total  # return final computed answer`,
     },
     {
       title: 'Way 2: Index Points by X-Coordinate',
